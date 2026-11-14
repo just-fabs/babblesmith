@@ -31,6 +31,17 @@ jobs:
       - name: Native Bibliotheken (sherpa-onnx) holen
         run: bash tools/fetch-sherpa-onnx.sh
 
+      - name: NDK und CMake installieren
+        run: |
+          NDK=$(grep '^ndk ' gradle/tools.versions.toml | sed -E 's/.*"(.*)".*/\1/')
+          CMAKE=$(grep '^cmake ' gradle/tools.versions.toml | sed -E 's/.*"(.*)".*/\1/')
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKM" --install "ndk;$NDK" "cmake;$CMAKE" > /dev/null
+          ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake"
+
+      - name: Übersetzungs-Engine (Bergamot) bauen
+        run: bash tools/bergamot/build-android.sh
+
       - name: Keystore vorbereiten
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
