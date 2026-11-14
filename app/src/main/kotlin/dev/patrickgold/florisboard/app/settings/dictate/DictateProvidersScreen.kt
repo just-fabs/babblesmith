@@ -941,7 +941,7 @@ internal fun ProviderEditorDialog(
         //
         // Shown on `apiKeyUrl` alone: not gated on the field being empty, because replacing an expired key
         // is the same errand, and a control that appears and disappears with the text is worse than one
-        // that is simply there. Absent for Dictate Cloud, Ollama, on-device and custom endpoints, which
+        // that is simply there. Absent for Ollama, on-device and custom endpoints, which
         // have no key page at all — that absence is the honest answer, not a gap.
         //
         // No tooltip: PlainTooltip consumes the release on the Initial pass (#257/#261), and this sits in

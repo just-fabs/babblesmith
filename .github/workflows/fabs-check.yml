@@ -39,4 +39,4 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx4g" \
             -Pkotlin.daemon.jvmargs="-Xmx1536m" \
             -Pkotlin.compiler.execution.strategy=in-process \
-            :app:compileReleaseKotlin :app:testReleaseUnitTest
+            :app:compileReleaseKotlin :app:testDebugUnitTest :lib:dictate-core:testDebugUnitTest
