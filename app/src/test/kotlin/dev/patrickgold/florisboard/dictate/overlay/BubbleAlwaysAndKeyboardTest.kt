@@ -62,8 +62,8 @@ class BubbleAlwaysAndKeyboardTest {
     @Test
     fun `locked never shows, in every mode`() {
         for (mode in DictateFloatingButtonShowWhen.values()) {
-            assertFalse("$mode", shown(mode, imePackage = gboard, focused = true, locked = true))
-            assertFalse("$mode", shown(mode, imePackage = null, locked = true))
+            assertFalse(shown(mode, imePackage = gboard, focused = true, locked = true), "$mode")
+            assertFalse(shown(mode, imePackage = null, locked = true), "$mode")
         }
     }
 
