@@ -47,18 +47,7 @@ fun DictateWearScreen() = FlorisScreen {
 
     content {
         val context = LocalContext.current
-        // Discovery helper: some users can't find the Wear app on their watch. Opening the phone's Play
-        // Store listing lets them pick their paired watch as the install target (the watch must run
-        // Wear OS 3+ / API 30 — older Tizen Galaxy watches can't run Wear OS apps at all).
-        Preference(
-            icon = Icons.Default.Shop,
-            modifier = Modifier.settingsSearchAnchor("dictate__wear_install_title"),
-            title = stringRes(R.string.dictate__wear_install_title),
-            summary = stringRes(R.string.dictate__wear_install_summary),
-            onClick = {
-                context.launchUrl("https://play.google.com/store/apps/details?id=net.devemperor.dictate")
-            },
-        )
+        // fabs-pad: the Play Store install helper pointed at the original's listing and was removed.
         SwitchPreference(
             prefs.dictate.wearStandaloneEnabled,
             icon = Icons.Default.Key,

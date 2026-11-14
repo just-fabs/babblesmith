@@ -1,0 +1,17 @@
+# fabs-pad
+
+fabs-pad — angepasste Fassung von Dictate Keyboard. Autor dieser Fassung: Fabian Schmidt (GitHub: FabsCGN).
+
+## Original
+
+- **Dictate Keyboard** von DevEmperor (Jannis Zahn), Apache-2.0: https://github.com/DevEmperor/DictateKeyboard
+- Dictate Keyboard basiert auf **FlorisBoard** von Patrick Goldinger und den FlorisBoard-Mitwirkenden, Apache-2.0: https://github.com/florisboard/florisboard
+
+## Änderungen in dieser Fassung (2026)
+
+- Dictate Cloud (Guthaben-Server des Originals, Kauf über Google Play, Billing-Bibliothek) entfernt.
+- Umbenannt in „fabs-pad“, applicationId `de.fabs.pad`, Version `6.4.0-fabs1`.
+- Spenden-/Bewertungs-Links des Originals entfernt; Hinweis auf Autor und Original in der Über-Ansicht.
+
+Original-Copyright, `LICENSE` und `NOTICE` bleiben unverändert erhalten (in `NOTICE` steht zusätzlich ein Absatz zur Änderung).
+Geänderte Dateien tragen den Verlauf in der Git-Historie dieses Repositorys.

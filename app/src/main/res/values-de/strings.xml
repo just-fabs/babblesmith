@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name">Dictate</string>
+    <string name="app_name">fabs-pad</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Pause</string>
     <string name="key__phone_wait" comment="Label for the Wait key in the telephone keyboard layout">Warten</string>
     <string name="key_popup__threedots_alt" comment="Content description for the three-dots icon in a key popup">Drei-Punkte-Symbol. Zeigt an, dass durch langes Drücken mehr Zeichen verwendet werden können.</string>
@@ -639,8 +639,8 @@
     <string name="backup_and_restore__back_up__files">Auswählen, wovon eine Sicherung erstellt werden soll</string>
     <string name="backup_and_restore__back_up__files_jetpref_datastore">Einstellungen</string>
     <string name="backup_and_restore__back_up__files_provider_credentials">API-Schlüssel und Passwörter</string>
-    <string name="backup_and_restore__back_up__credentials_warning">Dieses Archiv enthält deine API-Schlüssel und Passwörter im Klartext, dazu dein Dictate-Cloud-Guthaben – wer es bekommt, kann auf deine Kosten diktieren. Gib es nicht weiter, und wenn du das schon getan hast, ändere den Schlüssel bei deinem Anbieter. Alles andere, was unten angehakt ist, geht mit – auch dein Transkriptionsverlauf und deine Zwischenablage.</string>
-    <string name="backup_and_restore__back_up__credentials_excluded_note">Dieses Archiv enthält keine API-Schlüssel, Passwörter und kein Dictate-Cloud-Guthaben, du kannst es also weitergeben – es stellt deine aber auch nicht wieder her. Alles andere, was unten angehakt ist, ist weiterhin enthalten, auch dein Transkriptionsverlauf und deine Zwischenablage.</string>
+    <string name="backup_and_restore__back_up__credentials_warning">Dieses Archiv enthält deine API-Schlüssel und Passwörter im Klartext – wer es bekommt, kann auf deine Kosten diktieren. Gib es nicht weiter, und wenn du das schon getan hast, ändere den Schlüssel bei deinem Anbieter. Alles andere, was unten angehakt ist, geht mit – auch dein Transkriptionsverlauf und deine Zwischenablage.</string>
+    <string name="backup_and_restore__back_up__credentials_excluded_note">Dieses Archiv enthält keine API-Schlüssel und Passwörter, du kannst es also weitergeben – es stellt deine aber auch nicht wieder her. Alles andere, was unten angehakt ist, ist weiterhin enthalten, auch dein Transkriptionsverlauf und deine Zwischenablage.</string>
     <string name="backup_and_restore__back_up__personal_content_note">Dieses Archiv enthält keine API-Schlüssel und Passwörter, aber alles, was unten angehakt ist – deinen Transkriptionsverlauf samt aufbewahrter Aufnahmen, deine Zwischenablage, deine Prompts und die Wörter, die die Tastatur von dir gelernt hat.</string>
     <string name="backup_and_restore__back_up__encrypted_note">Dieses Archiv ist mit deinem Passwort verschlüsselt, und alles, was unten angehakt ist, lässt sich nur damit wiederherstellen. Vergisst du das Passwort, kann niemand diese Sicherung wiederherstellen – auch du nicht.</string>
     <string name="backup_and_restore__back_up__password">Passwortschutz</string>
@@ -670,7 +670,7 @@
     <string name="backup_and_restore__restore__metadata">Ausgewählte Sicherungsarchive</string>
     <string name="backup_and_restore__restore__metadata_warn_different_version">Dieses Sicherungsarchiv wurde in einer anderen als der aktuellen Version erstellt, was grundsätzlich unterstützt wird. Beachte jedoch, dass kleinere Probleme auftreten können oder einige Einstellungen aufgrund von Funktionsunterschieden möglicherweise nicht richtig übertragen werden.</string>
     <string name="backup_and_restore__restore__metadata_warn_different_vendor">Dieses Sicherungsarchiv wurde in einer Drittanbieter-App erstellt, was grundsätzlich nicht unterstützt wird. Es kann zu Datenverlust kommen, Wiederherstellung auf eigene Gefahr!</string>
-    <string name="backup_and_restore__restore__metadata_note_no_credentials">Diese Datensicherung enthält keine API-Schlüssel und Passwörter. Alles andere wird wiederhergestellt. Beim Zusammenführen bleiben die Schlüssel auf diesem Gerät erhalten; beim Überschreiben verschwinden sie – auch ein Dictate-Cloud-Wiederherstellungscode, den man nicht neu eintippen kann.</string>
+    <string name="backup_and_restore__restore__metadata_note_no_credentials">Diese Datensicherung enthält keine API-Schlüssel und Passwörter. Alles andere wird wiederhergestellt. Beim Zusammenführen bleiben die Schlüssel auf diesem Gerät erhalten; beim Überschreiben verschwinden sie.</string>
     <string name="backup_and_restore__restore__metadata_error_invalid_metadata">Dieses Sicherungsarchiv enthält ungültige Metadaten. Entweder ist die Datei beschädigt oder sie wurde falsch modifiziert. Das Wiederherstellen dieser Datei ist nicht möglich, bitte eine andere wählen.</string>
     <string name="backup_and_restore__restore__metadata_error_nothing_to_restore">Dieses Sicherungsarchiv enthält keine wiederherstellbaren Dateien, bitte ein anderes auswählen.</string>
     <string name="backup_and_restore__restore__mode">Wiederherstellungsmodus</string>
@@ -1137,16 +1137,12 @@
     <string name="quick_action__dictate_live_prompt__tooltip">Eine gesprochene Anweisung aufnehmen und an die KI senden</string>
     <string name="quick_action__dictate_prompts">KI-Prompts</string>
     <string name="quick_action__dictate_prompts__tooltip">Die KI-Umformulierungs-Prompts öffnen</string>
-    <string name="about__made_by">Mit ❤️ erstellt von DevEmperor\nSoli deo gloria ✝️</string>
     <string name="about__feedback__title">Feedback &amp; Support</string>
     <string name="about__feedback__summary">Eine E-Mail mit Fragen, Fehlern oder Ideen senden</string>
     <string name="about__feedback__email">contact@devemperor.net</string>
     <string name="about__feedback__subject">Dictate Feedback</string>
     <string name="setup__provider__title">Wähle, wie Dictate transkribiert</string>
-    <string name="setup__provider__choose_intro">Dictate wandelt deine Sprache mit einem KI-Dienst in Text um. Für die meisten passt einer der beiden Wege — und wenn du gar keinen Cloud-Dienst nutzen willst, stehen darunter zwei weitere.</string>
-    <string name="setup__provider__choice_cloud_title">Guthaben in der App kaufen</string>
-    <string name="setup__provider__choice_cloud_body">Dictate Cloud: kein Konto irgendwo, kein API-Schlüssel. Du kaufst Diktatminuten über Google Play, und sie verfallen nicht. Der bequeme Weg — und etwas teurer, als direkt zu einem Anbieter zu gehen.</string>
-    <string name="setup__provider__choice_cloud_btn">Guthaben-Pakete anzeigen</string>
+    <string name="setup__provider__choose_intro">fabs-pad macht aus deiner Sprache mit einem KI-Dienst Text. Bring einen eigenen Schlüssel mit – und wenn du gar keinen Cloud-Dienst nutzen möchtest, gibt es unten zwei weitere Wege.</string>
     <string name="setup__provider__choice_own_title">Eigenen KI-Anbieter nutzen</string>
     <string name="setup__provider__choice_own_body">Leg dir bei einem Anbieter deiner Wahl einen Schlüssel an — Groq ist für den Alltag kostenlos. Du behältst dein eigenes Konto und zahlst direkt beim Anbieter zu dessen Preisen. Dauert etwa zwei Minuten.</string>
     <string name="setup__provider__choice_own_btn">Eigenen Schlüssel einrichten</string>
@@ -1401,67 +1397,6 @@
     <string name="dictate__providers_azure_link_signup">Azure-Konto erstellen</string>
     <string name="dictate__providers_azure_link_portal">Azure-Portal</string>
     <string name="dictate__providers_azure_link_guide">Einrichtungsanleitung</string>
-    <string name="dictate__cloud_title">Dictate Cloud</string>
-    <string name="dictate__cloud_row_summary_none">Diktat-Guthaben kaufen — ohne API-Schlüssel</string>
-    <string name="dictate__cloud_row_summary_balance">Noch {minutes} Minuten Guthaben</string>
-    <string name="dictate__cloud_intro_title">Diktieren ohne API-Schlüssel</string>
-    <string name="dictate__cloud_intro_body">Kauf dir Diktat-Guthaben direkt hier in der App. Kein Konto bei einem KI-Anbieter, kein API-Schlüssel, kein Abo. Das Guthaben verfällt nicht und wird nur verbraucht, wenn du es wirklich nutzt: eine Minute Diktat kostet eine Minute, eine Umformulierung rund zwei Sekunden.</string>
-    <string name="dictate__cloud_intro_alternative">Das ist völlig freiwillig. Dictate funktioniert genauso gut mit deinem eigenen Schlüssel bei einem Anbieter deiner Wahl — mehrere sind kostenlos — und dann behältst du dein eigenes Konto und zahlst direkt beim Anbieter zu dessen Preisen.</string>
-    <string name="dictate__cloud_use_own_provider_btn">Lieber eigenen Anbieter nutzen</string>
-    <string name="dictate__cloud_balance_label">Verbleibendes Guthaben</string>
-    <string name="dictate__cloud_balance_minutes">{minutes} Min.</string>
-    <string name="dictate__cloud_balance_rewords">oder rund {count} Umformulierungen</string>
-    <string name="dictate__cloud_balance_checked">Stand {time}</string>
-    <string name="dictate__cloud_balance_refresh">Guthaben aktualisieren</string>
-    <string name="dictate__cloud_packs_title">Guthaben-Pakete</string>
-    <string name="dictate__cloud_topup_title">Aufladen</string>
-    <string name="dictate__cloud_pack_minutes">{minutes} Minuten Diktat</string>
-    <string name="dictate__cloud_pack_savings">{percent} % günstiger</string>
-    <string name="dictate__cloud_shop_unavailable">Die Guthaben-Pakete lassen sich hier nicht anzeigen. Meist heißt das, dass die App nicht über Google Play installiert wurde oder auf diesem Gerät kein Play-Konto angemeldet ist. Ein eigener API-Schlüssel funktioniert in beiden Fällen.</string>
-    <string name="dictate__cloud_activate_title">Guthaben ist bereit</string>
-    <string name="dictate__cloud_activate_body">Du hast Guthaben, aber das Diktat läuft gerade über einen anderen Anbieter. Wechsle, wann immer du willst — ohne dich ändert sich nichts.</string>
-    <string name="dictate__cloud_activate_btn">Über Dictate Cloud diktieren</string>
-    <string name="dictate__cloud_notice_purchased">{minutes} Minuten zu deinem Guthaben hinzugefügt.</string>
-    <string name="dictate__cloud_notice_pending">Deine Zahlung ist noch nicht abgeschlossen. Das Guthaben erscheint, sobald Google sie bestätigt.</string>
-    <string name="dictate__cloud_notice_not_redeemed">Die Zahlung ging durch, aber das Guthaben konnte nicht abgeholt werden. Nichts ist verloren — öffne diesen Bildschirm einfach noch einmal, dann wird es gutgeschrieben.</string>
-    <string name="dictate__cloud_notice_needs_recovery">Dieser Kauf gehört zu einem anderen Guthabenkonto. Nutze dessen Wiederherstellungscode, um das Guthaben auf dieses Gerät zu holen.</string>
-    <string name="dictate__cloud_notice_failed">Der Kauf konnte nicht abgeschlossen werden.</string>
-    <string name="dictate__cloud_notice_deleted">Dein Guthabenkonto wurde gelöscht.</string>
-    <string name="dictate__cloud_notice_gone_deleted" comment="Shown when the app finds out that the credit account was deleted elsewhere">Dein Guthabenkonto gibt es nicht mehr — es wurde auf der Website oder auf einem anderen Gerät gelöscht. Jetzt ist es auch von diesem Handy verschwunden.</string>
-    <string name="dictate__cloud_notice_gone_signed_out" comment="Shown when this device was signed out of the credit account, which still exists">Dieses Gerät wurde von deinem Guthabenkonto abgemeldet. Konto und Guthaben bleiben unberührt — melde dich unten mit deinem Wiederherstellungscode wieder an.</string>
-    <string name="dictate__cloud_delete_title">Guthabenkonto löschen</string>
-    <string name="dictate__cloud_delete_explain">Löscht dein Guthabenkonto und alles, was dazu gespeichert ist. Restguthaben verfällt — es wird nicht erstattet. Falls du die App nicht mehr hast, geht das auch auf api.dictatekeyboard.com/delete.</string>
-    <string name="dictate__cloud_delete_btn">Konto löschen</string>
-    <string name="dictate__cloud_delete_dialog_title">Konto wirklich löschen?</string>
-    <string name="dictate__cloud_delete_dialog_body" comment="{minutes} is a number">Du hast noch {minutes} Minuten Guthaben. Beim Löschen verschwinden dein Konto, dein Wiederherstellungscode und alle angemeldeten Geräte.</string>
-    <string name="dictate__cloud_delete_dialog_forfeit">Dieses Guthaben verfällt und lässt sich nicht wiederherstellen — auch nicht von uns.</string>
-    <string name="dictate__cloud_delete_dialog_records">Deine Kaufbelege bleiben zehn Jahre erhalten, wie es das Steuerrecht verlangt. Sie enthalten Bestellnummer und Betrag, nichts, was zu dir zurückführt.</string>
-    <string name="dictate__cloud_delete_dialog_confirm">Endgültig löschen</string>
-    <string name="dictate__cloud_delete_dialog_cancel">Konto behalten</string>
-    <string name="dictate__cloud_notice_dismiss">OK</string>
-    <string name="dictate__cloud_recovery_title">Wiederherstellungscode</string>
-    <string name="dictate__cloud_recovery_explain">Schreib dir diesen Code auf. Google stellt verbrauchtes Guthaben nach einer Neuinstallation nicht wieder her — dieser Code ist der einzige Weg, deine restlichen Minuten auf ein neues Handy zu holen. Er erlaubt dir außerdem, dasselbe Guthaben auf einem zweiten Gerät zu nutzen.</string>
-    <string name="dictate__cloud_recovery_copy">Wiederherstellungscode kopieren</string>
-    <string name="dictate__cloud_recovery_copied">Wiederherstellungscode kopiert</string>
-    <string name="dictate__cloud_recovery_restore_btn">Guthaben wiederherstellen</string>
-    <string name="dictate__cloud_recovery_dialog_body">Gib den Wiederherstellungscode eines bestehenden Guthabenkontos ein. Das Gerät, auf dem du es bisher genutzt hast, funktioniert weiter.</string>
-    <string name="dictate__cloud_recovery_field">Wiederherstellungscode</string>
-    <string name="dictate__cloud_recovery_confirm">Wiederherstellen</string>
-    <string name="dictate__cloud_recovery_not_found">Zu diesem Code wurde kein Guthaben gefunden.</string>
-    <string name="dictate__error_cloud_no_account">Kein Guthabenkonto auf diesem Gerät</string>
-    <string name="dictate__cloud_devices_full_title">Zu viele Geräte</string>
-    <string name="dictate__cloud_devices_full_body">Dein Guthaben wird bereits auf {count} Geräten genutzt — mehr gehen nicht gleichzeitig. Melde eines ab, um es hier zu nutzen; das Guthaben selbst bleibt unberührt.</string>
-    <string name="dictate__cloud_devices_sign_out">Abmelden</string>
-    <string name="dictate__cloud_devices_unnamed">Gerät ohne Namen</string>
-    <string name="dictate__cloud_devices_last_used">Zuletzt genutzt {time}</string>
-    <string name="dictate__cloud_devices_never_used">Noch nie genutzt</string>
-    <string name="dictate__cloud_recovery_error">Der Server war nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal.</string>
-    <string name="dictate__cloud_limits_title">Was Dictate Cloud nicht kann</string>
-    <string name="dictate__cloud_limits_body">Live-Transkription während des Sprechens gibt es mit Guthaben nicht — sie kostet je Minute etwa das Vierfache, und die Erkennung auf dem Gerät macht das offline und kostenlos. Das KI-Modell und wie lange es nachdenkt gibt der Server vor, deshalb bleiben Modellauswahl, Denkaufwand und eigene Endpunkte aus. Alles andere ist unverändert: Prompts, Verlauf, der schwebende Knopf, Langform-Diktat und die Uhr.</string>
-    <string name="dictate__cloud_privacy_title">Was gespeichert wird</string>
-    <string name="dictate__cloud_privacy_body">Deine Aufnahmen und Texte werden durchgereicht und nie auf die Festplatte geschrieben. Gespeichert werden nur Zahlen: welches Konto, wann, wie lange und ob es geklappt hat. Hinter einem Guthabenkonto steht kein Name, keine E-Mail-Adresse und kein Google-Konto — nur eine zufällige Kennung.</string>
-    <string name="dictate__cloud_other_way_title">Dein eigener Anbieter bleibt möglich</string>
-    <string name="dictate__cloud_other_way_body">Du kannst jederzeit auf deinen eigenen API-Schlüssel wechseln und wieder zurück. Dein Guthaben bleibt, wo es ist.</string>
 
     <string name="dictate__providers_network_group">Netzwerk</string>
     <string name="dictate__request_timeout_title">Zeitlimit für Anfragen</string>
@@ -1736,7 +1671,6 @@
     <string name="changelog__view_all">Alle Änderungen ansehen</string>
     <string name="changelog__intro">Dictate wurde aktualisiert. Das ist neu:</string>
     <string name="changelog__version_header">Version {version}</string>
-    <string name="changelog__donate">Gefällt dir Dictate? Tippe hier, um die Entwicklung zu unterstützen ♥</string>
     <string name="changelog__current">• Brandneue Tastatur: Dictate gibt es jetzt als vollwertige, mehrsprachige Layout-Tastatur mit eigener Mikrofontaste, die das Sprachpanel öffnet.\n• Eigene KI nutzen: Wähle einen beliebigen OpenAI-kompatiblen Anbieter und gib deinen API-Schlüssel unter Einstellungen → Dictate ein.\n• Intelligente Formatierung und Umformulierung mit dem von dir gewählten Modell.\n• Deine Einstellungen aus der vorherigen Dictate-App werden automatisch importiert.</string>
     <string name="changelog__v4_1_0">• Neu: Emojis direkt über die Tastatur suchen.\n• Neuer Transkriptions-Anbieter: Soniox.\n• Letzte Diktat-Eingabe erneut einfügen und Aufnahmen wiederherstellen, die beim Schließen der Tastatur unterbrochen wurden.\n• Die Prompt-Leiste aktualisiert sich jetzt live – lange auf einen Prompt tippen, um ihn zu bearbeiten.\n• Die Anbieter-Übersicht zeigt jetzt sowohl den aktiven Transkriptions- als auch den Umformulierungs-Anbieter.\n• Größerer, leichter treffbarer Aufnahme-Button.\n• Fixes: Ein Unterstützungs-Hinweis konnte hängenbleiben und die Leiste blockieren; Backup schlägt mit ausgewählten Prompts, Tastatur oder Theme nicht mehr fehl; gespeicherte API-Schlüssel bleiben beim Upgrade erhalten.</string>
     <string name="changelog__v4_2_0">• NEU: Floating-Diktat-Button — diktiere direkt in jede App, auch wenn eine andere Tastatur aktiv ist. Wähle aus drei Stilen (Pille, Ring, Kugel), sieh beim Sprechen eine Live-Wellenform, zieh ihn überallhin mit Kanten-Andocken, lege Farbe und Größe fest und halte ihn gedrückt zum Umformulieren. Aktiviere ihn unter Einstellungen ▸ Dictate ▸ Floating Button.\n• NEU: Google Gemini — nutze deinen eigenen AI-Studio-API-Schlüssel für Transkription und Umformulierung.\n• Prompts erscheinen jetzt standardmäßig in einer dauerhaften Zeile über den Tasten.\n• Zuverlässigeres Einfügen von Text über Apps hinweg, auch in Browsern und mit anderen Tastaturen.</string>
@@ -1829,8 +1763,6 @@
     <string name="dictate__providers_rewording_single_call_note">Wird gerade nicht genutzt – dein Transkriptions-Anbieter übernimmt die Umformulierung in seinem Single-Call.</string>
     <string name="dictate__wear_title">Wear OS</string>
     <string name="dictate__wear_summary">Optionen fürs Diktieren von einer gekoppelten Uhr</string>
-    <string name="dictate__wear_install_title">Dictate auf deiner Uhr installieren</string>
-    <string name="dictate__wear_install_summary">Öffnet den Play Store — wähle auf einer gekoppelten Wear OS 3+ Uhr deine Uhr als Ziel aus.</string>
     <string name="dictate__wear_auto_rewording_title">Watch-Diktate automatisch umformulieren</string>
     <string name="dictate__wear_auto_rewording_summary">Watch-Diktate umformulieren, wie am Handy.</string>
     <string name="quick_action__system_prev_input_method">Tastatur wechseln</string>
@@ -2066,7 +1998,7 @@
     <string name="apptour51__more_body">Auch viele kleinere Upgrades: wähle die aktive Transkriptionssprache in den Einstellungen, der Stopp-Knopf bricht eine laufende Anfrage jetzt wirklich ab, ein Ein-/Ausblenden-Schalter für API-Schlüssel und mehrsprachiges Tippen ohne sprachübergreifende Autokorrektur — dazu viele Fehlerbehebungen im klassischen Layout, im Ziffernblock und darüber hinaus.</string>
     <string name="apptour51__outro_eyebrow">Das ist 5.1</string>
     <string name="apptour51__outro_title">Viel Freude mit dem Update</string>
-    <string name="apptour51__outro_body">Danke, dass du Dictate nutzt! Wenn es dir jeden Tag hilft, hält eine kleine Spende das Projekt am Laufen. Du kannst jede dieser Touren jederzeit unter Einstellungen › Über besuchen.</string>
+    <string name="apptour51__outro_body">Danke, dass du fabs-pad nutzt! Du kannst jede dieser Touren jederzeit unter Einstellungen › Über besuchen.</string>
     <string name="apptour52__cta_try">Ausprobieren</string>
     <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
     <string name="apptour52__intro_title">Überall diktieren</string>
@@ -2125,14 +2057,10 @@
     <string name="apptour53__outro_body">Dazu viele Kleinigkeiten: Jeder Anbieter trägt sein eigenes Logo, die Aufnahmeanzeige kann still, pulsierend oder pegelreaktiv sein, die Prompt-Ausgabe kann das Originaltranskript daneben behalten, und Absätze brechen nicht mehr nach Abkürzungen. Alle Touren findest du erneut unter Einstellungen › Über.</string>
 
     <string name="apptour60__cta_try">Ausprobieren</string>
-    <string name="apptour60__art_minutes">Minuten</string>
     <string name="apptour60__art_speed">1,5×</string>
     <string name="apptour60__intro_eyebrow">Dictate 6.0</string>
-    <string name="apptour60__intro_title">Guthaben, Chinesisch, günstigere Diktate</string>
-    <string name="apptour60__intro_body">Diese Version bringt einen zweiten Weg hinein — Guthaben kaufen statt eigenem API-Schlüssel —, dazu Pinyin für Chinesisch, sieben Sprachen mit neuen Wörterbüchern und Aufnahmen, die weniger kosten.</string>
-    <string name="apptour60__cloud_eyebrow">Neu: Dictate Cloud</string>
-    <string name="apptour60__cloud_title">Minuten kaufen statt Schlüssel besorgen</string>
-    <string name="apptour60__cloud_body">Wer keinen Anbieter-Account anlegen möchte, kauft jetzt einfach Guthaben. Ja, das läuft über unseren Server — aber weder deine Aufnahmen noch deine Texte werden dort gespeichert, sie gehen direkt weiter. Der gesamte Servercode ist offen und nachlesbar. Dein eigener Schlüssel funktioniert unverändert weiter.</string>
+    <string name="apptour60__intro_title">Chinesisch, günstigere Diktate</string>
+    <string name="apptour60__intro_body">Diese Version bringt Pinyin für Chinesisch, sieben Sprachen mit neuen Wörterbüchern und Aufnahmen, die weniger kosten.</string>
     <string name="apptour60__speedup_eyebrow">API-Kosten sparen</string>
     <string name="apptour60__speedup_title">Dieselben Worte, weniger Minuten</string>
     <string name="apptour60__speedup_body">Aufnahmen lassen sich vor dem Hochladen stauchen, ohne dass die Stimme höher klingt. Die meisten Anbieter rechnen nach Audiodauer ab — eine um ein Drittel kürzere Aufnahme kostet dann auch ein Drittel weniger. Lange Diktate werden außerdem gepackt, statt abgewiesen zu werden.</string>
@@ -2150,7 +2078,7 @@
     <string name="apptour60__more_body">Stopp gedrückt halten bricht eine hängende Transkription ab. Der schwebende Knopf meldet keinen Erfolg mehr, den er nicht prüfen konnte, und geht mit dem Bildschirm aus. Glide-Tippen kennt jetzt deine eigenen Wörter. Und der Absturz direkt nach dem Update ist behoben.</string>
     <string name="apptour60__outro_eyebrow">Das war 6.0</string>
     <string name="apptour60__outro_title">Viel Freude damit</string>
-    <string name="apptour60__outro_body">Egal wie du Dictate benutzt — eigener Schlüssel, eigener Server, ein Modell auf dem Gerät oder Guthaben: an den jeweils anderen Wegen hat sich nichts geändert. Alle Touren findest du erneut unter Einstellungen › Über.</string>
+    <string name="apptour60__outro_body">Egal wie du fabs-pad benutzt — eigener Schlüssel, eigener Server oder ein Modell auf dem Gerät: an den jeweils anderen Wegen hat sich nichts geändert. Alle Touren findest du erneut unter Einstellungen › Über.</string>
     <string name="apptour61__cta_try">Ausprobieren</string>
     <string name="apptour61__art_folder">Sticker</string>
     <string name="apptour61__art_share">Teilen mit</string>
@@ -2355,10 +2283,6 @@
     <string name="dictate__legacy_prompt_rows_one">Eine Reihe</string>
     <string name="dictate__legacy_prompt_rows_two">Zwei Reihen</string>
     <string name="about__website__title">Website</string>
-    <string name="dictate__error_out_of_credit">Guthaben aufgebraucht</string>
-    <string name="dictate__action_top_up">Guthaben aufladen</string>
-    <string name="dictate__promo_low_credit_message">Guthaben fast leer.</string>
-    <string name="dictate__promo_low_credit_action">Aufladen</string>
     <string name="dictate__promo_sayova_message">Neue App: KI auf deiner Uhr</string>
     <string name="dictate__promo_sayova_action">Entdecken</string>
     <string name="about__more_apps__title">Weitere Apps</string>

@@ -99,7 +99,13 @@ fun AboutScreen() = FlorisScreen {
                 text = stringRes(R.string.about__made_by),
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp),
+            )
+            Text(
+                text = stringRes(R.string.about__original_notice),
+                fontSize = 12.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp),
             )
         }
         Preference(
@@ -188,6 +194,12 @@ fun AboutScreen() = FlorisScreen {
             title = stringRes(R.string.about__repository__title),
             summary = stringRes(R.string.about__repository__summary),
             onClick = { context.launchUrl(R.string.florisboard__repo_url) },
+        )
+        Preference(
+            icon = Icons.Default.Code,
+            title = stringRes(R.string.about__fork_repository__title),
+            summary = stringRes(R.string.about__fork_repository__summary),
+            onClick = { context.launchUrl(R.string.florisboard__fork_repo_url) },
         )
         Preference(
             icon = Icons.Default.CallSplit,

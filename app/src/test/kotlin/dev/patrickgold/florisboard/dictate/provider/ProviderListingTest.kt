@@ -33,8 +33,8 @@ class ProviderListingTest {
             .map { it.id }
 
     @Test
-    fun `a fresh install lists the two pinned providers and nothing else`() {
-        assertEquals(listOf(ProviderRegistry.CLOUD.id, ProviderRegistry.LOCAL.id), listed(accountsOf()))
+    fun `a fresh install lists the pinned provider and nothing else`() {
+        assertEquals(listOf(ProviderRegistry.LOCAL.id), listed(accountsOf()))
     }
 
     @Test
@@ -83,14 +83,20 @@ class ProviderListingTest {
         assertTrue(ProviderListing.isPickable(openai, accounts, selectedId = openai.id, nothingInstalled))
     }
 
-    // Pinned is about the providers screen: a picker still offers Dictate Cloud only once there is credit.
+    // fabs-pad: the removed "Dictate Cloud" account (id `cloud`) is dropped when a stored keyring is read,
+    // so its wallet token never resurfaces as a provider.
     @Test
-    fun `Dictate Cloud is always listed but only pickable with a wallet`() {
-        val cloud = ProviderRegistry.CLOUD
-        assertTrue(ProviderListing.isListed(cloud, accountsOf(), emptySet(), nothingInstalled))
-        assertFalse(ProviderListing.isPickable(cloud, accountsOf(), selectedId = "", nothingInstalled))
-        val funded = accountsOf(ProviderAccount(providerId = cloud.id, apiKey = "wallet-token"))
-        assertTrue(ProviderListing.isPickable(cloud, funded, selectedId = "", nothingInstalled))
+    fun `a stored Dictate Cloud account is dropped on load`() {
+        val stored = ProviderAccounts.Serializer.serialize(
+            accountsOf(
+                ProviderAccount(providerId = "cloud", apiKey = "wallet-token"),
+                ProviderAccount(providerId = "groq", apiKey = "gsk_x"),
+            ),
+        )
+        val loaded = ProviderAccounts.Serializer.deserialize(stored)
+        assertEquals(null, loaded["cloud"])
+        assertEquals("gsk_x", loaded["groq"]!!.apiKey)
+        assertEquals(null, ProviderRegistry.byId("cloud"))
     }
 
     // Issue #431: the keyboard's picker and the settings dialog offer one and the same list.

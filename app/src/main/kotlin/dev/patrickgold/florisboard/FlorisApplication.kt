@@ -148,6 +148,7 @@ class FlorisApplication : Application() {
             DictateLegacyMigrator.migratePushToTalkDefaultIfNeeded()
             DictateLegacyMigrator.migrateTrustUserCertsToAccountsIfNeeded()
             DictateLegacyMigrator.migrateReasoningToAccountsIfNeeded()
+            DictateLegacyMigrator.removeDictateCloudIfNeeded()
             DictateLegacyMigrator.moveTranscriptionOffUnsupportedAccounts()
             DictateLegacyMigrator.migrateWordLearningDefaultIfNeeded()
             DictateLegacyMigrator.migrateHindiDefaultsIfNeeded()
