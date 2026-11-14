@@ -517,7 +517,6 @@
     <string name="pref__gestures__delete_key_long_press__label" comment="Preference title">Toc llarg a la tecla suprimeix</string>
     <string name="pref__gestures__swipe_velocity_threshold__label" comment="Preference title">Límit de velocitat del lliscament</string>
     <string name="pref__gestures__swipe_distance_threshold__label" comment="Preference title">Límit de distància del lliscament</string>
-    <string name="settings__help__title">Ajuda</string>
     <string name="settings__other__title" comment="Title of Other settings">Altres</string>
     <string name="pref__other__settings_theme__label" comment="Label of Settings theme preference in Other">Paràmetres del tema</string>
     <string name="pref__other__settings_theme__auto_amoled" comment="Possible value of Settings theme preference in Other">Per defecte del sistema (AMOLED)</string>
@@ -537,20 +536,12 @@
     <string name="about__title" comment="Title of About activity">Quant a</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">Icona de l\'aplicació de {app_name}</string>
     <string name="about__view_licenses" comment="Label of View licenses button in About">Llicències de codi obert</string>
-    <string name="about__view_privacy_policy" comment="Label of View privacy policy button in About">Política de privacitat</string>
-    <string name="about__view_source_code" comment="Label of View source code button in About">Codi font</string>
     <string name="about__license__title" comment="Title of Open-source licenses dialog">Llicències de codi obert</string>
     <string name="about__data_attributions__title">Llicències de dades i models</string>
     <string name="about__data_attributions__summary">Llicències dels models al dispositiu, els diccionaris i les dades lingüístiques</string>
     <string name="about__version__title" comment="Preference title">Versió</string>
     <string name="about__version_copied__title" comment="Title of the toast for copying the version string">Versió copiada al porta-retalls</string>
     <string name="about__version_copied__error" comment="Title of the error toast for copying the version string">Alguna cosa ha anat malament: {error_message}</string>
-    <string name="about__changelog__title" comment="Preference title">Registre de canvis</string>
-    <string name="about__changelog__summary" comment="Preference summary">Novetats</string>
-    <string name="about__repository__title" comment="Preference title">Repositori (GitHub)</string>
-    <string name="about__repository__summary" comment="Preference summary">Codi font, debats, incidències i informació</string>
-    <string name="about__privacy_policy__title" comment="Preference title">Política de privacitat</string>
-    <string name="about__privacy_policy__summary" comment="Preference summary">La política de privacitat per a aquest projecte</string>
     <string name="about__project_license__title" comment="Preference title">Llicència del projecte</string>
     <string name="about__project_license__summary" comment="Preference summary">{app_name} està sota la llicència de {license_name}</string>
     <string name="about__project_license__error_license_text_failed" comment="Error text for license text loading failure">Error: No s\'ha pogut carregar la llicència.\n-&gt; Motiu: {error_message}</string>
@@ -560,8 +551,6 @@
     <!-- Setup UI strings -->
     <string name="setup__title" comment="Title of Setup">Benvinguts!</string>
     <string name="setup__intro_message" comment="Short intro message welcoming new users">Gràcies per usar {app_name}! Aquesta configuració ràpida t\'acompanyarà en els passos necessaris per poder usar {app_name} al teu dispositiu.</string>
-    <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Política de privacitat</string>
-    <string name="setup__footer__repository" comment="Repository label for URL">Repositori</string>
     <string name="setup__enable_ime__title">Habilita {app_name}</string>
     <string name="setup__enable_ime__description">Android requereix que cada teclat personalitzat s\'habiliti per separat abans de poder usar-lo. Obre els paràmetres de <i>Idioma i entrada</i> a Sistema i allà habilita \"{app_name}\".</string>
     <string name="setup__enable_ime__open_settings_btn">Obre els paràmetres del sistema</string>
@@ -624,11 +613,9 @@
     <!-- Crash Dialog strings -->
     <string name="crash_dialog__title" comment="Title of crash dialog">Informe d\'errors de Dictate</string>
     <string name="crash_dialog__description" comment="Description of crash dialog">Disculpa les molèsties, però Dictate ha fallat a conseqüència d\'un error inesperat.</string>
-    <string name="crash_dialog__report_instructions" comment="Issue tracker report instructions for the crash dialog. The %s placeholder is the name of the crash report template and always in English/LTR.">Si vols informar d\'aquest error, mira\'t primer si ja s\'ha informat al rastrejador d\'incidències de GitHub.\nSi no, copia el registre de l\'error i obre una incidència nova. Usa la plantilla %s i emplena-la amb la descripció, els passos per reproduir-lo i enganxa el registre d\'error generat al final. Això ens ajuda a millorar Dictate i fer-lo més estable per a tothom. Gràcies!</string>
     <string name="crash_dialog__copy_to_clipboard" comment="Label of Copy to clipboard button in crash dialog">Copia al porta-retalls del sistema</string>
     <string name="crash_dialog__copy_to_clipboard_success" comment="Label of Copy to clipboard success message in crash dialog">S\'ha copiat al porta-retalls del sistema</string>
     <string name="crash_dialog__copy_to_clipboard_failure" comment="Label of Copy to clipboard failure message in crash dialog">No es pot copiar al porta-retalls del sistema: No s\'ha trobat la instància d\'administració del porta-retalls</string>
-    <string name="crash_dialog__open_issue_tracker" comment="Label of Open issue tracker button in crash dialog">Obre el rastrejador d\'incidències (github.com)</string>
     <string name="crash_dialog__close" comment="Label of Close button in crash dialog">Tanca</string>
     <string name="crash_notification_channel__title" comment="Title of crash notification channel">Informes d\'error de Dictate</string>
     <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Dictate ha deixat de funcionar…</string>
@@ -1065,12 +1052,6 @@
     <string name="quick_action__dictate_live_prompt__tooltip">Grava una instrucció parlada i envia-la a la IA</string>
     <string name="quick_action__dictate_prompts">Prompts d\'IA</string>
     <string name="quick_action__dictate_prompts__tooltip">Obre els prompts de reformulació amb IA</string>
-    <string name="about__based_on_floris__title">Basat en FlorisBoard</string>
-    <string name="about__based_on_floris__summary">Una bifurcació de FlorisBoard de Patrick Goldinger i col·laboradors, Apache 2.0. Toca per obrir-lo.</string>
-    <string name="about__feedback__title">Comentaris i assistència</string>
-    <string name="about__feedback__summary">Envia un correu amb preguntes, errors o idees</string>
-    <string name="about__feedback__email">contact@devemperor.net</string>
-    <string name="about__feedback__subject">Dictate Feedback</string>
     <string name="setup__provider__title">Tria com transcriu el Dictate</string>
     <string name="setup__provider__choice_own_title">Utilitzar el teu propi proveïdor d\'IA</string>
     <string name="setup__provider__choice_own_body">Crea una clau al proveïdor que vulguis: Groq és gratuït per al dictat del dia a dia. Conserves el teu compte i pagues directament al proveïdor als seus preus. Es triga uns dos minuts.</string>
@@ -1103,7 +1084,6 @@
     <string name="setup__provider__other_provider">Usa un altre proveïdor d\'IA</string>
     <string name="setup__provider__other_provider_hint">Avançat: tria un altre servei en lloc de Groq. Necessitaràs una clau d\'API d\'aquest proveïdor.</string>
     <string name="setup__finish_up__add_key_hint">Consell: encara no has afegit cap clau d\'IA. Afegeix-ne una quan vulguis a Configuració → Dictate → Proveïdors d\'IA per començar a dictar.</string>
-    <string name="crash_dialog__bug_report_template">Informe de fallada</string>
     <string name="enum__swipe_action__toggle_compact_layout">Commuta la disposició compacta</string>
     <string name="unit__hours__symbol">{v} h</string>
     <string name="unit__minutes__symbol">{v} min</string>
@@ -1248,10 +1228,6 @@
     <string name="dictate__action_dismiss">Descarta</string>
     <string name="dictate__action_yes">Sí</string>
     <string name="dictate__action_no">No, gràcies</string>
-    <string name="dictate__promo_rate_message">T\'agrada el Dictate?</string>
-    <string name="dictate__promo_donate_message">Vols donar suport al Dictate?</string>
-    <string name="dictate__promo_rate_action">Valora</string>
-    <string name="dictate__promo_donate_action">Fes un donatiu</string>
     <string name="dictate__promo_changelog_message">El Dictate s\'ha actualitzat</string>
     <string name="dictate__promo_changelog_action">Detalls</string>
     <string name="dictate__title">Dictate</string>
@@ -1580,12 +1556,6 @@
     <string name="dictate__prompt_library_retry">Torna-ho a provar</string>
     <string name="dictate__prompt_library_close">Tanca</string>
     <string name="dictate__prompt_library_author">de {author}</string>
-    <string name="dictate__prompt_share_title">Comparteix amb la comunitat</string>
-    <string name="dictate__prompt_share_message">Això obre GitHub al teu navegador amb el teu prompt emplenat prèviament com a proposta. Inicia la sessió i confirma per obrir una pull request que l\'afegeix a la biblioteca de la comunitat. Cal un compte gratuït de GitHub; no es puja res fins que no ho confirmes a GitHub.</string>
-    <string name="dictate__prompt_share_continue">Obre GitHub</string>
-    <string name="dictate__prompt_share_category">Categoria (opcional)</string>
-    <string name="dictate__prompt_share_description">Descripció (opcional)</string>
-    <string name="dictate__prompt_share_description_placeholder">p. ex. Neteja la gramàtica sense canviar-ne el significat</string>
     <string name="dictate__file_preparing">Preparant el fitxer…</string>
     <string name="dictate__file_too_large">El fitxer és massa gran – el proveïdor accepta com a màxim 25 MB.</string>
     <string name="dictate__file_read_error">No s\'ha pogut llegir el fitxer seleccionat.</string>
@@ -1623,7 +1593,6 @@
     <string name="setup__grant_mic_permission__description">El Dictate necessita accés al micròfon per gravar la teva veu per transcriure-la.</string>
     <string name="setup__grant_mic_permission__btn">Concedeix el permís del micròfon</string>
     <string name="changelog__dialog_title">Novetats</string>
-    <string name="changelog__view_all">Mostra tots els canvis</string>
     <string name="changelog__intro">El Dictate s\'ha actualitzat. Aquestes són les novetats:</string>
     <string name="changelog__version_header">Versió {version}</string>
     <string name="changelog__current">• Teclat totalment nou: el Dictate ara és un teclat amb disposició completa i multilingüe, amb una tecla de micròfon dedicada que obre el tauler de veu.\n• Usa la teva pròpia IA: tria qualsevol proveïdor compatible amb OpenAI i introdueix la teva clau d\'API a Configuració → Dictate.\n• Formatació i reformulació intel·ligents amb el model que triïs.\n• La configuració de l\'app Dictate anterior s\'importa automàticament.</string>
@@ -1799,8 +1768,6 @@
     <string name="dictate__stats_reset">Restableix les estadístiques</string>
     <string name="dictate__stats_reset_confirm_title">Restablir les estadístiques?</string>
     <string name="dictate__stats_reset_confirm_msg">Això esborra permanentment totes les teves estadístiques de dictat.</string>
-    <string name="dictate__stats_share">Comparteix</string>
-    <string name="dictate__stats_share_text">He estalviat %1$s amb Dictate — %2$s dictats, %3$s paraules. 🎤</string>
     <string name="dictate__stats_view">Mostra les estadístiques</string>
     <string name="dictate__stats_milestones_title">Celebracions de fites</string>
     <string name="dictate__stats_milestones_summary">Celebra un cop quan assoleixis una fita de temps estalviat o de dictats</string>
@@ -2231,26 +2198,6 @@
     <string name="dictate__legacy_prompt_rows_title">Files d\'indicacions</string>
     <string name="dictate__legacy_prompt_rows_one">Una fila</string>
     <string name="dictate__legacy_prompt_rows_two">Dues files</string>
-    <string name="about__website__title">Lloc web</string>
-    <string name="dictate__promo_sayova_message">App nova: IA al teu rellotge</string>
-    <string name="dictate__promo_sayova_action">Descobreix</string>
-    <string name="about__more_apps__title">Més apps</string>
-    <string name="about__more_apps__summary">SayOVA i TunerToGo per al teu rellotge</string>
-    <string name="about__more_apps__tunertogo_tagline">Afinador d’instruments per a Wear OS</string>
-    <string name="about__more_apps__tunertogo_description">Un afinador precís sempre al canell, a punt tan bon punt agafes l’instrument.</string>
-    <string name="about__more_apps__tunertogo_feature_instruments">Guitarra, baix, ukulele, violí i més, amb detecció automàtica de cordes</string>
-    <string name="about__more_apps__tunertogo_feature_chromatic">Mode cromàtic per a qualsevol altre instrument i per a la veu</string>
-    <string name="about__more_apps__tunertogo_feature_vibration">Una vibració curta quan la corda està afinada, sense apartar la vista de les clavilles</string>
-    <string name="about__more_apps__tunertogo_feature_privacy">Sense accés a internet ni anuncis: el so s’analitza al rellotge i mai no es desa</string>
-    <string name="about__more_apps__tunertogo_requirements">Cal un rellotge amb Wear OS 3 o posterior amb micròfon. Funciona sense app al mòbil.</string>
-    <string name="about__more_apps__intro">També de DevEmperor, el desenvolupador del Dictate:</string>
-    <string name="about__more_apps__sayova_tagline">Assistent de veu amb IA per a Wear OS</string>
-    <string name="about__more_apps__sayova_description">Parla amb Google Gemini o OpenAI des del rellotge: amb naturalitat, interromp quan vulguis i llegeix la resposta mentre l’escoltes.</string>
-    <string name="about__more_apps__sayova_feature_interpreter">Intèrpret entre 21 idiomes, amb les dues bandes com a text</string>
-    <string name="about__more_apps__sayova_feature_tasks">Posa temporitzadors i alarmes, desa notes i cerca al web</string>
-    <string name="about__more_apps__sayova_feature_phone">Prepara missatges, cites i rutes al mòbil, a punt perquè els enviïs</string>
-    <string name="about__more_apps__sayova_feature_privacy">La teva pròpia clau d’API: sense compte, sense seguiment, de codi obert</string>
-    <string name="about__more_apps__sayova_requirements">Cal un rellotge amb Wear OS 3 o posterior amb micròfon i una clau d’API de Google Gemini o OpenAI. El teu proveïdor factura l’ús.</string>
     <string name="prefs__media__sticker__title">Adhesius</string>
     <string name="prefs__media__sticker_folder__title">Carpeta d\'adhesius</string>
     <string name="prefs__media__sticker_folder__summary_unset">Trieu una carpeta amb imatges vostres</string>

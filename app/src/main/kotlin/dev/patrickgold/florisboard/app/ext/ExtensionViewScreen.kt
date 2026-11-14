@@ -121,18 +121,12 @@ private fun ViewScreen(ext: Extension) = FlorisScreen {
             }
             if (!ext.meta.homepage.isNullOrBlank()) {
                 ExtensionMetaRowSimpleText(label = stringRes(R.string.ext__meta__homepage)) {
-                    FlorisHyperlinkText(
-                        text = FlorisRef.fromUrl(ext.meta.homepage!!).authority,
-                        url = ext.meta.homepage!!,
-                    )
+                    Text(text = FlorisRef.fromUrl(ext.meta.homepage!!).authority)
                 }
             }
             if (!ext.meta.issueTracker.isNullOrBlank()) {
                 ExtensionMetaRowSimpleText(label = stringRes(R.string.ext__meta__issue_tracker)) {
-                    FlorisHyperlinkText(
-                        text = FlorisRef.fromUrl(ext.meta.issueTracker!!).authority,
-                        url = ext.meta.issueTracker!!,
-                    )
+                    Text(text = FlorisRef.fromUrl(ext.meta.issueTracker!!).authority)
                 }
             }
             ExtensionMetaRowSimpleText(label = stringRes(R.string.ext__meta__license)) {

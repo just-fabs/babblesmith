@@ -606,7 +606,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="pref__gestures__delete_key_long_press__label" comment="Preference title">Tekanan lama tombol hapus</string>
     <string name="pref__gestures__swipe_velocity_threshold__label" comment="Preference title">Ambang batas kecepatan geser</string>
     <string name="pref__gestures__swipe_distance_threshold__label" comment="Preference title">Ambang jarak geser</string>
-    <string name="settings__help__title">Bantuan</string>
     <string name="settings__other__title" comment="Title of Other settings">Lainnya</string>
     <string name="pref__other__settings_theme__label" comment="Label of Settings theme preference in Other">Pengaturan Tema</string>
     <string name="pref__other__settings_theme__auto_amoled" comment="Possible value of Settings theme preference in Other">Default sistem (AMOLED)</string>
@@ -626,20 +625,12 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="about__title" comment="Title of About activity">Tentang</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">Ikon aplikasi {app_name}</string>
     <string name="about__view_licenses" comment="Label of View licenses button in About">Lisensi sumber terbuka</string>
-    <string name="about__view_privacy_policy" comment="Label of View privacy policy button in About">Kebijakan privasi</string>
-    <string name="about__view_source_code" comment="Label of View source code button in About">Kode sumber</string>
     <string name="about__license__title" comment="Title of Open-source licenses dialog">Lisensi sumber terbuka</string>
     <string name="about__data_attributions__title">Lisensi data dan model</string>
     <string name="about__data_attributions__summary">Lisensi model di perangkat, kamus, dan data bahasa</string>
     <string name="about__version__title" comment="Preference title">Versi</string>
     <string name="about__version_copied__title" comment="Title of the toast for copying the version string">Versi disalin ke papan klip</string>
     <string name="about__version_copied__error" comment="Title of the error toast for copying the version string">Terjadi kesalahan: {error_message}</string>
-    <string name="about__changelog__title" comment="Preference title">Changelog</string>
-    <string name="about__changelog__summary" comment="Preference summary">Apa yang baru</string>
-    <string name="about__repository__title" comment="Preference title">Repositori (GitHub)</string>
-    <string name="about__repository__summary" comment="Preference summary">Sumber kode, diskusi, masalah dan info</string>
-    <string name="about__privacy_policy__title" comment="Preference title">Kebijakan privasi</string>
-    <string name="about__privacy_policy__summary" comment="Preference summary">Kebijakan privasi untuk proyek ini</string>
     <string name="about__project_license__title" comment="Preference title">Lisensi proyek</string>
     <string name="about__project_license__summary" comment="Preference summary">{app_name} dilisensikan di bawah {license_name}</string>
     <string name="about__project_license__error_license_text_failed" comment="Error text for license text loading failure">Kesalahan: Gagal memuat teks lisensi.\n-&gt; Alasan: {error_message}</string>
@@ -649,8 +640,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <!-- Setup UI strings -->
     <string name="setup__title" comment="Title of Setup">Selamat datang!</string>
     <string name="setup__intro_message" comment="Short intro message welcoming new users">Terima kasih telah menggunakan {app_name}! Penyiapan cepat ini memandu Anda melalui langkah-langkah yang diperlukan untuk menggunakan {app_name} di perangkat Anda.</string>
-    <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Kebijakan privasi</string>
-    <string name="setup__footer__repository" comment="Repository label for URL">Repositori</string>
     <string name="setup__enable_ime__title">Aktifkan {app_name}</string>
     <string name="setup__enable_ime__description">Android mengharuskan setiap papan ketik kustom diaktifkan secara terpisah sebelum Anda dapat menggunakannya. Buka setelan <i>Bahasa &amp; masukan</i> sistem, dan di sana aktifkan \"{app_name}\".</string>
     <string name="setup__enable_ime__open_settings_btn">Buka Setelan Sistem</string>
@@ -716,11 +705,9 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <!-- Crash Dialog strings -->
     <string name="crash_dialog__title" comment="Title of crash dialog">Laporan kesalahan Dictate</string>
     <string name="crash_dialog__description" comment="Description of crash dialog">Maaf atas ketidaknyamanan ini, tetapi Dictate mogok karena kesalahan yang tidak terduga.</string>
-    <string name="crash_dialog__report_instructions" comment="Issue tracker report instructions for the crash dialog. The %s placeholder is the name of the crash report template and always in English/LTR.">Jika Anda ingin melaporkan kesalahan ini, periksa dulu pelacak masalah di GitHub jika crash Anda belum dilaporkan.\nJika belum, salin log crash yang dihasilkan dan buka masalah baru. Gunakan template \"%s\" dan isi deskripsi, langkah-langkah untuk mereproduksi, dan tempel log crash yang dihasilkan di bagian akhir. Ini membantu membuat Dictate lebih baik dan lebih stabil untuk semuanya. Terima kasih!</string>
     <string name="crash_dialog__copy_to_clipboard" comment="Label of Copy to clipboard button in crash dialog">Salin ke papan klip sistem</string>
     <string name="crash_dialog__copy_to_clipboard_success" comment="Label of Copy to clipboard success message in crash dialog">Disalin ke papan klip sistem</string>
     <string name="crash_dialog__copy_to_clipboard_failure" comment="Label of Copy to clipboard failure message in crash dialog">Tidak bisa salin ke papan klip sistem: Instansi pengelola papan klip tidak ditemukan</string>
-    <string name="crash_dialog__open_issue_tracker" comment="Label of Open issue tracker button in crash dialog">Buka pelacak masalah (github.com)</string>
     <string name="crash_dialog__close" comment="Label of Close button in crash dialog">Tutup</string>
     <string name="crash_notification_channel__title" comment="Title of crash notification channel">Laporan kesalahan Dictate</string>
     <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Dictate berhenti bekerja…</string>
@@ -1150,12 +1137,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="quick_action__dictate_live_prompt__tooltip">Rekam instruksi lisan dan kirim ke AI</string>
     <string name="quick_action__dictate_prompts">Perintah AI</string>
     <string name="quick_action__dictate_prompts__tooltip">Buka perintah penyusunan ulang AI</string>
-    <string name="about__based_on_floris__title">Berdasarkan FlorisBoard</string>
-    <string name="about__based_on_floris__summary">Cabang dari FlorisBoard oleh Patrick Goldinger dan kontributor, Apache 2.0. Ketuk untuk membuka.</string>
-    <string name="about__feedback__title">Masukan &amp; dukungan</string>
-    <string name="about__feedback__summary">Kirim email berisi pertanyaan, bug, atau ide</string>
-    <string name="about__feedback__email">contact@devemperor.net</string>
-    <string name="about__feedback__subject">Dictate Feedback</string>
     <string name="setup__provider__title">Pilih cara Dictate menyalin suara</string>
     <string name="setup__provider__choice_own_title">Pakai penyedia AI sendiri</string>
     <string name="setup__provider__choice_own_body">Buat kunci di penyedia pilihanmu — Groq gratis untuk pendiktean sehari-hari. Kamu tetap memegang akunmu sendiri dan membayar langsung ke penyedia dengan harganya. Perlu sekitar dua menit.</string>
@@ -1188,7 +1169,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="setup__provider__other_provider">Gunakan penyedia AI lain</string>
     <string name="setup__provider__other_provider_hint">Lanjutan: pilih layanan lain daripada Groq. Anda memerlukan kunci API dari penyedia tersebut.</string>
     <string name="setup__finish_up__add_key_hint">Tips: Anda belum menambahkan kunci AI. Tambahkan kapan saja di Pengaturan → Dictate → Penyedia AI untuk mulai mendikte.</string>
-    <string name="crash_dialog__bug_report_template">Laporan kerusakan</string>
     <string name="enum__swipe_action__toggle_compact_layout">Alihkan tata letak ringkas</string>
     <string name="unit__hours__symbol">{v} j</string>
     <string name="unit__minutes__symbol">{v} mnt</string>
@@ -1333,10 +1313,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__action_dismiss">Tutup</string>
     <string name="dictate__action_yes">Ya</string>
     <string name="dictate__action_no">Tidak, terima kasih</string>
-    <string name="dictate__promo_rate_message">Suka dengan Dictate?</string>
-    <string name="dictate__promo_donate_message">Dukung Dictate?</string>
-    <string name="dictate__promo_rate_action">Beri nilai</string>
-    <string name="dictate__promo_donate_action">Donasi</string>
     <string name="dictate__promo_changelog_message">Dictate telah diperbarui</string>
     <string name="dictate__promo_changelog_action">Detail</string>
     <string name="dictate__title">Dictate</string>
@@ -1662,12 +1638,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__prompt_library_retry">Coba lagi</string>
     <string name="dictate__prompt_library_close">Tutup</string>
     <string name="dictate__prompt_library_author">oleh {author}</string>
-    <string name="dictate__prompt_share_title">Bagikan ke komunitas</string>
-    <string name="dictate__prompt_share_message">Ini membuka GitHub di browser Anda dengan perintah Anda yang sudah terisi sebagai kiriman. Masuk dan konfirmasi untuk membuka pull request yang menambahkannya ke pustaka komunitas. Diperlukan akun GitHub gratis; tidak ada yang diunggah hingga Anda mengonfirmasi di GitHub.</string>
-    <string name="dictate__prompt_share_continue">Buka GitHub</string>
-    <string name="dictate__prompt_share_category">Kategori (opsional)</string>
-    <string name="dictate__prompt_share_description">Deskripsi (opsional)</string>
-    <string name="dictate__prompt_share_description_placeholder">mis. Merapikan tata bahasa tanpa mengubah maknanya</string>
     <string name="dictate__file_preparing">Menyiapkan berkas…</string>
     <string name="dictate__file_too_large">Berkas terlalu besar – penyedia menerima maksimal 25 MB.</string>
     <string name="dictate__file_read_error">Tidak dapat membaca berkas yang dipilih.</string>
@@ -1705,7 +1675,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="setup__grant_mic_permission__description">Dictate memerlukan akses mikrofon untuk merekam suara Anda guna transkripsi.</string>
     <string name="setup__grant_mic_permission__btn">Berikan izin mikrofon</string>
     <string name="changelog__dialog_title">Yang baru</string>
-    <string name="changelog__view_all">Lihat semua perubahan</string>
     <string name="changelog__intro">Dictate telah diperbarui. Inilah yang baru:</string>
     <string name="changelog__version_header">Versi {version}</string>
     <string name="changelog__current">• Papan ketik yang sama sekali baru: Dictate kini hadir sebagai papan ketik tata letak multibahasa lengkap dengan tombol mikrofon khusus yang membuka panel suara.\n• Bawa AI Anda sendiri: pilih penyedia apa pun yang kompatibel dengan OpenAI dan masukkan kunci API Anda di Pengaturan → Dictate.\n• Pemformatan dan penyusunan ulang cerdas yang didukung oleh model pilihan Anda.\n• Pengaturan Anda dari aplikasi Dictate sebelumnya diimpor secara otomatis.</string>
@@ -1880,8 +1849,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__stats_reset">Setel ulang statistik</string>
     <string name="dictate__stats_reset_confirm_title">Setel ulang statistik?</string>
     <string name="dictate__stats_reset_confirm_msg">Ini menghapus permanen semua statistik dikte kamu.</string>
-    <string name="dictate__stats_share">Bagikan</string>
-    <string name="dictate__stats_share_text">Saya menghemat %1$s dengan Dictate — %2$s dikte, %3$s kata. 🎤</string>
     <string name="dictate__stats_view">Lihat statistik</string>
     <string name="dictate__stats_milestones_title">Perayaan tonggak</string>
     <string name="dictate__stats_milestones_summary">Rayakan sekali saat mencapai tonggak waktu hemat atau dikte</string>
@@ -2312,26 +2279,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__legacy_prompt_rows_title">Baris prompt</string>
     <string name="dictate__legacy_prompt_rows_one">Satu baris</string>
     <string name="dictate__legacy_prompt_rows_two">Dua baris</string>
-    <string name="about__website__title">Situs web</string>
-    <string name="dictate__promo_sayova_message">App baru: AI di jam tangan</string>
-    <string name="dictate__promo_sayova_action">Lihat</string>
-    <string name="about__more_apps__title">App lainnya</string>
-    <string name="about__more_apps__summary">SayOVA dan TunerToGo untuk jam tangan Anda</string>
-    <string name="about__more_apps__tunertogo_tagline">Penyetem instrumen untuk Wear OS</string>
-    <string name="about__more_apps__tunertogo_description">Penyetem presisi yang selalu ada di pergelangan tangan, siap begitu Anda mengambil instrumen.</string>
-    <string name="about__more_apps__tunertogo_feature_instruments">Gitar, bas, ukulele, biola, dan lainnya, dengan deteksi senar otomatis</string>
-    <string name="about__more_apps__tunertogo_feature_chromatic">Mode kromatik untuk instrumen lain dan untuk suara Anda</string>
-    <string name="about__more_apps__tunertogo_feature_vibration">Getaran singkat saat senar sudah pas, jadi mata tetap pada pasak</string>
-    <string name="about__more_apps__tunertogo_feature_privacy">Tanpa akses internet, tanpa iklan: suara dianalisis di jam tangan dan tidak pernah disimpan</string>
-    <string name="about__more_apps__tunertogo_requirements">Memerlukan jam tangan dengan Wear OS 3 atau lebih baru dan mikrofon. Berfungsi tanpa aplikasi ponsel.</string>
-    <string name="about__more_apps__intro">Juga dari DevEmperor, pengembang Dictate:</string>
-    <string name="about__more_apps__sayova_tagline">Asisten suara AI untuk Wear OS</string>
-    <string name="about__more_apps__sayova_description">Bicara dengan Google Gemini atau OpenAI langsung dari jam tangan: bicara secara alami, menyela kapan saja, dan membaca jawaban sambil mendengarkannya.</string>
-    <string name="about__more_apps__sayova_feature_interpreter">Juru bahasa antara 21 bahasa, kedua pihak ditampilkan sebagai teks</string>
-    <string name="about__more_apps__sayova_feature_tasks">Menyetel timer dan alarm, menyimpan catatan, dan mencari di web</string>
-    <string name="about__more_apps__sayova_feature_phone">Menyiapkan pesan, janji, dan rute di ponsel Anda, siap Anda kirim</string>
-    <string name="about__more_apps__sayova_feature_privacy">Kunci API Anda sendiri: tanpa akun, tanpa pelacakan, open source</string>
-    <string name="about__more_apps__sayova_requirements">Memerlukan jam tangan dengan Wear OS 3 atau lebih baru dan mikrofon, serta kunci API dari Google Gemini atau OpenAI. Penggunaan ditagih oleh penyedia Anda.</string>
     <string name="prefs__media__sticker__title">Stiker</string>
     <string name="prefs__media__sticker_folder__title">Folder stiker</string>
     <string name="prefs__media__sticker_folder__summary_unset">Pilih folder berisi gambar milikmu sendiri</string>

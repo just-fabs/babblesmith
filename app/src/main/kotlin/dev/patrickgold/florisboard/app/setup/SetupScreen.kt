@@ -316,31 +316,7 @@ private fun FlorisScreenScope.content(
                 context, navController, requestNotification, requestMic,
                 isProviderConfigured, onSkipProvider, onPassFloatingButton, accounts, scope,
             ),
-            footer = {
-                footer(context)
-            },
         )
-    }
-}
-
-@Composable
-private fun footer(context: Context) {
-    Spacer(modifier = Modifier.height(16.dp))
-    Row(
-        modifier = Modifier
-            .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        val privacyPolicyUrl = stringRes(R.string.florisboard__privacy_policy_url)
-        TextButton(onClick = { context.launchUrl(privacyPolicyUrl) }) {
-            Text(text = stringRes(R.string.setup__footer__privacy_policy))
-        }
-        FlorisBulletSpacer()
-        val repositoryUrl = stringRes(R.string.florisboard__repo_url)
-        TextButton(onClick = { context.launchUrl(repositoryUrl) }) {
-            Text(text = stringRes(R.string.setup__footer__repository))
-        }
     }
 }
 

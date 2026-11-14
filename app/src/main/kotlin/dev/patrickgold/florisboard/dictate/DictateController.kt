@@ -267,12 +267,11 @@ object DictateController {
     }
 
     /**
-     * Which one-time nudge is being shown. RATE/DONATE are usage-gated (see [maybePromptForReview]);
-     * CHANGELOG is shown right after an app update (see [maybePromptChangelog]) and opens the in-app
-     * "What's new" dialog instead of a web page. SAYOVA points at the developer's watch app (see
-     * [maybePromptSayova]).
+     * Which one-time nudge is being shown. CHANGELOG is shown right after an app update (see
+     * [maybePromptChangelog]) and opens the in-app "What's new" dialog; MILESTONE is the stats celebration.
+     * fabs-pad: no rate/donate/other-apps nudges (decision E5, nothing points outwards).
      */
-    enum class PromoKind { RATE, DONATE, CHANGELOG, MILESTONE, SAYOVA }
+    enum class PromoKind { CHANGELOG, MILESTONE }
 
     /**
      * Where the active dictation's output goes: the keyboard editor ([OutputTarget.IME]) or the
@@ -4392,45 +4391,8 @@ object DictateController {
 
     // --- Rate / Donate nudges (roadmap 9.7/9.8) -------------------------------------------------
 
-    /**
-     * Shows a one-time rate or donate nudge in the Smartbar once the user has accumulated enough
-     * transcribed audio, mirroring the legacy app: rate after [RATE_THRESHOLD_SECONDS], donate after
-     * [DONATE_THRESHOLD_SECONDS]. Each is shown until acted on (a flag is then set); accepting or
-     * declining donate also marks rate as done, so a donor is never asked to rate. No-op unless idle.
-     * Called when the keyboard appears so it never interrupts an in-flight recording/transcription.
-     */
-    fun maybePromptForReview() {
-        if (_state.value !is UiState.Idle) return
-        // Before rate/donate: those stay until answered, so somebody who never answers them would never
-        // get to see this one.
-        if (maybePromptSayova()) return
-        // fabs-pad: the rate and donate nudges pointed at the original's Play listing and PayPal page, so they
-        // are never shown (the PromoKinds stay for the Smartbar's own rendering).
-    }
-
-    /** How long the SayOVA nudge waits after the keyboard open that scheduled it. */
-    private const val SAYOVA_NUDGE_DELAY_MS = 3 * 24 * 60 * 60 * 1000L
-
-    /**
-     * Points everybody once at SayOVA, the developer's voice assistant for Wear OS watches, and returns true
-     * if it did. Not on the day of the update: the first keyboard open that reaches this point — the update
-     * notice comes first and holds the Smartbar until answered — only schedules it [SAYOVA_NUDGE_DELAY_MS]
-     * later, so the days are counted from that answer, not from the install.
-     * Tapping it opens the "More apps" page under About rather than the store, so nobody lands in Play
-     * without having read what the app is and that it needs a watch.
-     */
-    private fun maybePromptSayova(): Boolean {
-        if (prefs.dictate.sayovaNudgeDone.get()) return false
-        val now = System.currentTimeMillis()
-        val dueAt = prefs.dictate.sayovaNudgeDueAt.get()
-        if (dueAt == 0L) {
-            scope.launch { prefs.dictate.sayovaNudgeDueAt.set(now + SAYOVA_NUDGE_DELAY_MS) }
-            return false
-        }
-        if (now < dueAt) return false
-        _state.value = UiState.Promo(PromoKind.SAYOVA)
-        return true
-    }
+    /** fabs-pad: the former rate/donate/SayOVA nudges are gone (decision E5); kept as a no-op for the caller. */
+    fun maybePromptForReview() = Unit
 
     /**
      * If a saved-time / dictation-count milestone is pending (issue #142), shows it as a one-time Smartbar
@@ -4478,17 +4440,10 @@ object DictateController {
         val kind = (_state.value as? UiState.Promo)?.kind ?: return
         runCatching {
             val intent = when (kind) {
-                PromoKind.RATE, PromoKind.DONATE -> return@runCatching
                 PromoKind.CHANGELOG -> Intent(context, FlorisAppActivity::class.java)
                 PromoKind.MILESTONE -> Intent(
                     Intent.ACTION_VIEW,
                     Uri.parse("ui://florisboard/settings/dictate/stats"),
-                    context,
-                    FlorisAppActivity::class.java,
-                ).addCategory(Intent.CATEGORY_BROWSABLE)
-                PromoKind.SAYOVA -> Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("ui://florisboard/settings/about/more-apps"),
                     context,
                     FlorisAppActivity::class.java,
                 ).addCategory(Intent.CATEGORY_BROWSABLE)
@@ -4506,23 +4461,15 @@ object DictateController {
         _state.value = UiState.Idle
     }
 
-    /** Persists the "handled" flags: declining/accepting donate also marks rate as done. */
+    /** Persists the "handled" flag of the nudge. */
     private fun markPromoDone(kind: PromoKind) {
         scope.launch {
             when (kind) {
-                PromoKind.RATE -> prefs.dictate.hasRated.set(true)
-                PromoKind.DONATE -> {
-                    prefs.dictate.hasDonated.set(true)
-                    prefs.dictate.hasRated.set(true)
-                }
                 // Remember this version so the keyboard nudge shows only once per update. The in-app
                 // dialog stays governed by versionLastChangelog, so tapping/dismissing here never hides it.
                 PromoKind.CHANGELOG -> prefs.dictate.changelogNudgeVersion.set(BuildConfig.VERSION_NAME)
                 // The milestone was already consumed when shown; nothing further to persist.
                 PromoKind.MILESTONE -> Unit
-                // The flag was already set when shown, so the nudge cannot come back on the next
-                // keyboard open whether it was acted on or waved away. A purchase clears it again.
-                PromoKind.SAYOVA -> prefs.dictate.sayovaNudgeDone.set(true)
             }
         }
     }

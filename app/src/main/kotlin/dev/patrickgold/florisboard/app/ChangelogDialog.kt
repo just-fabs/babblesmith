@@ -32,7 +32,6 @@ import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.lib.util.AppVersionUtils
 import dev.patrickgold.florisboard.lib.util.VersionName
-import dev.patrickgold.florisboard.lib.util.launchUrl
 import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import kotlinx.coroutines.launch
 import org.florisboard.lib.compose.florisDialogScroll
@@ -85,11 +84,6 @@ fun ChangelogDialog() {
         title = stringRes(R.string.changelog__dialog_title),
         confirmLabel = stringRes(R.string.action__ok),
         onConfirm = { markSeenAndClose() },
-        neutralLabel = stringRes(R.string.changelog__view_all),
-        onNeutral = {
-            context.launchUrl(R.string.florisboard__changelog_url, "version" to BuildConfig.VERSION_NAME)
-            markSeenAndClose()
-        },
         onDismiss = { markSeenAndClose() },
     ) {
         Column {
