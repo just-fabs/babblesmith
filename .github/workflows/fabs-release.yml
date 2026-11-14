@@ -1,0 +1,87 @@
+# Eigener Build (FabsCGN): signierte Release-APK, abgelegt als GitHub-Release-Asset.
+# Nicht Teil des Originalprojekts (DevEmperor/DictateKeyboard, Apache-2.0).
+name: Fabs Release-APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Native Bibliotheken (sherpa-onnx) holen
+        run: bash tools/fetch-sherpa-onnx.sh
+
+      - name: Keystore vorbereiten
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$ANDROID_STORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Release-APK bauen
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: APK benennen und Prüfsumme
+        run: |
+          VERSION=$(grep -E '^projectVersionName=' gradle.properties | cut -d= -f2)
+          SHORT=$(echo "$GITHUB_SHA" | cut -c1-7)
+          mkdir -p dist
+          ls -la app/build/outputs/apk/release/
+          cp app/build/outputs/apk/release/*.apk "dist/dictate-keyboard-${VERSION}-${SHORT}.apk"
+          cd dist
+          sha256sum *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          ls -la
+
+      - name: Signatur prüfen
+        env:
+          ERWARTETER_SHA256: F4:99:F6:43:93:1D:15:D1:5F:C0:05:0A:A5:28:2F:E0:3D:27:FD:30:67:47:EF:4E:0B:D3:61:24:89:3D:9C:CA
+        run: |
+          APK=$(ls dist/*.apk)
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          OUT=$("$APKSIGNER" verify --print-certs "$APK")
+          echo "$OUT"
+          SOLL=$(echo "$ERWARTETER_SHA256" | tr -d ':' | tr 'A-F' 'a-f')
+          if echo "$OUT" | grep -q "CN=Android Debug"; then echo "FEHLER: Debug-Zertifikat"; exit 1; fi
+          if ! echo "$OUT" | grep -qi "SHA-256 digest: $SOLL"; then echo "FEHLER: Fingerprint passt nicht"; exit 1; fi
+          echo "OK: Signatur geprüft (apksigner), kein Debug-Zertifikat, Fingerprint entspricht dem Release-Schlüssel."
+
+      - name: APK als Release ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -E '^projectVersionName=' gradle.properties | cut -d= -f2)
+          SHORT=$(echo "$GITHUB_SHA" | cut -c1-7)
+          TAG="fabs-v${VERSION}-${SHORT}"
+          gh release create "$TAG" dist/*.apk dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Dictate Keyboard ${VERSION} (Fabs-Build ${SHORT})" \
+            --notes "Eigener Build aus CI-Lauf ${GITHUB_RUN_ID}. Original: https://github.com/DevEmperor/DictateKeyboard (Apache-2.0)."
