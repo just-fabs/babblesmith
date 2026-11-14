@@ -128,6 +128,14 @@ class FlorisApplication : Application() {
 
     fun init() {
         cacheDir?.deleteContentsRecursively()
+        // Sealed secret store (E4): in place before any preference is read or written, so no key is ever
+        // written to the preference file. The file is excluded from backup (res/xml/*backup*.xml).
+        dev.patrickgold.florisboard.dictate.secrets.Secrets.install(
+            dev.patrickgold.florisboard.dictate.secrets.SecretStore(
+                java.io.File(filesDir, "fabs_secrets.bin"),
+                dev.patrickgold.florisboard.dictate.secrets.KeystoreSecretCipher(),
+            ),
+        )
         scope.launch {
             // A settings file that cannot be read is kept rather than written over (#383): the migrators
             // below write at once, and a write replaces the whole file.
@@ -142,6 +150,8 @@ class FlorisApplication : Application() {
             DictateLegacyMigrator.migrateIfNeeded(this@FlorisApplication)
             DictateLegacyMigrator.seedDeviceLanguageIfNeeded()
             DictateLegacyMigrator.migrateProviderKeyringIfNeeded()
+            // Seal plain-text API keys (E4). After the keyring import above, which reads the old flat keys.
+            dev.patrickgold.florisboard.dictate.secrets.SecretMigration.run()
             DictateLegacyMigrator.removeLivePromptActionIfNeeded(this@FlorisApplication)
             DictateLegacyMigrator.migratePromptsActionIfNeeded(this@FlorisApplication)
             DictateLegacyMigrator.migratePromptsLayoutToRowIfNeeded()

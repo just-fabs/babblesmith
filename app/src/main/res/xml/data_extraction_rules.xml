@@ -11,6 +11,11 @@
   came over from FlorisBoard, and the prompt store was added after them. It keeps a rollback journal,
   not a write-ahead log, so the database file alone is complete after every save.
 
+  fabs-pad (E4): the sealed API keys live in files/fabs_secrets.bin. They are opened by a key from the Android
+  Keystore that exists on this device only, so a copy elsewhere would be useless; the file is excluded
+  explicitly from the cloud backup and from the device transfer anyway (the include lists above would not
+  take it either), and the jetpref_datastore it sits beside holds no keys any more.
+
   The cloud backup only runs when it is end-to-end encrypted with the screen lock, which is what the
   privacy policy says of it.
 -->
@@ -20,11 +25,15 @@
         <include domain="file" path="ime" />
         <include domain="database" path="floris_user_dictionary" />
         <include domain="database" path="prompts.db" />
+        <exclude domain="file" path="fabs_secrets.bin" />
+        <exclude domain="file" path="fabs_secrets.bin.tmp" />
     </cloud-backup>
     <device-transfer>
         <include domain="root" path="jetpref_datastore" />
         <include domain="file" path="ime" />
         <include domain="database" path="floris_user_dictionary" />
         <include domain="database" path="prompts.db" />
+        <exclude domain="file" path="fabs_secrets.bin" />
+        <exclude domain="file" path="fabs_secrets.bin.tmp" />
     </device-transfer>
 </data-extraction-rules>
