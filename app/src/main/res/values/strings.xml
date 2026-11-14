@@ -2687,4 +2687,5 @@
     <string name="translate__missing" comment="{language} is one or more language names">{language} is not downloaded</string>
     <string name="translate__failed">Translation failed</string>
     <string name="translate__unsupported">Translation is not available on this device</string>
+    <string name="dictate__stats_share" comment="Button to share your statistics">Share</string>
 </resources>

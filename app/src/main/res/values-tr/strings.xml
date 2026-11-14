@@ -2430,4 +2430,5 @@
     <string name="translate__missing">{language} indirilmemiş</string>
     <string name="translate__failed">Çeviri başarısız</string>
     <string name="translate__unsupported">Çeviri bu cihazda kullanılamıyor</string>
+    <string name="dictate__stats_share">Paylaş</string>
 </resources>

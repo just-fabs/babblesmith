@@ -2428,4 +2428,5 @@
     <string name="translate__missing">Falta transferir {language}</string>
     <string name="translate__failed">Falha na tradução</string>
     <string name="translate__unsupported">A tradução não está disponível neste dispositivo</string>
+    <string name="dictate__stats_share">Partilhar</string>
 </resources>

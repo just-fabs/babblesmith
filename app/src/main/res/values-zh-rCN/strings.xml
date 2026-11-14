@@ -2438,4 +2438,5 @@
     <string name="translate__missing">{language}尚未下载</string>
     <string name="translate__failed">翻译失败</string>
     <string name="translate__unsupported">此设备不支持翻译</string>
+    <string name="dictate__stats_share">分享</string>
 </resources>

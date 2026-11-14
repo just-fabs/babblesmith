@@ -2318,4 +2318,5 @@
     <string name="translate__missing">Cal baixar {language}</string>
     <string name="translate__failed">La traducció ha fallat</string>
     <string name="translate__unsupported">La traducció no està disponible en aquest dispositiu</string>
+    <string name="dictate__stats_share">Comparteix</string>
 </resources>

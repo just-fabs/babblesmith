@@ -2350,4 +2350,5 @@
     <string name="translate__missing">Niet gedownload: {language}</string>
     <string name="translate__failed">Vertalen mislukt</string>
     <string name="translate__unsupported">Vertalen is niet beschikbaar op dit apparaat</string>
+    <string name="dictate__stats_share">Delen</string>
 </resources>

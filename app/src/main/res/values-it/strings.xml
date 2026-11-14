@@ -2236,4 +2236,5 @@
     <string name="translate__missing">Non scaricato: {language}</string>
     <string name="translate__failed">Traduzione non riuscita</string>
     <string name="translate__unsupported">La traduzione non è disponibile su questo dispositivo</string>
+    <string name="dictate__stats_share">Condividi</string>
 </resources>

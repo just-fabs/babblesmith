@@ -2399,4 +2399,5 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="translate__missing">{language} belum diunduh</string>
     <string name="translate__failed">Terjemahan gagal</string>
     <string name="translate__unsupported">Terjemahan tidak tersedia di perangkat ini</string>
+    <string name="dictate__stats_share">Bagikan</string>
 </resources>

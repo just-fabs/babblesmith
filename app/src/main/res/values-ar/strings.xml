@@ -2323,4 +2323,5 @@
     <string name="translate__missing">لم يتم تنزيل {language}</string>
     <string name="translate__failed">فشلت الترجمة</string>
     <string name="translate__unsupported">الترجمة غير متاحة على هذا الجهاز</string>
+    <string name="dictate__stats_share">مشاركة</string>
 </resources>
