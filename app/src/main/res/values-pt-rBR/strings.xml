@@ -509,7 +509,6 @@
     <string name="pref__gestures__delete_key_long_press__label" comment="Preference title">Apertar e segurar tecla de excluir</string>
     <string name="pref__gestures__swipe_velocity_threshold__label" comment="Preference title">Limite de velocidade do deslizamento</string>
     <string name="pref__gestures__swipe_distance_threshold__label" comment="Preference title">Limite de distância do deslizamento</string>
-    <string name="settings__help__title">Ajuda</string>
     <string name="settings__other__title" comment="Title of Other settings">Outro</string>
     <string name="pref__other__settings_theme__label" comment="Label of Settings theme preference in Other">Configurações de tema</string>
     <string name="pref__other__settings_theme__auto_amoled" comment="Possible value of Settings theme preference in Other">Padrão do sistema (AMOLED)</string>
@@ -527,20 +526,12 @@
     <string name="about__title" comment="Title of About activity">Sobre</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">Ícone do aplicativo {app_name}</string>
     <string name="about__view_licenses" comment="Label of View licenses button in About">Licenças de código aberto</string>
-    <string name="about__view_privacy_policy" comment="Label of View privacy policy button in About">Política de privacidade</string>
-    <string name="about__view_source_code" comment="Label of View source code button in About">Código-fonte</string>
     <string name="about__license__title" comment="Title of Open-source licenses dialog">Licenças de código aberto</string>
     <string name="about__data_attributions__title">Licenças de dados e modelos</string>
     <string name="about__data_attributions__summary">Licenças dos modelos no dispositivo, dos dicionários e dos dados de idioma</string>
     <string name="about__version__title" comment="Preference title">Versão</string>
     <string name="about__version_copied__title" comment="Title of the toast for copying the version string">Versão copiada para a área de transferência</string>
     <string name="about__version_copied__error" comment="Title of the error toast for copying the version string">Algo deu errado: {error_message}</string>
-    <string name="about__changelog__title" comment="Preference title">Registro de alterações</string>
-    <string name="about__changelog__summary" comment="Preference summary">O que há de novo</string>
-    <string name="about__repository__title" comment="Preference title">Repositório (GitHub)</string>
-    <string name="about__repository__summary" comment="Preference summary">Código-fonte, discussões, problemas e informações</string>
-    <string name="about__privacy_policy__title" comment="Preference title">Política de privacidade</string>
-    <string name="about__privacy_policy__summary" comment="Preference summary">A política de privacidade para este projeto</string>
     <string name="about__project_license__title" comment="Preference title">Licença do projeto</string>
     <string name="about__project_license__summary" comment="Preference summary">{app_name} é licenciado sob {license_name}</string>
     <string name="about__project_license__error_license_text_failed" comment="Error text for license text loading failure">Erro: falha ao carregar o texto da licença.\n-&gt; Razão: {error_message}</string>
@@ -550,8 +541,6 @@
     <!-- Setup UI strings -->
     <string name="setup__title" comment="Title of Setup">Bem-vindo!</string>
     <string name="setup__intro_message" comment="Short intro message welcoming new users">Obrigado por usar o {app_name}! Esta configuração rápida o orienta através das etapas necessárias para usar o {app_name} no seu dispositivo.</string>
-    <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Política de privacidade</string>
-    <string name="setup__footer__repository" comment="Repository label for URL">Repositório</string>
     <string name="setup__enable_ime__title">Ativar {app_name}</string>
     <string name="setup__enable_ime__description">O Android requer que cada teclado personalizado seja ativado separadamente antes de você poder usá-lo. Abra as Configurações de <i>Idiomas e Entrada</i> do Sistema, lá ative o \"{app_name}\".</string>
     <string name="setup__enable_ime__open_settings_btn">Abrir Configurações do Sistema</string>
@@ -613,11 +602,9 @@
     <!-- Crash Dialog strings -->
     <string name="crash_dialog__title" comment="Title of crash dialog">Relatório de erro do Dictate</string>
     <string name="crash_dialog__description" comment="Description of crash dialog">Desculpe pelo inconveniente, mas o Dictate travou devido a um erro inesperado.</string>
-    <string name="crash_dialog__report_instructions" comment="Issue tracker report instructions for the crash dialog. The %s placeholder is the name of the crash report template and always in English/LTR.">Se você deseja relatar esse erro, primeiro verifique o rastreador de problemas no GitHub para conferir se o seu travamento ainda não foi relatado.\nSe ainda não, copie o registro de travamento gerado e abra um novo Issue. Use o modelo \"%s\" e preencha a descrição, as etapas para reproduzir e cole o registro de travamento gerado no final. Isso ajuda a tornar o Dictate melhor e mais estável para todos. Obrigado!</string>
     <string name="crash_dialog__copy_to_clipboard" comment="Label of Copy to clipboard button in crash dialog">Copiar para a área de transferência do sistema</string>
     <string name="crash_dialog__copy_to_clipboard_success" comment="Label of Copy to clipboard success message in crash dialog">Copiado para a área de transferência do sistema</string>
     <string name="crash_dialog__copy_to_clipboard_failure" comment="Label of Copy to clipboard failure message in crash dialog">Não é possível copiar para a área de transferência do sistema: Instância do gerenciador de área de transferência não encontrada</string>
-    <string name="crash_dialog__open_issue_tracker" comment="Label of Open issue tracker button in crash dialog">Abrir issue tracker (github.com)</string>
     <string name="crash_dialog__close" comment="Label of Close button in crash dialog">Fechar</string>
     <string name="crash_notification_channel__title" comment="Title of crash notification channel">Relatórios de erros do Dictate</string>
     <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Dictate parou de funcionar…</string>
@@ -999,12 +986,6 @@
     <string name="quick_action__dictate_live_prompt__tooltip">Grave uma instrução falada e envie para a IA</string>
     <string name="quick_action__dictate_prompts">Prompts de IA</string>
     <string name="quick_action__dictate_prompts__tooltip">Abrir os prompts de reformulação com IA</string>
-    <string name="about__based_on_floris__title">Baseado no FlorisBoard</string>
-    <string name="about__based_on_floris__summary">Uma bifurcação do FlorisBoard por Patrick Goldinger e colaboradores, Apache 2.0. Toque para abrir.</string>
-    <string name="about__feedback__title">Comentários e suporte</string>
-    <string name="about__feedback__summary">Envie um e-mail com perguntas, erros ou ideias</string>
-    <string name="about__feedback__email">contact@devemperor.net</string>
-    <string name="about__feedback__subject">Dictate Feedback</string>
     <string name="setup__provider__title">Escolha como o Dictate transcreve</string>
     <string name="setup__provider__choice_own_title">Usar seu próprio provedor de IA</string>
     <string name="setup__provider__choice_own_body">Crie uma chave no provedor que preferir — o Groq é gratuito para o ditado do dia a dia. Você mantém sua própria conta e paga direto ao provedor, pelos preços dele. Leva uns dois minutos.</string>
@@ -1037,7 +1018,6 @@
     <string name="setup__provider__other_provider">Usar outro provedor de IA</string>
     <string name="setup__provider__other_provider_hint">Avançado: escolha outro serviço em vez do Groq. Você vai precisar de uma chave de API desse provedor.</string>
     <string name="setup__finish_up__add_key_hint">Dica: você ainda não adicionou uma chave de IA. Adicione uma quando quiser em Configurações → Dictate → Provedores de IA para começar a ditar.</string>
-    <string name="crash_dialog__bug_report_template">Relatório de falha</string>
     <string name="enum__swipe_action__toggle_compact_layout">Alternar layout compacto</string>
     <string name="unit__hours__symbol">{v} h</string>
     <string name="unit__minutes__symbol">{v} min</string>
@@ -1182,10 +1162,6 @@
     <string name="dictate__action_dismiss">Dispensar</string>
     <string name="dictate__action_yes">Sim</string>
     <string name="dictate__action_no">Não, obrigado</string>
-    <string name="dictate__promo_rate_message">Gostando do Dictate?</string>
-    <string name="dictate__promo_donate_message">Apoiar o Dictate?</string>
-    <string name="dictate__promo_rate_action">Avaliar</string>
-    <string name="dictate__promo_donate_action">Doar</string>
     <string name="dictate__promo_changelog_message">O Dictate foi atualizado</string>
     <string name="dictate__promo_changelog_action">Detalhes</string>
     <string name="dictate__title">Dictate</string>
@@ -1514,12 +1490,6 @@
     <string name="dictate__prompt_library_retry">Tentar novamente</string>
     <string name="dictate__prompt_library_close">Fechar</string>
     <string name="dictate__prompt_library_author">por {author}</string>
-    <string name="dictate__prompt_share_title">Compartilhar com a comunidade</string>
-    <string name="dictate__prompt_share_message">Isso abre o GitHub no seu navegador com seu prompt já preenchido como envio. Faça login e confirme para abrir um pull request que o adiciona à biblioteca da comunidade. É necessária uma conta gratuita do GitHub; nada é enviado até você confirmar no GitHub.</string>
-    <string name="dictate__prompt_share_continue">Abrir GitHub</string>
-    <string name="dictate__prompt_share_category">Categoria (opcional)</string>
-    <string name="dictate__prompt_share_description">Descrição (opcional)</string>
-    <string name="dictate__prompt_share_description_placeholder">ex. Corrige a gramática sem alterar o significado</string>
     <string name="dictate__file_preparing">Preparando o arquivo…</string>
     <string name="dictate__file_too_large">O arquivo é muito grande – o provedor aceita no máximo 25 MB.</string>
     <string name="dictate__file_read_error">Não foi possível ler o arquivo selecionado.</string>
@@ -1557,7 +1527,6 @@
     <string name="setup__grant_mic_permission__description">O Dictate precisa de acesso ao microfone para gravar sua voz para transcrição.</string>
     <string name="setup__grant_mic_permission__btn">Conceder permissão de microfone</string>
     <string name="changelog__dialog_title">Novidades</string>
-    <string name="changelog__view_all">Ver todas as alterações</string>
     <string name="changelog__intro">O Dictate foi atualizado. Veja o que há de novo:</string>
     <string name="changelog__version_header">Versão {version}</string>
     <string name="changelog__current">• Teclado totalmente novo: o Dictate agora é um teclado de layout completo e multilíngue, com uma tecla de microfone dedicada que abre o painel de voz.\n• Use sua própria IA: escolha qualquer provedor compatível com OpenAI e insira sua chave de API em Configurações → Dictate.\n• Formatação e reformulação inteligentes com o modelo que você escolher.\n• Suas configurações do app Dictate anterior são importadas automaticamente.</string>
@@ -1733,8 +1702,6 @@
     <string name="dictate__stats_reset">Redefinir estatísticas</string>
     <string name="dictate__stats_reset_confirm_title">Redefinir estatísticas?</string>
     <string name="dictate__stats_reset_confirm_msg">Isto apaga permanentemente todas as suas estatísticas de ditado.</string>
-    <string name="dictate__stats_share">Compartilhar</string>
-    <string name="dictate__stats_share_text">Economizei %1$s com o Dictate — %2$s ditados, %3$s palavras. 🎤</string>
     <string name="dictate__stats_view">Ver estatísticas</string>
     <string name="dictate__stats_milestones_title">Comemoração de marcos</string>
     <string name="dictate__stats_milestones_summary">Comemore uma vez ao atingir um marco de tempo economizado ou de ditados</string>
@@ -2165,26 +2132,6 @@
     <string name="dictate__legacy_prompt_rows_title">Linhas de prompt</string>
     <string name="dictate__legacy_prompt_rows_one">Uma linha</string>
     <string name="dictate__legacy_prompt_rows_two">Duas linhas</string>
-    <string name="about__website__title">Site</string>
-    <string name="dictate__promo_sayova_message">Novo app: IA no seu relógio</string>
-    <string name="dictate__promo_sayova_action">Conhecer</string>
-    <string name="about__more_apps__title">Mais apps</string>
-    <string name="about__more_apps__summary">SayOVA e TunerToGo para seu relógio</string>
-    <string name="about__more_apps__tunertogo_tagline">Afinador de instrumentos para Wear OS</string>
-    <string name="about__more_apps__tunertogo_description">Um afinador preciso sempre no seu pulso, pronto assim que você pega o instrumento.</string>
-    <string name="about__more_apps__tunertogo_feature_instruments">Violão, guitarra, baixo, ukulele, violino e mais, com detecção automática de cordas</string>
-    <string name="about__more_apps__tunertogo_feature_chromatic">Modo cromático para qualquer outro instrumento e para a sua voz</string>
-    <string name="about__more_apps__tunertogo_feature_vibration">Uma vibração curta quando a corda está afinada, para os olhos ficarem nas tarraxas</string>
-    <string name="about__more_apps__tunertogo_feature_privacy">Sem acesso à internet, sem anúncios: o som é analisado no relógio e nunca é salvo</string>
-    <string name="about__more_apps__tunertogo_requirements">Requer um relógio com Wear OS 3 ou mais recente, com microfone. Funciona sem app no celular.</string>
-    <string name="about__more_apps__intro">Também de DevEmperor, o desenvolvedor do Dictate:</string>
-    <string name="about__more_apps__sayova_tagline">Assistente de voz com IA para Wear OS</string>
-    <string name="about__more_apps__sayova_description">Fale com o Google Gemini ou a OpenAI direto do relógio: com naturalidade, interrompa quando quiser e leia a resposta enquanto a ouve.</string>
-    <string name="about__more_apps__sayova_feature_interpreter">Intérprete entre 21 idiomas, com os dois lados em texto</string>
-    <string name="about__more_apps__sayova_feature_tasks">Define timers e alarmes, salva notas e pesquisa na web</string>
-    <string name="about__more_apps__sayova_feature_phone">Prepara mensagens, compromissos e rotas no seu celular, prontos para você enviar</string>
-    <string name="about__more_apps__sayova_feature_privacy">Sua própria chave de API: sem conta, sem rastreamento, código aberto</string>
-    <string name="about__more_apps__sayova_requirements">Requer um relógio com Wear OS 3 ou mais recente, com microfone, e uma chave de API do Google Gemini ou da OpenAI. O uso é cobrado pelo seu provedor.</string>
     <string name="prefs__media__sticker__title">Figurinhas</string>
     <string name="prefs__media__sticker_folder__title">Pasta de figurinhas</string>
     <string name="prefs__media__sticker_folder__summary_unset">Escolha uma pasta com imagens suas</string>
@@ -2305,4 +2252,5 @@
     <string name="translate__missing">Falta baixar {language}</string>
     <string name="translate__failed">Falha na tradução</string>
     <string name="translate__unsupported">A tradução não está disponível neste dispositivo</string>
+    <string name="dictate__stats_share">Compartilhar</string>
 </resources>

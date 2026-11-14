@@ -16,7 +16,7 @@ package dev.patrickgold.florisboard.dictate
  * This used to be two switches that answered the same question from two sides: "Show with Dictate keyboard"
  * and "Only while the keyboard is open". One of their four combinations — waiting for a keyboard, and then
  * also standing over Dictate's own — was never asked for and never existed before either switch, so the
- * choice is three entries. [FIELD_SELECTED] is what the button has always done, and the default.
+ * choice is three entries (a fourth, [ALWAYS], was added for fabs-pad). [FIELD_SELECTED] is what the button has always done, and the default.
  */
 enum class DictateFloatingButtonShowWhen {
     /**
@@ -34,7 +34,15 @@ enum class DictateFloatingButtonShowWhen {
     KEYBOARD_OPEN,
 
     /** Like [FIELD_SELECTED], and also while the Dictate keyboard is up. */
-    ALSO_WITH_DICTATE_KEYBOARD;
+    ALSO_WITH_DICTATE_KEYBOARD,
+
+    /**
+     * Always on screen (decision E6): with no field focused, beside any keyboard including the Dictate one.
+     * Only the screen being off, the per-app filter and the system suppressors (a system voice-input
+     * session) take it away. A dictation lands in whichever field holds focus when the result arrives; with
+     * none, the text goes to the clipboard and the button says so (see [BubbleDelivery]).
+     */
+    ALWAYS;
 
     /** Whether a focused field needs an on-screen keyboard beside it before it counts. */
     val keyboardRequired: Boolean
@@ -42,7 +50,11 @@ enum class DictateFloatingButtonShowWhen {
 
     /** Whether the button stays up while the Dictate keyboard itself is on screen. */
     val besideDictateKeyboard: Boolean
-        get() = this == ALSO_WITH_DICTATE_KEYBOARD
+        get() = this == ALSO_WITH_DICTATE_KEYBOARD || this == ALWAYS
+
+    /** Whether the button is on screen without any field holding focus. */
+    val alwaysVisible: Boolean
+        get() = this == ALWAYS
 
     companion object {
         /**

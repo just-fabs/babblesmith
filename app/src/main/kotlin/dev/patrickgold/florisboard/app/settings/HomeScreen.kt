@@ -65,7 +65,6 @@ import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.dictate.data.stats.DictateStats
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.lib.util.InputMethodUtils
-import dev.patrickgold.florisboard.lib.util.launchUrl
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -316,13 +315,6 @@ fun HomeScreen() = FlorisScreen {
             icon = Icons.Outlined.Build,
             title = stringRes(R.string.settings__other__title),
             onClick = { navController.navigate(Routes.Settings.Other) },
-        )
-        // The user guide (Dictate): every feature and setting explained with pictures, on the GitHub wiki.
-        // The screens themselves carry labels only, so this is where the explanations live.
-        Preference(
-            icon = Icons.AutoMirrored.Outlined.HelpOutline,
-            title = stringRes(R.string.settings__help__title),
-            onClick = { context.launchUrl(R.string.dictate__wiki_url) },
         )
         Preference(
             icon = Icons.Outlined.Info,

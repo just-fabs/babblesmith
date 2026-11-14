@@ -611,7 +611,6 @@
     <string name="pref__gestures__delete_key_long_press__label" comment="Preference title">Silme tuşuna uzun bas</string>
     <string name="pref__gestures__swipe_velocity_threshold__label" comment="Preference title">Kaydırma hızı eşiği</string>
     <string name="pref__gestures__swipe_distance_threshold__label" comment="Preference title">Kaydırma mesafesi eşiği</string>
-    <string name="settings__help__title">Yardım</string>
     <string name="settings__other__title" comment="Title of Other settings">Diğer</string>
     <string name="pref__other__settings_theme__label" comment="Label of Settings theme preference in Other">Ayarlar teması</string>
     <string name="pref__other__settings_theme__auto_amoled" comment="Possible value of Settings theme preference in Other">Sistem varsayılanı (AMOLED)</string>
@@ -631,20 +630,12 @@
     <string name="about__title" comment="Title of About activity">Hakkında</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">{app_name} uygulama simgesi</string>
     <string name="about__view_licenses" comment="Label of View licenses button in About">Açık kaynak lisansları</string>
-    <string name="about__view_privacy_policy" comment="Label of View privacy policy button in About">Gizlilik politikası</string>
-    <string name="about__view_source_code" comment="Label of View source code button in About">Kaynak kodu</string>
     <string name="about__license__title" comment="Title of Open-source licenses dialog">Açık kaynak lisansları</string>
     <string name="about__data_attributions__title">Veri ve model lisansları</string>
     <string name="about__data_attributions__summary">Cihazdaki modellerin, sözlüklerin ve dil verilerinin lisansları</string>
     <string name="about__version__title" comment="Preference title">Sürüm</string>
     <string name="about__version_copied__title" comment="Title of the toast for copying the version string">Sürüm panoya kopyalandı</string>
     <string name="about__version_copied__error" comment="Title of the error toast for copying the version string">Bir şeyler ters gitti: {error_message}</string>
-    <string name="about__changelog__title" comment="Preference title">Değişiklik günlüğü</string>
-    <string name="about__changelog__summary" comment="Preference summary">Yenilikler</string>
-    <string name="about__repository__title" comment="Preference title">Depo (GitHub)</string>
-    <string name="about__repository__summary" comment="Preference summary">Kaynak kodu, tartışmalar, sorunlar ve bilgiler</string>
-    <string name="about__privacy_policy__title" comment="Preference title">Gizlilik politikası</string>
-    <string name="about__privacy_policy__summary" comment="Preference summary">Bu projenin gizlilik politikası</string>
     <string name="about__project_license__title" comment="Preference title">Proje lisansı</string>
     <string name="about__project_license__summary" comment="Preference summary">{app_name}, {license_name} altında lisanslanmıştır</string>
     <string name="about__project_license__error_license_text_failed" comment="Error text for license text loading failure">Hata: Lisans metni yüklenemedi.\n-&gt; Neden: {error_message}</string>
@@ -654,8 +645,6 @@
     <!-- Setup UI strings -->
     <string name="setup__title" comment="Title of Setup">Hoş geldiniz!</string>
     <string name="setup__intro_message" comment="Short intro message welcoming new users">{app_name} kullandığınız için teşekkürler! Bu hızlı kurulum, cihazınızda {app_name} kullanmak için gerekli adımlarda size rehberlik eder.</string>
-    <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Gizlilik politikası</string>
-    <string name="setup__footer__repository" comment="Repository label for URL">Depo</string>
     <string name="setup__enable_ime__title">{app_name} uygulamasını etkinleştirin</string>
     <string name="setup__enable_ime__description">Android, kullanabilmeniz için her özel klavyenin ayrı ayrı etkinleştirilmesini gerektirir. Sistem <i>Dil ve Giriş</i> Ayarlarını açın, orada \"{app_name}\" öğesini etkinleştirin.</string>
     <string name="setup__enable_ime__open_settings_btn">Sistem Ayarlarını Aç</string>
@@ -723,11 +712,9 @@
     <!-- Crash Dialog strings -->
     <string name="crash_dialog__title" comment="Title of crash dialog">Dictate hata raporu</string>
     <string name="crash_dialog__description" comment="Description of crash dialog">Verdiğimiz rahatsızlıktan dolayı özür dileriz, ancak Dictate beklenmedik bir hata nedeniyle çöktü.</string>
-    <string name="crash_dialog__report_instructions" comment="Issue tracker report instructions for the crash dialog. The %s placeholder is the name of the crash report template and always in English/LTR.">Bu hatayı bildirmek isterseniz, önce GitHub\'daki sorun izleyiciyi kontrol ederek çökmenizin daha önce bildirilip bildirilmediğini kontrol edin.\nBildirilmediyse, oluşturulan çökme günlüğünü kopyalayın ve yeni bir sorun açın. \"%s\" şablonunu kullanın ve açıklamayı, yeniden oluşturma adımlarını doldurun ve oluşturulan çökme günlüğünü sonuna yapıştırın. Bu, Dictate\'un herkes için daha iyi ve daha kararlı hale gelmesine yardımcı olur. Teşekkür ederiz!</string>
     <string name="crash_dialog__copy_to_clipboard" comment="Label of Copy to clipboard button in crash dialog">Sistem panosuna kopyala</string>
     <string name="crash_dialog__copy_to_clipboard_success" comment="Label of Copy to clipboard success message in crash dialog">Sistem panosuna kopyalandı</string>
     <string name="crash_dialog__copy_to_clipboard_failure" comment="Label of Copy to clipboard failure message in crash dialog">Sistem panosuna kopyalanamıyor: Pano yöneticisi örneği bulunamadı</string>
-    <string name="crash_dialog__open_issue_tracker" comment="Label of Open issue tracker button in crash dialog">Sorun izleyiciyi aç (github.com)</string>
     <string name="crash_dialog__close" comment="Label of Close button in crash dialog">Kapat</string>
     <string name="crash_notification_channel__title" comment="Title of crash notification channel">Dictate hata raporları</string>
     <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Dictate çalışmayı durdurdu…</string>
@@ -1177,12 +1164,6 @@
     <string name="quick_action__dictate_live_prompt__tooltip">Sözlü bir talimat kaydedin ve yapay zekâya gönderin</string>
     <string name="quick_action__dictate_prompts">Yapay zekâ komutları</string>
     <string name="quick_action__dictate_prompts__tooltip">Yapay zekâ yeniden ifade etme komutlarını açın</string>
-    <string name="about__based_on_floris__title">FlorisBoard tabanlıdır</string>
-    <string name="about__based_on_floris__summary">Patrick Goldinger ve katkıda bulunanların FlorisBoard çatalı, Apache 2.0. Açmak için dokunun.</string>
-    <string name="about__feedback__title">Geri bildirim ve destek</string>
-    <string name="about__feedback__summary">Sorular, hatalar veya fikirlerle bir e-posta gönderin</string>
-    <string name="about__feedback__email">contact@devemperor.net</string>
-    <string name="about__feedback__subject">Dictate Feedback</string>
     <string name="setup__provider__title">Dictate\'in nasıl yazıya dökeceğini seçin</string>
     <string name="setup__provider__choice_own_title">Kendi yapay zekâ sağlayıcınızı kullanın</string>
     <string name="setup__provider__choice_own_body">Seçtiğiniz sağlayıcıda bir anahtar oluşturun — Groq günlük dikte için ücretsiz. Kendi hesabınızı korur ve sağlayıcıya doğrudan kendi fiyatlarından ödersiniz. Yaklaşık iki dakika sürer.</string>
@@ -1215,7 +1196,6 @@
     <string name="setup__provider__other_provider">Farklı bir yapay zekâ sağlayıcısı kullan</string>
     <string name="setup__provider__other_provider_hint">Gelişmiş: Groq yerine başka bir hizmet seçin. Bu sağlayıcıdan bir API anahtarına ihtiyacınız olacak.</string>
     <string name="setup__finish_up__add_key_hint">İpucu: Henüz bir yapay zekâ anahtarı eklemediniz. Dikte etmeye başlamak için Ayarlar → Dictate → Yapay zekâ sağlayıcıları bölümünden istediğiniz zaman bir tane ekleyebilirsiniz.</string>
-    <string name="crash_dialog__bug_report_template">Çökme raporu</string>
     <string name="enum__swipe_action__toggle_compact_layout">Kompakt düzeni aç/kapat</string>
     <string name="unit__hours__symbol">{v} sa</string>
     <string name="unit__minutes__symbol">{v} dk</string>
@@ -1360,10 +1340,6 @@
     <string name="dictate__action_dismiss">Kapat</string>
     <string name="dictate__action_yes">Evet</string>
     <string name="dictate__action_no">Hayır, teşekkürler</string>
-    <string name="dictate__promo_rate_message">Dictate\'ten memnun musunuz?</string>
-    <string name="dictate__promo_donate_message">Dictate\'i destekleyin mi?</string>
-    <string name="dictate__promo_rate_action">Puan ver</string>
-    <string name="dictate__promo_donate_action">Bağış yap</string>
     <string name="dictate__promo_changelog_message">Dictate güncellendi</string>
     <string name="dictate__promo_changelog_action">Ayrıntılar</string>
     <string name="dictate__title">Dictate</string>
@@ -1692,12 +1668,6 @@
     <string name="dictate__prompt_library_retry">Yeniden dene</string>
     <string name="dictate__prompt_library_close">Kapat</string>
     <string name="dictate__prompt_library_author">{author} tarafından</string>
-    <string name="dictate__prompt_share_title">Toplulukla paylaş</string>
-    <string name="dictate__prompt_share_message">Bu, komutunuz gönderim olarak önceden doldurulmuş şekilde tarayıcınızda GitHub\'ı açar. Onu topluluk kütüphanesine ekleyen bir çekme isteği (pull request) açmak için oturum açıp onaylayın. Ücretsiz bir GitHub hesabı gereklidir; GitHub\'da onaylayana kadar hiçbir şey yüklenmez.</string>
-    <string name="dictate__prompt_share_continue">GitHub\'ı aç</string>
-    <string name="dictate__prompt_share_category">Kategori (isteğe bağlı)</string>
-    <string name="dictate__prompt_share_description">Açıklama (isteğe bağlı)</string>
-    <string name="dictate__prompt_share_description_placeholder">örn. Anlamı değiştirmeden dil bilgisini düzeltir</string>
     <string name="dictate__file_preparing">Dosya hazırlanıyor…</string>
     <string name="dictate__file_too_large">Dosya çok büyük – sağlayıcı en fazla 25 MB kabul eder.</string>
     <string name="dictate__file_read_error">Seçilen dosya okunamadı.</string>
@@ -1735,7 +1705,6 @@
     <string name="setup__grant_mic_permission__description">Dictate, sesinizi yazıya dökmek üzere kaydetmek için mikrofon erişimine ihtiyaç duyar.</string>
     <string name="setup__grant_mic_permission__btn">Mikrofon iznini ver</string>
     <string name="changelog__dialog_title">Yenilikler</string>
-    <string name="changelog__view_all">Tüm değişiklikleri görüntüle</string>
     <string name="changelog__intro">Dictate güncellendi. İşte yenilikler:</string>
     <string name="changelog__version_header">Sürüm {version}</string>
     <string name="changelog__current">• Yepyeni bir klavye: Dictate artık, ses panelini açan özel bir mikrofon tuşuna sahip, tam donanımlı çok dilli bir düzen klavyesi olarak geliyor.\n• Kendi yapay zekânızı getirin: OpenAI uyumlu herhangi bir sağlayıcı seçin ve API anahtarınızı Ayarlar → Dictate altında girin.\n• Seçtiğiniz modelle desteklenen akıllı biçimlendirme ve yeniden ifade etme.\n• Önceki Dictate uygulamasındaki ayarlarınız otomatik olarak içe aktarılır.</string>
@@ -1911,8 +1880,6 @@
     <string name="dictate__stats_reset">İstatistikleri sıfırla</string>
     <string name="dictate__stats_reset_confirm_title">İstatistikler sıfırlansın mı?</string>
     <string name="dictate__stats_reset_confirm_msg">Bu, tüm dikte istatistiklerinizi kalıcı olarak siler.</string>
-    <string name="dictate__stats_share">Paylaş</string>
-    <string name="dictate__stats_share_text">Dictate ile %1$s kazandım — %2$s dikte, %3$s kelime. 🎤</string>
     <string name="dictate__stats_view">İstatistikleri gör</string>
     <string name="dictate__stats_milestones_title">Kilometre taşı kutlamaları</string>
     <string name="dictate__stats_milestones_summary">Kazanılan zaman veya dikte kilometre taşına ulaşınca bir kez kutla</string>
@@ -2343,26 +2310,6 @@
     <string name="dictate__legacy_prompt_rows_title">İstem satırları</string>
     <string name="dictate__legacy_prompt_rows_one">Tek satır</string>
     <string name="dictate__legacy_prompt_rows_two">İki satır</string>
-    <string name="about__website__title">Web sitesi</string>
-    <string name="dictate__promo_sayova_message">Yeni: saatinizde yapay zekâ</string>
-    <string name="dictate__promo_sayova_action">Keşfedin</string>
-    <string name="about__more_apps__title">Diğer uygulamalar</string>
-    <string name="about__more_apps__summary">Saatiniz için SayOVA ve TunerToGo</string>
-    <string name="about__more_apps__tunertogo_tagline">Wear OS için enstrüman akort cihazı</string>
-    <string name="about__more_apps__tunertogo_description">Her zaman bileğinizde duran, enstrümanınızı elinize aldığınız an hazır olan hassas bir akort cihazı.</string>
-    <string name="about__more_apps__tunertogo_feature_instruments">Gitar, bas, ukulele, keman ve dahası, otomatik tel algılamayla</string>
-    <string name="about__more_apps__tunertogo_feature_chromatic">Diğer tüm enstrümanlar ve sesiniz için kromatik mod</string>
-    <string name="about__more_apps__tunertogo_feature_vibration">Tel akortlandığında kısa bir titreşim, gözleriniz burgularda kalır</string>
-    <string name="about__more_apps__tunertogo_feature_privacy">İnternet erişimi yok, reklam yok: ses saatte analiz edilir ve asla kaydedilmez</string>
-    <string name="about__more_apps__tunertogo_requirements">Mikrofonlu, Wear OS 3 veya daha yeni bir saat gerekir. Telefon uygulaması olmadan çalışır.</string>
-    <string name="about__more_apps__intro">Ayrıca Dictate\'in geliştiricisi DevEmperor\'dan:</string>
-    <string name="about__more_apps__sayova_tagline">Wear OS için yapay zekâ sesli asistanı</string>
-    <string name="about__more_apps__sayova_description">Saatinizden Google Gemini veya OpenAI ile konuşun: doğal konuşun, istediğiniz an araya girin ve yanıtı dinlerken okuyun.</string>
-    <string name="about__more_apps__sayova_feature_interpreter">21 dil arasında tercüman, iki taraf da metin olarak</string>
-    <string name="about__more_apps__sayova_feature_tasks">Zamanlayıcı ve alarm kurar, not alır ve web\'de arar</string>
-    <string name="about__more_apps__sayova_feature_phone">Mesajları, randevuları ve rotaları telefonunuzda gönderilmeye hazır şekilde hazırlar</string>
-    <string name="about__more_apps__sayova_feature_privacy">Kendi API anahtarınız: hesap yok, takip yok, açık kaynak</string>
-    <string name="about__more_apps__sayova_requirements">Mikrofonlu, Wear OS 3 veya daha yeni bir saat ve Google Gemini ya da OpenAI\'dan bir API anahtarı gerekir. Kullanım ücretini sağlayıcınız faturalandırır.</string>
     <string name="prefs__media__sticker__title">Çıkartmalar</string>
     <string name="prefs__media__sticker_folder__title">Çıkartma klasörü</string>
     <string name="prefs__media__sticker_folder__summary_unset">Kendi görsellerinizin bulunduğu bir klasör seçin</string>
@@ -2483,4 +2430,5 @@
     <string name="translate__missing">{language} indirilmemiş</string>
     <string name="translate__failed">Çeviri başarısız</string>
     <string name="translate__unsupported">Çeviri bu cihazda kullanılamıyor</string>
+    <string name="dictate__stats_share">Paylaş</string>
 </resources>

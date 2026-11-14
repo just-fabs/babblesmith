@@ -145,17 +145,6 @@ fun DictateStatsScreen() = FlorisScreen {
             // --- 7-day activity chart ---
             ActivityCard(bars = DictateStats.activity(daily))
 
-            // --- Share (only here) ---
-            val shareBody = stringRes(R.string.dictate__stats_share_text)
-                .format(savedText, formatCount(dictations), formatCount(words))
-            FilledTonalButton(
-                onClick = { shareStats(context, shareBody) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("  " + stringRes(R.string.dictate__stats_share))
-            }
-
             // --- Milestone celebrations toggle (opt-out, lives on this page) ---
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -354,14 +343,6 @@ private fun EmptyState() {
 // --- helpers --------------------------------------------------------------------------------------
 
 private val BAR_MAX_HEIGHT = 64.dp
-
-private fun shareStats(context: android.content.Context, text: String) {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, text)
-    }
-    context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-}
 
 private fun formatCount(value: Long): String = NumberFormat.getIntegerInstance().format(value)
 

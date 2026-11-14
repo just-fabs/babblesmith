@@ -198,6 +198,11 @@ fun DictateFloatingButtonScreen() = FlorisScreen {
                         DictateFloatingButtonShowWhen.ALSO_WITH_DICTATE_KEYBOARD,
                         stringRes(R.string.dictate__floating_button_show_when_dictate_keyboard),
                     )
+                    // E6: on screen whether or not a field or keyboard is there; with no field the text is copied.
+                    entry(
+                        DictateFloatingButtonShowWhen.ALWAYS,
+                        stringRes(R.string.dictate__floating_button_show_when_always),
+                    )
                 },
             )
 

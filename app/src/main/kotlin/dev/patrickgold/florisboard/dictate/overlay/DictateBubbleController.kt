@@ -187,6 +187,19 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      */
     private var anchorIsPlaced = false
 
+    /** Where the keyboard window is on screen right now, or null when there is none (E6). */
+    private var imeBounds: ImeBounds? = null
+
+    /**
+     * Whether the window is currently drawn above its anchor to keep clear of the keyboard. The anchor
+     * itself is left alone ([BubblePlacement]); this only stops [captureAnchor] from reading the lifted
+     * position back as if the user had put it there.
+     */
+    private var liftedForKeyboard = false
+
+    /** Set while a finger is dragging the bubble, so a keyboard change does not fight the drag. */
+    private var userDragging = false
+
     /** Whether the bubble is currently anchored to the right edge (drives which way the pill expands). */
     private val anchoredToRight: Boolean get() = anchor.edge == BubbleEdge.RIGHT
 
@@ -282,6 +295,13 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
             DictateAccessibilityService.foregroundPackage.collect { pkg -> onForegroundPackageChanged(pkg) }
         }
         scope.launch {
+            // The keyboard coming, going or changing size (E6): the bubble is lifted above it, or put back.
+            DictateAccessibilityService.imeBounds.collect { bounds ->
+                imeBounds = bounds
+                if (added && !userDragging) applyAnchor()
+            }
+        }
+        scope.launch {
             val base = combine(
                 prefs.dictate.floatingButtonEnabled.asFlow(),
                 prefs.dictate.floatingButtonShowWhen.asFlow(),
@@ -326,13 +346,15 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     accentColor = accent
                     rebuildSkin()
                 }
-                // The Dictate keyboard is on screen when it is the selected IME *and* an IME window is
-                // visible. While it is up it already has its own mic, so hide the bubble (unless the user
-                // opted in). Using the IME-visible signal (not the dictation state) means a keyboard-driven
-                // dictation keeps the bubble hidden, while a bubble-driven one — which opens no IME window —
-                // still keeps it shown.
+                // The Dictate keyboard is on screen when the IME window that is actually visible belongs to
+                // this app (the service reads its package, E6) — not when it is merely the selected input
+                // method, which in a work profile is still ours while another keyboard is shown. While ours
+                // is up it already has its own mic, so hide the bubble (unless the user opted in). Using the
+                // IME-visible signal (not the dictation state) means a keyboard-driven dictation keeps the
+                // bubble hidden, while a bubble-driven one — which opens no IME window — still keeps it shown.
                 val dictateKeyboardShown = dictateKeyboard && imeVisible
-                val hiddenByOwnKeyboard = dictateKeyboardShown && !showWhen.besideDictateKeyboard
+                val hiddenByOwnKeyboard =
+                    BubbleVisibility.hiddenByOwnKeyboard(dictateKeyboardShown, showWhen.besideDictateKeyboard)
                 // The rule itself lives in [BubbleVisibility], where it can be asked without a phone. Note
                 // that a bubble is *removed* rather than faded: alpha or GONE is a request to a compositor
                 // we do not control, and that compositor is exactly the part behaving unexpectedly here.
@@ -346,6 +368,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     recognitionActive = recogActive,
                     screenOn = screenOn,
                     allowedInApp = appAllowed,
+                    always = showWhen.alwaysVisible,
                 )
                 // Read before this emission shows or hides the button: a failure ends what pinned it, so
                 // the button may be leaving with this very state (see [reportTerminalState]).
@@ -1339,6 +1362,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     downY = e.rawY
                     startLeft = leftX()
                     startY = lp.y
+                    userDragging = true
                     moved = false
                     longPressFired = false
                     snapAnim?.cancel()
@@ -1352,6 +1376,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     val dy = e.rawY - downY
                     if (!moved && hypot(dx, dy) > slop) {
                         moved = true
+                        liftedForKeyboard = false // the user takes over the position
                         v.removeCallbacks(longPress) // a drag cancels the pending long-press
                     }
                     if (moved) {
@@ -1371,6 +1396,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     true
                 }
                 MotionEvent.ACTION_UP -> {
+                    userDragging = false
                     v.removeCallbacks(longPress)
                     when {
                         longPressFired -> Unit // handled by the long-press (prompt menu)
@@ -1384,6 +1410,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
+                    userDragging = false
                     v.removeCallbacks(longPress)
                     true
                 }
@@ -1486,6 +1513,8 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         // its margin to the edge, and the margin is a length that only exists once the bubble is measured.
         captureAnchor()
         pushBubble()
+        // A keyboard already on screen when the bubble first appears (E6).
+        applyAnchor()
     }
 
     /**
@@ -1535,7 +1564,9 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
     /** Reads the anchor back out of wherever the window currently sits. */
     private fun captureAnchor() {
         val lp = params ?: return
-        anchor = BubbleAnchor.capture(leftX(), lp.y, travelX(), travelY())
+        // A bubble lifted over the keyboard keeps its anchor: that position is the keyboard's doing, not theirs.
+        val y = if (liftedForKeyboard) anchor.toY(travelY()) else lp.y
+        anchor = BubbleAnchor.capture(leftX(), y, travelX(), travelY())
         anchorIsPlaced = true
         syncSkinToAnchor()
     }
@@ -1682,6 +1713,28 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
     }
 
     /**
+     * [y] moved above the keyboard when the bubble at ([leftX], [y]) would stand on it (E6). The keyboard's
+     * bounds are in screen pixels and the window's coordinates in its parent frame, so the difference
+     * between the two (status bar, cutout) is measured off the live window.
+     */
+    private fun keyboardSafeY(left: Int, y: Int): Int {
+        val ime = imeBounds ?: return y
+        val v = rootView ?: return y
+        val lp = params ?: return y
+        var dx = 0
+        var dy = 0
+        if (v.isAttachedToWindow) {
+            val onScreen = IntArray(2).also { v.getLocationOnScreen(it) }
+            dx = onScreen[0] - leftX()
+            dy = onScreen[1] - lp.y
+        }
+        val shifted = ImeBounds(ime.left - dx, ime.top - dy, ime.right - dx, ime.bottom - dy)
+        return BubblePlacement.yAboveKeyboard(
+            x = left, y = y, width = v.width, height = v.height, ime = shifted, gap = dp(KEYBOARD_GAP_DP),
+        )
+    }
+
+    /**
      * Moves the window to where the anchor points on the *current* screen.
      *
      * Deliberately one-way: this never reads the position back. Every caller runs at a moment when the
@@ -1694,7 +1747,9 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         val maxX = travelX()
         val maxY = travelY()
         val nx = anchor.toX(maxX, edgeMargin(maxX), prefs.dictate.floatingButtonSnapToEdge.get())
-        val ny = anchor.toY(maxY)
+        val anchoredY = anchor.toY(maxY)
+        val ny = keyboardSafeY(nx, anchoredY)
+        liftedForKeyboard = ny != anchoredY
         // The only way to observe where the bubble ended up without guessing at a screenshot. Debug builds
         // only; flog compiles out of a release.
         flogDebug {
@@ -3085,6 +3140,9 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
          * system had shoved aside rather than something placed there.
          */
         private const val EDGE_MARGIN_DP = 16
+
+        /** Space kept between the bubble and the top edge of the keyboard it was lifted over (E6). */
+        private const val KEYBOARD_GAP_DP = 8
 
         /** How much of the screen the hold menu may take before its rows wrap / it scrolls (#408). */
         private const val MENU_MAX_WIDTH = 0.8f

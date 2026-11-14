@@ -31,7 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.lib.ext.ExtensionMaintainer
-import dev.patrickgold.florisboard.lib.util.launchUrl
+import androidx.compose.material3.Text
 import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import org.florisboard.lib.compose.FlorisChip
 import org.florisboard.lib.compose.florisDialogScroll
@@ -69,20 +69,10 @@ fun ExtensionMaintainerChip(
         ) {
             Column {
                 if (maintainer.email != null) {
-                    FlorisChip(
-                        onClick = { context.launchUrl("mailto:${maintainer.email}") },
-                        text = maintainer.email,
-                        leadingIcons = listOf(Icons.Outlined.Mail),
-                        shape = RoundedCornerShape(4.dp),
-                    )
+                    Text(text = maintainer.email)
                 }
                 if (maintainer.url != null) {
-                    FlorisChip(
-                        onClick = { context.launchUrl(maintainer.url) },
-                        text = maintainer.url,
-                        leadingIcons = listOf(Icons.Default.Link),
-                        shape = RoundedCornerShape(4.dp),
-                    )
+                    Text(text = maintainer.url)
                 }
             }
         }

@@ -915,29 +915,18 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
     val rowStyle = rememberSnyggThemeQuery(FlorisImeUi.SmartbarSharedActionsRow.elementName)
     val accent by prefs.theme.accentColor.collectAsState() // follows the user's keyboard accent.
     val leadingIcon: Painter = when (kind) {
-        DictateController.PromoKind.RATE -> rememberVectorPainter(Icons.Default.Star)
-        DictateController.PromoKind.DONATE -> rememberVectorPainter(Icons.Default.Favorite)
         DictateController.PromoKind.CHANGELOG -> rememberVectorPainter(Icons.Default.NewReleases)
         DictateController.PromoKind.MILESTONE -> rememberVectorPainter(Icons.Default.EmojiEvents)
-        // Another app's own icon, the orb its users see on their watch, so the nudge is recognisable as
-        // that app rather than as one more of Dictate's glyphs.
-        DictateController.PromoKind.SAYOVA -> painterResource(R.drawable.sayova_icon)
     }
-    val iconTint = if (kind == DictateController.PromoKind.SAYOVA) Color.Unspecified else accent
+    val iconTint = accent
     // Milestone text is dynamic (which milestone), so it arrives via [message]; the rest map to a res.
     val messageRes = when (kind) {
-        DictateController.PromoKind.RATE -> R.string.dictate__promo_rate_message
-        DictateController.PromoKind.DONATE -> R.string.dictate__promo_donate_message
         DictateController.PromoKind.CHANGELOG -> R.string.dictate__promo_changelog_message
         DictateController.PromoKind.MILESTONE -> R.string.dictate__stats_milestone_title
-        DictateController.PromoKind.SAYOVA -> R.string.dictate__promo_sayova_message
     }
     val actionRes = when (kind) {
-        DictateController.PromoKind.RATE -> R.string.dictate__promo_rate_action
-        DictateController.PromoKind.DONATE -> R.string.dictate__promo_donate_action
         DictateController.PromoKind.CHANGELOG -> R.string.dictate__promo_changelog_action
         DictateController.PromoKind.MILESTONE -> R.string.dictate__promo_milestone_action
-        DictateController.PromoKind.SAYOVA -> R.string.dictate__promo_sayova_action
     }
 
     // Gentle pop-in (fade + slight scale) on top of the Smartbar's own slide transition.
