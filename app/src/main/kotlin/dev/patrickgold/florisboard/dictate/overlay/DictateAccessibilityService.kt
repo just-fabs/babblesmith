@@ -11,6 +11,7 @@
 package dev.patrickgold.florisboard.dictate.overlay
 
 import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -144,6 +145,7 @@ class DictateAccessibilityService : AccessibilityService() {
         createNotificationChannel()
         registerScreenReceiver()
         refreshScreenState()
+        refreshScreenState()
         bubble = DictateBubbleController(this).also { it.start() }
         updateEditableFocus()
     }
@@ -188,12 +190,14 @@ class DictateAccessibilityService : AccessibilityService() {
             // Only when the change could have moved the focus — see [windowsChangedMayMoveFocus] for the
             // burst that made the distinction necessary.
             AccessibilityEvent.TYPE_WINDOWS_CHANGED -> {
+                refreshScreenState()
                 if (windowsChangedMayMoveFocus(event)) updateEditableFocusImmediately()
             }
             // Same handling, but this is the one event that names the app it came from even when that
             // app's nodes are out of reach — which is what [currentAppPackage] falls back on (#392).
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
                 lastWindowStatePackage = event.packageName?.toString()
+                refreshScreenState()
                 updateEditableFocusImmediately()
             }
             // This is the only subscribed event which can arrive for every keystroke. Keep it coalesced
@@ -325,6 +329,7 @@ class DictateAccessibilityService : AccessibilityService() {
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
         }
         val registered = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -362,6 +367,14 @@ class DictateAccessibilityService : AccessibilityService() {
         if (_screenOn.value != on) {
             _screenOn.value = on
             flogDebug { "screen interactive = $on" }
+        }
+        // The keyguard is asked at the same moments: it can vanish without ACTION_USER_PRESENT (Smart Lock,
+        // face unlock), so every window event re-reads it. isKeyguardLocked is also true for a swipe-only
+        // lock screen, which is wanted.
+        val locked = runCatching { systemService(KeyguardManager::class).isKeyguardLocked }.getOrDefault(false)
+        if (_locked.value != locked) {
+            _locked.value = locked
+            flogDebug { "keyguard locked = $locked" }
         }
     }
 
@@ -1571,6 +1584,11 @@ class DictateAccessibilityService : AccessibilityService() {
          * has to be told to leave (#269).
          */
         val screenOn: StateFlow<Boolean> = _screenOn.asStateFlow()
+
+        private val _locked = MutableStateFlow(false)
+
+        /** Whether the keyguard (lock screen) is up. The bubble is never shown while it is. */
+        val locked: StateFlow<Boolean> = _locked.asStateFlow()
 
         /**
          * Inserts [text] into the focused editable field via the running service, returning true on

@@ -71,6 +71,10 @@ object BubbleVisibility {
      * anyone means to type into it. It narrows only the reason to *appear*, not [pinsBubble] — closing the
      * keyboard in the middle of a recording must not take the stop button away with it.
      *
+     * [locked] is the keyguard being up (lock screen, also the swipe-only one). It beats everything,
+     * [pinsBubble] and [always] included: the button never shows over the lock screen and comes back only
+     * once the device is unlocked.
+     *
      * [always] is [DictateFloatingButtonShowWhen.ALWAYS] (decision E6): the button needs no focused field and
      * no keyboard. Everything below it still applies — the screen being off, the per-app filter and a system
      * voice-input session — so "always" never means "over a banking app" or "on a dark screen".
@@ -86,7 +90,9 @@ object BubbleVisibility {
         screenOn: Boolean,
         allowedInApp: Boolean,
         always: Boolean = false,
+        locked: Boolean = false,
     ): Boolean = enabled &&
+        !locked &&
         (always || (focused && (keyboardShown || !keyboardRequired)) || pinsBubble(state)) &&
         !hiddenByOwnKeyboard &&
         !recognitionActive &&
