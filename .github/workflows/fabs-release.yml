@@ -58,7 +58,14 @@ jobs:
           } > keystore.properties
 
       - name: Release-APK bauen
-        run: ./gradlew --no-daemon :app:assembleRelease
+        # Speicher begrenzen: der Runner wurde beim R8-/Lint-Schritt beendet (Original: -Xmx6144m, parallel).
+        run: |
+          free -h
+          ./gradlew --no-daemon --no-parallel --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx4g -XX:+UseParallelGC" \
+            -Pkotlin.daemon.jvmargs="-Xmx1536m" \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            :app:assembleRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease
 
       - name: APK benennen und Prüfsumme
         run: |
