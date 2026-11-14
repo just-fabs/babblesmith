@@ -39,6 +39,7 @@ class BubbleAlwaysAndKeyboardTest {
         screenOn: Boolean = true,
         allowedInApp: Boolean = true,
         recognitionActive: Boolean = false,
+        locked: Boolean = false,
     ): Boolean {
         val ownShown = BubbleVisibility.isOwnKeyboard(imePackage, own) && imeVisible
         return BubbleVisibility.shouldShow(
@@ -52,6 +53,34 @@ class BubbleAlwaysAndKeyboardTest {
             screenOn = screenOn,
             allowedInApp = allowedInApp,
             always = showWhen.alwaysVisible,
+            locked = locked,
+        )
+    }
+
+    // --- Lock screen ----------------------------------------------------------------------------
+
+    @Test
+    fun `locked never shows, in every mode`() {
+        for (mode in DictateFloatingButtonShowWhen.values()) {
+            assertFalse("$mode", shown(mode, imePackage = gboard, focused = true, locked = true))
+            assertFalse("$mode", shown(mode, imePackage = null, locked = true))
+        }
+    }
+
+    @Test
+    fun `always comes back after unlocking`() {
+        assertFalse(shown(DictateFloatingButtonShowWhen.ALWAYS, null, locked = true))
+        assertTrue(shown(DictateFloatingButtonShowWhen.ALWAYS, null, locked = false))
+    }
+
+    @Test
+    fun `locked beats a running dictation`() {
+        assertFalse(
+            BubbleVisibility.shouldShow(
+                enabled = true, focused = true, keyboardRequired = false, keyboardShown = false,
+                state = DictateController.UiState.Recording(startedAtMs = 0L), hiddenByOwnKeyboard = false,
+                recognitionActive = false, screenOn = true, allowedInApp = true, always = true, locked = true,
+            ),
         )
     }
 

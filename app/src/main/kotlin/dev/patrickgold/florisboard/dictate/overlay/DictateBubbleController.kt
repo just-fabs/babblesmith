@@ -273,6 +273,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         val recognitionActive: Boolean,
         val screenOn: Boolean,
         val allowedInApp: Boolean,
+        val locked: Boolean,
     )
 
     /** Starts observing the feature toggle + focus + design + dictation state to drive the bubble. */
@@ -335,9 +336,10 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 RecognitionBridge.active,
                 DictateAccessibilityService.screenOn,
                 allowedInApp,
-            ) { emission, recogActive, screenOn, appAllowed ->
-                Surroundings(emission, recogActive, screenOn, appAllowed)
-            }.collect { (emission, recogActive, screenOn, appAllowed) ->
+                DictateAccessibilityService.locked,
+            ) { emission, recogActive, screenOn, appAllowed, locked ->
+                Surroundings(emission, recogActive, screenOn, appAllowed, locked)
+            }.collect { (emission, recogActive, screenOn, appAllowed, locked) ->
                 val (inputs, design, size, imeVisible, accent) = emission
                 val (enabled, showWhen, focused, dictateKeyboard, state) = inputs
                 if (design != currentDesign || size.scale != sizeScale || accent != accentColor) {
@@ -369,7 +371,10 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     screenOn = screenOn,
                     allowedInApp = appAllowed,
                     always = showWhen.alwaysVisible,
+                    locked = locked,
                 )
+                // Locked while a recording runs: cancel it cleanly (existing abort path), insert nothing.
+                if (locked && state is DictateController.UiState.Recording) DictateController.abortRecording()
                 // Read before this emission shows or hides the button: a failure ends what pinned it, so
                 // the button may be leaving with this very state (see [reportTerminalState]).
                 val wasShown = added
@@ -379,7 +384,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 // change, about focus, not about the screen. The app filter is the exception, and for the
                 // same reason it beats everything else: "nothing over this app" has to mean every window
                 // we own, and a menu left standing would be the one that stayed (#392).
-                if (!screenOn || !appAllowed) hidePromptMenu()
+                if (!screenOn || locked || !appAllowed) hidePromptMenu()
                 recordingState = state as? DictateController.UiState.Recording
                 applyState(state)
                 manageForeground(state)
