@@ -282,9 +282,34 @@ class DictateAccessibilityService : AccessibilityService() {
      * as editable, so the bubble appears in the same situations a keyboard does. Requires
      * `flagRetrieveInteractiveWindows`, which the service config sets.
      */
-    private fun isImeWindowShown(): Boolean = runCatching {
-        windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-    }.getOrDefault(false)
+    private fun isImeWindowShown(): Boolean = readImeState().shown
+
+    /** What the visible input-method windows say: that one is up, whose it is, and where it sits (E6). */
+    private data class ImeState(val shown: Boolean, val pkg: String?, val bounds: ImeBounds?)
+
+    /**
+     * Reads the keyboard that is *actually on screen*: the `TYPE_INPUT_METHOD` windows, the package of their
+     * root node and their bounds. The selected input method of the private profile says nothing about that
+     * in a work profile, where another keyboard is shown (E6). Every read is guarded: an unreadable package
+     * or bounds comes back as null, which the rules treat as "not ours" and "nothing to avoid", so the
+     * bubble stays on screen in doubt.
+     */
+    private fun readImeState(): ImeState = runCatching {
+        val imeWindows = windows.filter { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        if (imeWindows.isEmpty()) {
+            ImeState(false, null, null)
+        } else {
+            val packages = imeWindows.map { w -> runCatching { w.root?.packageName?.toString() }.getOrNull() }
+            val bounds = imeWindows.mapNotNull { w ->
+                runCatching {
+                    val r = android.graphics.Rect()
+                    w.getBoundsInScreen(r)
+                    ImeBounds(r.left, r.top, r.right, r.bottom).takeIf { !it.isEmpty }
+                }.getOrNull()
+            }.reduceOrNull { a, b -> a.union(b) }
+            ImeState(true, BubbleVisibility.pickImePackage(packages, packageName), bounds)
+        }
+    }.getOrDefault(ImeState(false, null, null))
 
     /**
      * Starts listening for the display turning off and on. Both actions are sent to runtime-registered
@@ -366,7 +391,8 @@ class DictateAccessibilityService : AccessibilityService() {
         // the user wants the button only with a keyboard up (#439), a field alone cannot bring it, so the
         // app's tree is not fetched to find one — the bubble controller applies the same rule over its flows,
         // which is what reacts to the setting itself; this one only spares the node fetch.
-        val imeShown = isImeWindowShown()
+        val ime = readImeState()
+        val imeShown = ime.shown
         val keyboardRequired = prefs.dictate.floatingButtonShowWhen.get().keyboardRequired
         val focused = !blocked && (imeShown || (!keyboardRequired && focusedEditableNode() != null))
         if (_editableFocused.value != focused) {
@@ -377,11 +403,13 @@ class DictateAccessibilityService : AccessibilityService() {
             _imeVisible.value = imeShown
             flogDebug { "IME window visible = $imeShown" }
         }
-        val dictateKeyboard = isDictateKeyboardActive()
+        // Whose keyboard that is comes from the window on screen, not from the selected input method (E6).
+        val dictateKeyboard = BubbleVisibility.isOwnKeyboard(ime.pkg, packageName)
         if (_dictateKeyboardActive.value != dictateKeyboard) {
             _dictateKeyboardActive.value = dictateKeyboard
-            flogDebug { "Dictate keyboard active = $dictateKeyboard" }
+            flogDebug { "Dictate keyboard visible = $dictateKeyboard (IME window package = ${ime.pkg})" }
         }
+        if (_imeBounds.value != ime.bounds) _imeBounds.value = ime.bounds
     }
 
     /**
@@ -405,15 +433,6 @@ class DictateAccessibilityService : AccessibilityService() {
             ?.root?.packageName?.toString()
         fromAppWindow ?: rootInActiveWindow?.packageName?.toString() ?: lastWindowStatePackage
     }.getOrNull()
-
-    /** Whether the Dictate keyboard itself is the currently selected input method (handles .debug). */
-    private fun isDictateKeyboardActive(): Boolean {
-        val current = Settings.Secure.getString(
-            contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD,
-        ) ?: return false
-        // DEFAULT_INPUT_METHOD is "<package>/<service-class>"; the package is our applicationId.
-        return current.substringBefore('/') == packageName
-    }
 
     /**
      * The field's content and caret as far as they could be **proven**, and where that proof came from
@@ -1285,6 +1304,7 @@ class DictateAccessibilityService : AccessibilityService() {
             _editableFocused.value = false
             _dictateKeyboardActive.value = false
             _imeVisible.value = false
+            _imeBounds.value = null
             bubble?.destroy()
             bubble = null
             mainHandler.removeCallbacksAndMessages(null)
@@ -1526,8 +1546,13 @@ class DictateAccessibilityService : AccessibilityService() {
 
         private val _dictateKeyboardActive = MutableStateFlow(false)
 
-        /** Whether the Dictate keyboard is the currently selected input method. */
+        /** Whether the keyboard window on screen belongs to this app (not merely "selected", see E6). */
         val dictateKeyboardActive: StateFlow<Boolean> = _dictateKeyboardActive.asStateFlow()
+
+        private val _imeBounds = MutableStateFlow<ImeBounds?>(null)
+
+        /** Where the visible keyboard window is on screen, or null when there is none / it is unreadable. */
+        val imeBounds: StateFlow<ImeBounds?> = _imeBounds.asStateFlow()
 
         private val _imeVisible = MutableStateFlow(false)
 
@@ -1553,6 +1578,9 @@ class DictateAccessibilityService : AccessibilityService() {
          */
         fun injectText(text: String, verify: Boolean = true): Boolean =
             instance?.commitTextIntoFocused(text, verify) ?: false
+
+        /** Whether an editable field holds input focus right now; false when the service is unavailable. */
+        fun hasFocusedField(): Boolean = instance?.let { runCatching { it.dictationTarget() != null }.getOrDefault(false) } ?: false
 
         /** The selection in the focused field, or empty when the service is unavailable. */
         fun selectedText(): String = instance?.selectedTextOfFocused() ?: ""

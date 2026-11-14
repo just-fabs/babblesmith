@@ -2673,10 +2673,21 @@ object DictateController {
      * and cannot silently no-op, and the recognition service has no field of its own.
      */
     private fun reportOverlayInsertFailure(context: Context, committed: Boolean, text: String): Boolean {
-        if (committed || outputTarget != OutputTarget.OVERLAY || text.isEmpty()) return false
-        copyToSystemClipboard(context, text)
+        if (outputTarget != OutputTarget.OVERLAY) return false
+        if (!dev.patrickgold.florisboard.dictate.overlay.BubbleDelivery.recoverRefusedInsert(
+                committed, text,
+            ) { copyToSystemClipboard(context, it) }
+        ) {
+            return false
+        }
+        // No field in focus at all (the "always visible" button, E6) is a different thing to say than a field
+        // that refused the write: nothing was refused, there was simply nowhere to put it.
+        val noField = !DictateAccessibilityService.hasFocusedField()
         _state.value = UiState.Error(
-            message = context.getString(R.string.dictate__error_overlay_insert_clipboard),
+            message = context.getString(
+                if (noField) R.string.dictate__error_overlay_no_field_clipboard
+                else R.string.dictate__error_overlay_insert_clipboard,
+            ),
         )
         return true
     }

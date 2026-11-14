@@ -1186,6 +1186,8 @@
     <string name="dictate__floating_button_show_when_field">Sobald ein Textfeld ausgewählt ist</string>
     <string name="dictate__floating_button_show_when_keyboard">Nur bei geöffneter Tastatur</string>
     <string name="dictate__floating_button_show_when_dictate_keyboard">Auch mit der Dictate-Tastatur</string>
+    <string name="dictate__floating_button_show_when_always">Immer sichtbar</string>
+    <string name="dictate__error_overlay_no_field_clipboard">Kein Textfeld ausgewählt. Der Text wurde in die Zwischenablage kopiert.</string>
     <string name="dictate__floating_button_apps_title">App-Sichtbarkeit</string>
     <string name="dictate__floating_button_apps_summary_all">In jeder App</string>
     <string name="dictate__floating_button_apps_summary_only">Nur in {n} Apps</string>

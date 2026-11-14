@@ -70,6 +70,10 @@ object BubbleVisibility {
      * no longer enough by itself: a messenger focuses its composer the moment a chat is opened, long before
      * anyone means to type into it. It narrows only the reason to *appear*, not [pinsBubble] — closing the
      * keyboard in the middle of a recording must not take the stop button away with it.
+     *
+     * [always] is [DictateFloatingButtonShowWhen.ALWAYS] (decision E6): the button needs no focused field and
+     * no keyboard. Everything below it still applies — the screen being off, the per-app filter and a system
+     * voice-input session — so "always" never means "over a banking app" or "on a dark screen".
      */
     fun shouldShow(
         enabled: Boolean,
@@ -81,12 +85,43 @@ object BubbleVisibility {
         recognitionActive: Boolean,
         screenOn: Boolean,
         allowedInApp: Boolean,
+        always: Boolean = false,
     ): Boolean = enabled &&
-        ((focused && (keyboardShown || !keyboardRequired)) || pinsBubble(state)) &&
+        (always || (focused && (keyboardShown || !keyboardRequired)) || pinsBubble(state)) &&
         !hiddenByOwnKeyboard &&
         !recognitionActive &&
         screenOn &&
         allowedInApp
+
+    /**
+     * Whether the keyboard on screen is the Dictate keyboard itself, judged by the input-method window that
+     * is actually there ([imePackage], the package of the root node of the `TYPE_INPUT_METHOD` window).
+     *
+     * It used to be read from the *selected* input method of the private profile. In a work profile another
+     * keyboard is on screen while the private profile's selection is still ours, so the button was taken
+     * away next to a keyboard that is not ours (E6, reported on the device). Now only a visible window that
+     * belongs to this app counts. An unreadable package — [imePackage] null, because no window is there or
+     * the system did not hand over its root — is **not** "ours": when in doubt the button stays.
+     */
+    fun isOwnKeyboard(imePackage: String?, ownPackage: String): Boolean =
+        !imePackage.isNullOrEmpty() && imePackage == ownPackage
+
+    /**
+     * The package to judge the keyboard by from the packages of all visible input-method windows: ours if
+     * any of them is ours (a keyboard with a second window, e.g. a translate box, is still one keyboard),
+     * otherwise the first readable one, otherwise null.
+     */
+    fun pickImePackage(imeWindowPackages: List<String?>, ownPackage: String): String? {
+        val readable = imeWindowPackages.filter { !it.isNullOrEmpty() }
+        return readable.firstOrNull { it == ownPackage } ?: readable.firstOrNull()
+    }
+
+    /**
+     * Whether the button must step aside for the keyboard on screen: the Dictate keyboard is up
+     * ([ownKeyboardShown]) and the chosen mode does not ask for both ([besideDictateKeyboard]).
+     */
+    fun hiddenByOwnKeyboard(ownKeyboardShown: Boolean, besideDictateKeyboard: Boolean): Boolean =
+        ownKeyboardShown && !besideDictateKeyboard
 
     /**
      * Whether the button has to report a dictation that has just ended in [state], an error or a notice.
