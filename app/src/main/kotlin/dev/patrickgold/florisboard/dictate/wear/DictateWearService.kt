@@ -270,7 +270,8 @@ class DictateWearService : WearableListenerService() {
 
     /** Serialize the active transcription settings and put them on the Data Layer for the watch. */
     private suspend fun publishSettings() {
-        DictateWearPublisher.publish(applicationContext)
+        runCatching { DictateWearPublisher.publish(applicationContext) }
+            .onFailure { Log.w(TAG, "settings: publish failed", it) }
     }
 
     private companion object {

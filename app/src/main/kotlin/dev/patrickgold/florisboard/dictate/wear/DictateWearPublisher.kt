@@ -12,13 +12,12 @@ package dev.patrickgold.florisboard.dictate.wear
 
 import android.content.Context
 import android.util.Log
-import com.google.android.gms.wearable.PutDataMapRequest
-import com.google.android.gms.wearable.Wearable
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptsDatabaseHelper
 import dev.patrickgold.florisboard.dictate.sync.DictateWearProtocol
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import org.florisboard.lib.kotlin.collectIn
@@ -37,17 +36,28 @@ object DictateWearPublisher {
 
     private val prefs by FlorisPreferenceStore
 
-    /** Serialize the current settings and put them on the Data Layer for the watch. */
+    /**
+     * Serialize the current settings and put them on the Data Layer for the watch, but only when the user
+     * switched the sync on and a watch is connected; never with API keys (see [WearSync]).
+     */
     suspend fun publish(context: Context) {
-        val settings = PhoneWearSettingsResolver.resolve(context, prefs)
-        val request = PutDataMapRequest.create(DictateWearProtocol.PATH_SETTINGS).run {
-            dataMap.putString(DictateWearProtocol.KEY_SETTINGS_JSON, settings.encode())
-            // Vary a field every push so an identical payload still produces a DATA_CHANGED event on the
-            // watch (used by the explicit re-request path).
-            dataMap.putLong("published_at", System.currentTimeMillis())
-            asPutDataRequest().setUrgent()
+        WearSync.publish(PlayServicesWearChannel(context), prefs.dictate.wearStandaloneEnabled.get()) {
+            PhoneWearSettingsResolver.resolve(context, prefs)
         }
-        Wearable.getDataClient(context).putDataItem(request)
+    }
+
+    /**
+     * Once per install: deletes the settings data items that earlier versions wrote, which carried the API
+     * keys, even without a watch. A failure is logged and retried at the next start.
+     */
+    suspend fun purgeOldItems(context: Context) {
+        val done = WearSync.purgeOldItems(PlayServicesWearChannel(context), prefs.dictate.wearKeyItemsPurged.get())
+        if (done && !prefs.dictate.wearKeyItemsPurged.get()) {
+            prefs.dictate.wearKeyItemsPurged.set(true)
+            Log.i(TAG, "settings: old data items deleted")
+        } else if (!done) {
+            Log.w(TAG, "settings: deleting old data items failed, will retry at next start")
+        }
     }
 
     /**
@@ -60,6 +70,7 @@ object DictateWearPublisher {
      * `WearPublisherCoverageTest` now fails when a read preference is missing from it.
      */
     fun startPublishingOnChange(context: Context, scope: CoroutineScope) {
+        scope.launch { runCatching { purgeOldItems(context) } }
         merge(
             prefs.theme.accentColor.asFlow().map {},
             prefs.dictate.transcriptionProviderId.asFlow().map {},
@@ -82,7 +93,7 @@ object DictateWearPublisher {
             // The automatic prompts, with their own reasoning level, live in prompts.db.
             PromptsDatabaseHelper.getInstance(context).revision.map {},
         ).debounce(500L).collectIn(scope) {
-            // Says only that it happened: the payload carries the keys.
+            // Says only that it happened.
             runCatching { publish(context) }
                 .onSuccess { Log.i(TAG, "settings: republished after a change") }
                 .onFailure { Log.w(TAG, "settings: republish after a change failed", it) }

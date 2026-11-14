@@ -11,6 +11,8 @@
 package dev.patrickgold.florisboard.dictate.provider
 
 import dev.patrickgold.florisboard.app.PreferenceJson
+import dev.patrickgold.florisboard.dictate.secrets.AccountSecrets
+import dev.patrickgold.florisboard.dictate.secrets.Secrets
 import dev.patrickgold.florisboard.lib.devtools.flogError
 import dev.patrickgold.jetpref.datastore.model.PreferenceSerializer
 import kotlinx.serialization.Serializable
@@ -305,6 +307,17 @@ data class ProviderAccounts(
 ) {
     operator fun get(providerId: String): ProviderAccount? = accounts[providerId]
 
+    /**
+     * This keyring with every blank key filled from [lookup] (provider id to sealed key). A key that is
+     * already there is kept: in the preference file it can only be plain text from before the keys were
+     * sealed, or from a restored backup, and both are newer than the sealed copy.
+     */
+    fun withStoredKeys(lookup: (String) -> String?): ProviderAccounts = copy(
+        accounts = accounts.mapValues { (id, account) ->
+            if (account.apiKey.isNotBlank()) account else account.copy(apiKey = lookup(id).orEmpty())
+        }
+    )
+
     /** Returns the stored account or a fresh empty one for [providerId] (never null). */
     fun getOrEmpty(providerId: String): ProviderAccount =
         accounts[providerId] ?: ProviderAccount(providerId = providerId)
@@ -324,11 +337,25 @@ data class ProviderAccounts(
     object Serializer : PreferenceSerializer<ProviderAccounts> {
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-        override fun serialize(value: ProviderAccounts): String =
-            PreferenceJson.encode(json.encodeToString(value))
+        /**
+         * The keys do not go into the preference file: they are sealed in the [Secrets] store and the file
+         * gets the keyring with empty keys (fabs-pad, E4). Without an installed store (unit tests, the
+         * instant before start) the keys stay inline as before. If the store cannot be written, they stay
+         * inline too, so a failure never costs the user a key.
+         */
+        override fun serialize(value: ProviderAccounts): String {
+            val store = Secrets.store ?: return PreferenceJson.encode(json.encodeToString(value))
+            val keys = value.accounts.mapValues { (_, account) -> account.apiKey }
+            val stored = store.putAll(AccountSecrets.changesFor(store.names(), keys))
+            return PreferenceJson.encode(json.encodeToString(if (stored) value.withoutSecrets() else value))
+        }
 
-        override fun deserialize(value: String): ProviderAccounts =
-            deserializeOrNull(value) ?: Empty
+        /** The keyring from the file with the sealed keys put back. A non-empty key in the file wins (see [withStoredKeys]). */
+        override fun deserialize(value: String): ProviderAccounts {
+            val accounts = deserializeOrNull(value) ?: Empty
+            val store = Secrets.store ?: return accounts
+            return accounts.withStoredKeys { id -> store.get(Secrets.ACCOUNT_PREFIX + id) }
+        }
 
         /**
          * [deserialize] without the fallback: null when [value] is not a keyring at all.

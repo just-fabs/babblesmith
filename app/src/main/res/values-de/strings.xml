@@ -1744,6 +1744,8 @@
     <string name="dictate__mappings_wholeword_summary">Nur eigenständige Wörter ersetzen, keine Treffer innerhalb längerer Wörter.</string>
     <string name="dictate__mappings_wholeword_title">Nur ganzes Wort</string>
     <string name="dictate__wear_standalone_summary">Sende deinen API-Key an die Uhr, damit sie auch ohne Handy in der Nähe diktieren kann.</string>
+    <string name="dictate__wear_sync_title">Einstellungen mit Uhr abgleichen</string>
+    <string name="dictate__wear_sync_summary">Sendet Anbieter-, Modell- und Prompt-Einstellungen an eine verbundene Uhr. API-Schlüssel werden nie gesendet, die Uhr diktiert über das Handy.</string>
     <string name="dictate__wear_tether_notif_channel_name">Diktat von der Uhr</string>
     <string name="dictate__wear_tether_notif_title">Transkribiere für deine Uhr…</string>
     <string name="dictate__wear_standalone_title">Schlüssel mit Uhr synchronisieren</string>

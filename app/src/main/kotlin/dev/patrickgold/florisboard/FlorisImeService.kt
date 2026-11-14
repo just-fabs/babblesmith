@@ -443,6 +443,11 @@ class FlorisImeService : LifecycleInputMethodService() {
         )
         val skipInstantForNumeric = isNumericField && prefs.dictate.instantRecordingSkipNumeric.get()
 
+        // Never in a password field or one that asked for no personalized learning (fabs-pad, E4).
+        val blockedField = dev.patrickgold.florisboard.dictate.InstantRecordingPolicy.blockedForField(
+            editorInfo.base.inputType, editorInfo.base.imeOptions,
+        )
+
         // Interrupted recording: if a recording was finalized because the keyboard closed mid-recording,
         // offer to send it now. This recovery feature is mutually exclusive with instant recording: when
         // instant recording is on we never offer (and never stash — see stashRecordingOnHide), so opening
@@ -458,6 +463,7 @@ class FlorisImeService : LifecycleInputMethodService() {
             !restarting &&
             instantRecordingAllowedHere &&
             !skipInstantForNumeric &&
+            !blockedField &&
             dev.patrickgold.florisboard.dictate.DictateController.state.value is
                 dev.patrickgold.florisboard.dictate.DictateController.UiState.Idle &&
             androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) ==

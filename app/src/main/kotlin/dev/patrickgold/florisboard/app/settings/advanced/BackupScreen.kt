@@ -61,6 +61,7 @@ import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.dictate.provider.ProviderAccounts
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.cacheManager
 import dev.patrickgold.florisboard.clipboardManager
@@ -208,6 +209,20 @@ private class RedactingWriter(private val delegate: DataStoreWriter) : DataStore
     override suspend fun write(content: String) = delegate.write(BackupRedaction.redact(content))
 }
 
+/**
+ * The export the user chose to contain credentials. The keys are sealed in the secret store, not in the
+ * preference file, so they are put back into the document here, on the way out and nowhere else.
+ */
+private class CredentialWriter(
+    private val delegate: DataStoreWriter,
+    private val accounts: ProviderAccounts,
+    private val proxyPassword: String,
+    private val klipyApiKey: String,
+) : DataStoreWriter {
+    override suspend fun write(content: String) =
+        delegate.write(BackupRedaction.withSecrets(content, accounts, proxyPassword, klipyApiKey))
+}
+
 @Composable
 fun BackupScreen() = FlorisScreen {
     title = stringRes(R.string.backup_and_restore__back_up__title)
@@ -263,7 +278,13 @@ fun BackupScreen() = FlorisScreen {
             // never reach the disk at all — not even for the moment a rewrite-afterwards would need. With
             // them, the writer is the plain one and the file stays byte-for-byte what it has always been.
             val writer = if (backupFilesSelector.providerCredentials) {
-                fileBasedStorage
+                val prefsModel by FlorisPreferenceStore
+                CredentialWriter(
+                    fileBasedStorage,
+                    prefsModel.dictate.providerAccounts.get(),
+                    prefsModel.dictate.proxyPassword.get(),
+                    prefsModel.gif.klipyApiKey.get(),
+                )
             } else {
                 RedactingWriter(fileBasedStorage)
             }

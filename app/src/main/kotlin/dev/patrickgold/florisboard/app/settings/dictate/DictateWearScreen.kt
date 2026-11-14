@@ -32,8 +32,8 @@ import org.florisboard.lib.compose.stringRes
  * watch's own Dictate app. Changing either here re-publishes the settings snapshot to the watch, and
  * the watch can flip the same toggles back (the change syncs to the phone via the Data Layer).
  *
- *  - **Standalone / sync key**: ship the API key to the watch so it can dictate when the phone is out of
- *    range (off → the watch is tether-only and the key never leaves the phone).
+ *  - **Settings sync** (fabs-pad, off by default): write the settings snapshot to the Wear data layer when a
+ *    watch is connected. API keys are never part of it; the watch is tether-only.
  *  - **Auto-rewording on the watch**: apply the same auto-rewording to watch dictations as on the phone
  *    (tethered ones are reworded by the phone, standalone ones by the watch).
  */
@@ -52,8 +52,8 @@ fun DictateWearScreen() = FlorisScreen {
             prefs.dictate.wearStandaloneEnabled,
             icon = Icons.Default.Key,
             modifier = Modifier.settingsSearchAnchor("dictate__wear_standalone_title"),
-            title = stringRes(R.string.dictate__wear_standalone_title),
-            summary = stringRes(R.string.dictate__wear_standalone_summary),
+            title = stringRes(R.string.dictate__wear_sync_title),
+            summary = stringRes(R.string.dictate__wear_sync_summary),
         )
         SwitchPreference(
             prefs.dictate.wearAutoRewordingEnabled,

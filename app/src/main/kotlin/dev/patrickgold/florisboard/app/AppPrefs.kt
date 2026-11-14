@@ -42,6 +42,8 @@ import dev.patrickgold.florisboard.dictate.overlay.BubbleAnchors
 import dev.patrickgold.florisboard.dictate.overlay.BubbleApps
 import dev.patrickgold.florisboard.dictate.provider.DictateProxyType
 import dev.patrickgold.florisboard.dictate.provider.ProviderAccounts
+import dev.patrickgold.florisboard.dictate.secrets.Secrets
+import dev.patrickgold.florisboard.dictate.secrets.SecretStringSerializer
 import dev.patrickgold.florisboard.dictate.sticker.StickerHistory
 import dev.patrickgold.florisboard.dictate.sticker.StickerPackSettings
 import dev.patrickgold.florisboard.ime.clipboard.CLIPBOARD_HISTORY_NUM_GRID_COLUMNS_AUTO
@@ -327,14 +329,20 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = "",
         )
 
-        // Wear OS standalone (#106): when on, the paired watch is allowed to transcribe by itself and
-        // the API key is included in the settings snapshot synced to it (stored private to the watch app).
-        // On by default so the watch keeps working when the phone is out of range; it still tethers
-        // through the phone whenever one is reachable. Turn off to keep the key strictly on the phone
-        // (the watch is then tether-only and can't dictate without the phone).
+        // Wear OS settings sync (fabs-pad, E4): when on AND a watch is connected, the phone's settings
+        // snapshot (provider, models, prompts, accent) is written to the Wear data layer. API keys are never
+        // part of it, so a watch is tether-only: it dictates through the phone. Off by default; the key name
+        // is the old standalone switch's, so a stored value carries over.
         val wearStandaloneEnabled = boolean(
             key = "dictate__wear_standalone_enabled",
-            default = true,
+            default = false,
+        )
+
+        // Set once the settings items that older versions wrote to the Wear data layer (they carried API
+        // keys) have been deleted. See DictateWearPublisher.purgeOldItems.
+        val wearKeyItemsPurged = boolean(
+            key = "dictate__wear_key_items_purged",
+            default = false,
         )
 
         // Wear OS (#106/#130): when on, dictations made from the watch are auto-reworded like on the
@@ -370,9 +378,11 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__proxy_username",
             default = "",
         )
-        val proxyPassword = string(
+        // fabs-pad: kept in the sealed secret store, not in the preference file (see SecretStringSerializer).
+        val proxyPassword = custom(
             key = "dictate__proxy_password",
             default = "",
+            serializer = SecretStringSerializer(Secrets.PROXY_PASSWORD),
         )
         /**
          * DEPRECATED: the app-wide switch, now [dev.patrickgold.florisboard.dictate.provider.ProviderAccount.trustUserCerts]
@@ -1207,9 +1217,11 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = true,
         )
         // Bring-your-own KLIPY API key (see KlipyGifProvider). Empty = GIF search disabled.
-        val klipyApiKey = string(
+        // fabs-pad: kept in the sealed secret store, not in the preference file (see SecretStringSerializer).
+        val klipyApiKey = custom(
             key = "gif__klipy_api_key",
             default = "",
+            serializer = SecretStringSerializer(Secrets.KLIPY_API_KEY),
         )
         val contentFilter = enum(
             key = "gif__content_filter",

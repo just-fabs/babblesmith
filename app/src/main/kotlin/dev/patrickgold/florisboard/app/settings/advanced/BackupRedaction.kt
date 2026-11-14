@@ -92,6 +92,26 @@ object BackupRedaction {
         }
 
     /**
+     * [document] with the secrets put back in for an export the user explicitly asked to contain them.
+     *
+     * Since the keys live in the sealed store (E4) the preference document has them empty; this fills the
+     * keyring from [local] and the two single-value secrets from [proxyPassword] and [klipyApiKey], so the
+     * archive is as complete as it was before the keys were sealed. Blank secrets leave their line as is.
+     */
+    fun withSecrets(document: String, local: ProviderAccounts, proxyPassword: String, klipyApiKey: String): String =
+        rewrite(document) { line, type, key, value ->
+            when {
+                key == ACCOUNTS_KEY -> mapAccounts(type, key, value) { it.withSecretsFrom(local) }
+                key == PROXY_PASSWORD_KEY && proxyPassword.isNotBlank() -> "$type$DELIMITER$key$DELIMITER${encodeValue(proxyPassword)}"
+                key == KLIPY_KEY && klipyApiKey.isNotBlank() -> "$type$DELIMITER$key$DELIMITER${encodeValue(klipyApiKey)}"
+                else -> line
+            }
+        }
+
+    private const val PROXY_PASSWORD_KEY = "dictate__proxy_password"
+    private const val KLIPY_KEY = "gif__klipy_api_key"
+
+    /**
      * The keyring carried by [document], or null when it has no keyring line or an unreadable one.
      *
      * What the restore screen asks (via [hasNoSecrets]) so it can say up front that this archive will not

@@ -283,6 +283,8 @@ fun RestoreScreen() = FlorisScreen {
                     fileBasedStorage
                 }
                 FlorisPreferenceStore.import(importStrategy, reader).getOrThrow()
+                // Restored keys arrive in plain text; seal them now rather than at the next start (E4).
+                dev.patrickgold.florisboard.dictate.secrets.SecretMigration.run()
                 // An archive from before 2026-11-04 carries the reasoning effort as one global setting;
                 // move it into the accounts now rather than at the next app start.
                 DictateLegacyMigrator.migrateReasoningToAccountsIfNeeded()

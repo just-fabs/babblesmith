@@ -75,6 +75,19 @@ jobs:
           if grep -q 'com.android.vending.BILLING' "$M"; then echo "FEHLER: BILLING im Manifest"; exit 1; fi
           echo "OK: keine BILLING-Berechtigung im gemergten Manifest."
 
+      - name: Backup-Attribute und Backup-Regeln ausgeben
+        run: |
+          M=$(find app/build/intermediates -path '*merged_manifest/release*' -name AndroidManifest.xml | head -1)
+          echo "--- gemergtes Manifest: $M"
+          grep -oE 'android:(allowBackup|dataExtractionRules|fullBackupContent)="[^"]*"' "$M" | sort -u
+          echo "--- res/xml/data_extraction_rules.xml (ohne Kommentare)"
+          sed '/<!--/,/-->/d' app/src/main/res/xml/data_extraction_rules.xml
+          echo "--- res/xml/backup_rules.xml (ohne Kommentare)"
+          sed '/<!--/,/-->/d' app/src/main/res/xml/backup_rules.xml
+          grep -q 'exclude domain="file" path="fabs_secrets.bin"' app/src/main/res/xml/data_extraction_rules.xml
+          grep -c 'exclude domain="file" path="fabs_secrets.bin"' app/src/main/res/xml/data_extraction_rules.xml | grep -qx 2
+          echo "OK: fabs_secrets.bin ist von Cloud-Backup und Geräteübertragung ausgenommen."
+
       - name: APK benennen und Prüfsumme
         run: |
           VERSION=$(grep -E '^projectVersionName=' gradle.properties | cut -d= -f2)
