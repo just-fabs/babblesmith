@@ -16,9 +16,10 @@ import android.content.SharedPreferences
 /**
  * Reads the SharedPreferences written by the original Dictate app (≤ 3.2.0).
  *
- * This is the executable form of the data contract in `docs/COMPATIBILITY.md`. Because the new app
- * keeps `applicationId = net.devemperor.dictate`, the old prefs file survives the in-place update and
- * can be read here to seed the new settings layer exactly once (see [isPresent] / [readSnapshot]).
+ * This is the executable form of the data contract in `docs/COMPATIBILITY.md`. In the Play version, which keeps
+ * `applicationId = net.devemperor.dictate`, the old prefs file survives the in-place update and
+ * can be read here (fabs-pad, `de.fabs.pad`, is a separate install: the file name below is a plain file name
+ * inside its own data dir, so it is simply absent there and the import is skipped) to seed the new settings layer exactly once (see [isPresent] / [readSnapshot]).
  *
  * This class only READS. The one-time import into the new (JetPref) settings store happens in the
  * settings layer (roadmap step 6) and should set a "migrated" flag in the NEW store afterwards.

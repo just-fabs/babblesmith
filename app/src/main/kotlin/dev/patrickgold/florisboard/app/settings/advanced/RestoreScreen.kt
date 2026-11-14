@@ -105,10 +105,11 @@ import dev.patrickgold.florisboard.lib.FlorisLocale
 
 object Restore {
     const val MIN_VERSION_CODE = 64
-    // Dictate's own application id (base, without the .debug/.beta variant suffixes) — a backup whose
-    // metadata package starts with this is a genuine Dictate backup, not a "third-party" one. Was still
-    // the upstream FlorisBoard id after the fork, which made every Dictate backup falsely warn.
-    const val PACKAGE_NAME = "net.devemperor.dictate"
+    // This app's own application id (base, without the .debug/.beta variant suffixes) and the original
+    // Dictate Keyboard's — a backup whose metadata package starts with either is a genuine Dictate backup,
+    // not a "third-party" one. (fabs-pad uses de.fabs.pad; backups of the Play version stay restorable.)
+    const val PACKAGE_NAME = "de.fabs.pad"
+    const val ORIGINAL_PACKAGE_NAME = "net.devemperor.dictate"
     const val BACKUP_ARCHIVE_FILE_NAME = "backup.zip"
     // The plain archive inside a password-protected one (issue #470), deleted again once it is unpacked.
     const val DECRYPTED_ARCHIVE_FILE_NAME = "decrypted_backup.zip"
@@ -131,7 +132,8 @@ private fun CacheManager.BackupAndRestoreWorkspace.readArchive(archive: FsFile) 
         metadata.versionCode != BuildConfig.VERSION_CODE -> {
             R.string.backup_and_restore__restore__metadata_warn_different_version
         }
-        !metadata.packageName.startsWith(Restore.PACKAGE_NAME) -> {
+        !(metadata.packageName.startsWith(Restore.PACKAGE_NAME) ||
+            metadata.packageName.startsWith(Restore.ORIGINAL_PACKAGE_NAME)) -> {
             R.string.backup_and_restore__restore__metadata_warn_different_vendor
         }
         else -> null
@@ -285,6 +287,7 @@ fun RestoreScreen() = FlorisScreen {
                 // move it into the accounts now rather than at the next app start.
                 DictateLegacyMigrator.migrateReasoningToAccountsIfNeeded()
                 // And a backup can name a transcription provider whose region no longer transcribes.
+                DictateLegacyMigrator.removeDictateCloudIfNeeded()
                 DictateLegacyMigrator.moveTranscriptionOffUnsupportedAccounts()
             }
             // The symbol pages are one setting (issue #342): restored whole, never merged key by key. An

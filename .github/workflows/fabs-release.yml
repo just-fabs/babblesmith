@@ -67,13 +67,21 @@ jobs:
             -Pkotlin.compiler.execution.strategy=in-process \
             :app:assembleRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease
 
+      - name: Gemergtes Manifest (applicationId, Berechtigungen) ausgeben
+        run: |
+          M=$(find app/build/intermediates -path '*merged_manifest/release*' -name AndroidManifest.xml | head -1)
+          echo "Manifest: $M"
+          grep -E '<manifest|package=|uses-permission' "$M" || true
+          if grep -q 'com.android.vending.BILLING' "$M"; then echo "FEHLER: BILLING im Manifest"; exit 1; fi
+          echo "OK: keine BILLING-Berechtigung im gemergten Manifest."
+
       - name: APK benennen und Prüfsumme
         run: |
           VERSION=$(grep -E '^projectVersionName=' gradle.properties | cut -d= -f2)
           SHORT=$(echo "$GITHUB_SHA" | cut -c1-7)
           mkdir -p dist
           ls -la app/build/outputs/apk/release/
-          cp app/build/outputs/apk/release/*.apk "dist/dictate-keyboard-${VERSION}-${SHORT}.apk"
+          cp app/build/outputs/apk/release/*.apk "dist/fabs-pad-${VERSION}-${SHORT}.apk"
           cd dist
           sha256sum *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -101,5 +109,5 @@ jobs:
           TAG="fabs-v${VERSION}-${SHORT}"
           gh release create "$TAG" dist/*.apk dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --prerelease \
-            --title "Dictate Keyboard ${VERSION} (Fabs-Build ${SHORT})" \
-            --notes "Eigener Build aus CI-Lauf ${GITHUB_RUN_ID}. Original: https://github.com/DevEmperor/DictateKeyboard (Apache-2.0)."
+            --title "fabs-pad ${VERSION} (Build ${SHORT})" \
+            --notes "fabs-pad, angepasste Fassung von Dictate Keyboard (Autor dieser Fassung: Fabian Schmidt, FabsCGN). Eigener Build aus CI-Lauf ${GITHUB_RUN_ID}. Original: https://github.com/DevEmperor/DictateKeyboard (Apache-2.0)."

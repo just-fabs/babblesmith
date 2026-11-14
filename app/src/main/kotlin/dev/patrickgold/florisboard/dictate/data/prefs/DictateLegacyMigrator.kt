@@ -405,6 +405,29 @@ object DictateLegacyMigrator {
     }
 
     /**
+     * Takes the app off the removed "Dictate Cloud" provider (fabs-pad, id `cloud`).
+     *
+     * A stored choice of it as active transcription provider falls back to the on-device engine, as the
+     * rewording provider to the default one, and as transcription fallback it is switched off. The keyring
+     * drops the account on read ([ProviderAccounts.REMOVED_PROVIDER_IDS]), and writing the result back here
+     * erases the stored wallet token from disk. Idempotent: a keyring and pointers without it are left alone.
+     */
+    suspend fun removeDictateCloudIfNeeded() {
+        val prefs by FlorisPreferenceStore
+        val removed = ProviderAccounts.REMOVED_PROVIDER_IDS
+        if (prefs.dictate.transcriptionProviderId.get() in removed) {
+            prefs.dictate.transcriptionProviderId.set(ProviderRegistry.LOCAL.id)
+        }
+        if (prefs.dictate.rewordingProviderId.get() in removed) {
+            prefs.dictate.rewordingProviderId.set(ProviderRegistry.OPENAI.id)
+        }
+        if (prefs.dictate.transcriptionFallbackId.get() in removed) {
+            prefs.dictate.transcriptionFallbackId.set("")
+        }
+        prefs.dictate.providerAccounts.set(prefs.dictate.providerAccounts.get())
+    }
+
+    /**
      * Moves the global "Reasoning effort" into each account (provider catalog, 2026-11-04).
      *
      * The setting was one word for every provider, and the words belong to the model: Luna takes none and

@@ -1,7 +1,7 @@
 <resources>
     <item name="floris_app_name" translatable="false" type="string">@string/app_name</item>
-    <!-- Full product name for prose/About/Setup; launcher label stays the short app_name ("Dictate"). -->
-    <string name="app_name_full" translatable="false">Dictate Keyboard</string>
+    <!-- Full product name for prose/About/Setup; launcher label is app_name ("fabs-pad"). -->
+    <string name="app_name_full" translatable="false">fabs-pad</string>
 
     <!--
         Dictate-branded URLs. Keys keep the historic `florisboard__` prefix so the many references in
@@ -9,6 +9,8 @@
         user guide on the GitHub wiki; a renamed wiki page breaks them, so rename with care.
     -->
     <string name="dictate__wiki_url" translatable="false">https://github.com/DevEmperor/DictateKeyboard/wiki</string>
+    <!-- fabs-pad: this modified version's own source code. -->
+    <string name="florisboard__fork_repo_url" translatable="false">https://github.com/FabsCGN/dictate-keyboard</string>
     <string name="florisboard__repo_url" translatable="false">https://github.com/DevEmperor/Dictate</string>
     <!-- Marketing website -->
     <string name="florisboard__website_url" translatable="false">https://dictatekeyboard.com</string>

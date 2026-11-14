@@ -68,7 +68,7 @@ configure<ApplicationExtension> {
     }
 
     defaultConfig {
-        applicationId = "net.devemperor.dictate"
+        applicationId = "de.fabs.pad"
         minSdk = projectMinSdk.toInt()
         targetSdk = projectTargetSdk.toInt()
         versionCode = projectVersionCode.toInt()
@@ -116,7 +116,7 @@ configure<ApplicationExtension> {
     // no signing config attached and falls back to an unsigned build, exactly as before.
     //
     // IMPORTANT: For uploads to Google Play this must be the *upload key* the existing
-    // net.devemperor.dictate listing expects (the old Java app's key) — a fresh key gets rejected.
+    // original Play listing expects (the old Java app's key). fabs-pad is not uploaded to Play.
     val keystorePropsFile = rootProject.file("keystore.properties")
     val keystoreProps = if (keystorePropsFile.exists()) {
         Properties().apply { keystorePropsFile.inputStream().use { load(it) } }
@@ -225,9 +225,6 @@ dependencies {
     // testImplementation(composeBom)
     // androidTestImplementation(composeBom)
 
-    // Play Billing for the optional Dictate Cloud credit packs (#255 follow-up). Version 8 is
-    // not a choice: from 31.08.2026 Play refuses uploads built against anything older.
-    implementation(libs.android.billing.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.autofill)
