@@ -1257,7 +1257,15 @@ class DictateAccessibilityService : AccessibilityService() {
             if (attempt > 0) Thread.sleep(30)
             val target = dictationTarget() ?: return null
             target.refresh()
-            val after = resolveFieldContent(target, readWholeFieldFromConnection())
+            // No caret probe here: it would move the cursor to the end and restore the selection
+            // unchecked, and the text itself is already proven by the first read.
+            val after = fieldContentFrom(
+                icContent = readWholeFieldFromConnection(),
+                nodeText = runCatching { target.editableText() }.getOrDefault(""),
+                nodeStart = target.textSelectionStart,
+                nodeEnd = target.textSelectionEnd,
+                confirmClaimedText = { true },
+            )
             confirmedWholeField(before.text, after?.text, after?.start ?: -1, after?.end ?: -1)?.let { return it }
         }
         return null
