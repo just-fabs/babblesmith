@@ -4547,7 +4547,7 @@ object DictateController {
         // The field is selected (so the user sees what gets reworded) and read in the job below, once the
         // request may go. The read waits for the app (issue #473), and selecting before the checks below
         // left a refused prompt's whole text selected under its error, for the next key to replace.
-        val inputSource = promptInputSource(selectionOverride, prompt.requiresSelection, sink.fullText())
+        val inputSource = promptInputSource(selectionOverride, prompt.requiresSelection) { sink.fullText() }
         if (inputSource is PromptInputSource.Empty) return // empty field – nothing to operate on
         val wholeField = inputSource is PromptInputSource.WholeField
         val input: String? = (inputSource as? PromptInputSource.Override)?.text

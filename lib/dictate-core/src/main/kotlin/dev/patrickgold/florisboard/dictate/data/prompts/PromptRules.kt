@@ -64,14 +64,18 @@ sealed interface PromptInputSource {
  * field, never just the highlighted part: the result replaces the whole selection, so the user gets
  * the same outcome whether or not something happened to be selected. An explicit [selectionOverride]
  * still wins, and a free prompt takes no input.
+ *
+ * [fieldText] is read only when the whole field is the candidate: reading it can be IPC (the bubble) that
+ * even moves the cursor on some Android versions, so a free prompt or an override must not trigger it.
+ * It does not know the selection on purpose.
  */
 fun promptInputSource(
     selectionOverride: String?,
     requiresSelection: Boolean,
-    fieldText: String,
+    fieldText: () -> String,
 ): PromptInputSource = when {
     selectionOverride != null -> PromptInputSource.Override(selectionOverride)
     !requiresSelection -> PromptInputSource.None
-    fieldText.isBlank() -> PromptInputSource.Empty
+    fieldText().isBlank() -> PromptInputSource.Empty
     else -> PromptInputSource.WholeField
 }
