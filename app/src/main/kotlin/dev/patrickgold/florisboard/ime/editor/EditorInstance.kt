@@ -1012,7 +1012,8 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
     /**
      * Selects the whole field and returns all of its text, read back once the app reports the selection
      * — or null when no report proves the whole field in time, with the cursor put back where it was
-     * (issue #473). What a prompt with nothing selected rewords, and what its result replaces.
+     * (issue #473). What a prompt that requires text rewords (an existing selection is ignored), and what
+     * its result replaces.
      *
      * [activeContent] cannot stand in for this: it is a window around the cursor, and a prompt that sent
      * it replaced a long text with the rewording of its last 256 characters. Without a report the editor

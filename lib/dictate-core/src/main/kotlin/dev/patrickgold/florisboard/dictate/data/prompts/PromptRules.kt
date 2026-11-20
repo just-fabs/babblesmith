@@ -43,3 +43,39 @@ fun promptRequiresSelection(prompt: String?, requiresSelection: Boolean, autoApp
     autoApply -> true
     else -> requiresSelection
 }
+
+/** What a tapped prompt works on; see [promptInputSource]. */
+sealed interface PromptInputSource {
+    /** Free prompt: it generates from its own instruction alone. */
+    data object None : PromptInputSource
+
+    /** The caller supplied the text (e.g. a transcript); it is used as given. */
+    data class Override(val text: String) : PromptInputSource
+
+    /** The whole field is selected, read and replaced — a selection that already exists is ignored. */
+    data object WholeField : PromptInputSource
+
+    /** The field holds no text: there is nothing to operate on, so nothing happens. */
+    data object Empty : PromptInputSource
+}
+
+/**
+ * Decides which text a tapped prompt works on. A prompt that requires text always takes the whole
+ * field, never just the highlighted part: the result replaces the whole selection, so the user gets
+ * the same outcome whether or not something happened to be selected. An explicit [selectionOverride]
+ * still wins, and a free prompt takes no input.
+ *
+ * [fieldText] is read only when the whole field is the candidate: reading it can be IPC (the bubble) that
+ * even moves the cursor on some Android versions, so a free prompt or an override must not trigger it.
+ * It does not know the selection on purpose.
+ */
+fun promptInputSource(
+    selectionOverride: String?,
+    requiresSelection: Boolean,
+    fieldText: () -> String,
+): PromptInputSource = when {
+    selectionOverride != null -> PromptInputSource.Override(selectionOverride)
+    !requiresSelection -> PromptInputSource.None
+    fieldText().isBlank() -> PromptInputSource.Empty
+    else -> PromptInputSource.WholeField
+}

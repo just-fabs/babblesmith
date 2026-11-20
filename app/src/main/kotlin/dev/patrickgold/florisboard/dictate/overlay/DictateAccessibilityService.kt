@@ -1237,6 +1237,41 @@ class DictateAccessibilityService : AccessibilityService() {
     }
 
     /**
+     * Reads the whole field, selects 0..L and returns the text only once the field reports that selection
+     * back ([confirmedWholeField]); null when the field is empty, unreadable, or the app refuses or does not
+     * take the selection within a few short retries (Compose/WebView apply it late). Blocking: call off the
+     * main thread, as `commitText` is for the overlay.
+     */
+    private fun selectWholeFieldConfirmed(): String? {
+        val node = dictationTarget() ?: return null
+        node.refresh()
+        val before = resolveFieldContent(node, readWholeFieldFromConnection()) ?: return null
+        if (before.text.isBlank()) return null
+        val args = Bundle().apply {
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 0)
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, before.text.length)
+        }
+        // The action's result is not trusted either way: only the read-back decides.
+        node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, args)
+        repeat(3) { attempt ->
+            if (attempt > 0) Thread.sleep(30)
+            val target = dictationTarget() ?: return null
+            target.refresh()
+            // No caret probe here: it would move the cursor to the end and restore the selection
+            // unchecked, and the text itself is already proven by the first read.
+            val after = fieldContentFrom(
+                icContent = readWholeFieldFromConnection(),
+                nodeText = runCatching { target.editableText() }.getOrDefault(""),
+                nodeStart = target.textSelectionStart,
+                nodeEnd = target.textSelectionEnd,
+                confirmClaimedText = { true },
+            )
+            confirmedWholeField(before.text, after?.text, after?.start ?: -1, after?.end ?: -1)?.let { return it }
+        }
+        return null
+    }
+
+    /**
      * The field's real text, treating a shown hint/placeholder (e.g. WhatsApp's "Message") as empty so
      * the injected text never gets prepended to the placeholder.
      *
@@ -1611,6 +1646,9 @@ class DictateAccessibilityService : AccessibilityService() {
 
         /** Selects the whole focused field; false when the service is unavailable. */
         fun selectAll(): Boolean = instance?.selectAllInFocused() ?: false
+
+        /** Selects the whole focused field and returns its text once the selection is confirmed; else null. */
+        fun selectWholeField(): String? = instance?.selectWholeFieldConfirmed()
 
         /** Text in front of the focused field's cursor; null when it cannot be read or there is no service. */
         fun textBeforeCursor(length: Int): String? = instance?.textBeforeCursorOfFocused(length)

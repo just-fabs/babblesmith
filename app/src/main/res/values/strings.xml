@@ -1999,7 +1999,7 @@
     <string name="dictate__error_transcription_failed" comment="Generic transcription failure">Transcription failed.</string>
     <string name="dictate__error_unknown" comment="Unknown transcription error">Unknown error during transcription.</string>
     <string name="dictate__error_rewording_failed" comment="Generic rewording (GPT) failure">Rewording failed.</string>
-    <string name="dictate__error_prompt_field_unreadable" comment="Short error: a prompt was tapped with nothing selected, so it works on the whole text field, but the app did not hand over all of its text. Nothing was sent. Selecting the text by hand and tapping the prompt again works. One line on the keyboard, so keep it short.">Couldn’t read the whole text – select it first</string>
+    <string name="dictate__error_prompt_field_unreadable" comment="Short error: a prompt works on the whole text field, but the app did not hand over all of its text. Nothing was sent. A selection does not help, the prompt ignores it. One line on the keyboard, so keep it short.">Couldn’t read the whole text in this field</string>
     <string name="dictate__error_rewording_default_model" comment="Rewording error detail: the failing model was the built-in default of the provider preset, because the user never chose one">%1$s is %2$s\'s built-in default model, not one you picked. Choose a rewording model under AI providers.</string>
     <string name="dictate__notice_rewording_failed" comment="Neutral notice (not a failure) shown after the raw transcript was inserted because the rewording step failed. The text is safely in the field – this only says why it was not polished. One line on the keyboard, so keep it short.">Rewording failed – raw text inserted</string>
     <string name="dictate__error_overlay_insert_clipboard" comment="Floating-button error: the app's text field didn't accept the dictation, so it was put on the clipboard to paste manually">This app wouldn\'t take the text. It\'s on your clipboard — long-press the field and paste.</string>
@@ -2545,15 +2545,15 @@
     <string name="dictate__prompt_trigger_placeholder" comment="Placeholder for the typed shortcut field, an example shortcut">e.g. ;sig</string>
     <string name="dictate__prompt_trigger_error_invalid" comment="Error under the typing shortcut field when it contains spaces or is too long">A shortcut is one word without spaces, up to 32 characters.</string>
     <string name="dictate__prompt_trigger_error_duplicate" comment="Error under the typing shortcut field when another prompt already uses it. {name} is that prompt’s name.">Already used by “{name}”.</string>
-    <string name="dictate__prompt_requires_selection_title" comment="Switch: prompt operates on the selected text">Requires selection</string>
-    <string name="dictate__prompt_requires_selection_summary" comment="Summary for the requires-selection switch">Operates on the selected text and replaces it</string>
+    <string name="dictate__prompt_requires_selection_title" comment="Switch: prompt operates on the whole field text">Works on field text</string>
+    <string name="dictate__prompt_requires_selection_summary" comment="Summary for the requires-selection switch">Operates on all text in the field and replaces it</string>
     <string name="dictate__prompt_auto_apply_title" comment="Switch: run the prompt automatically after each transcription">Apply automatically</string>
     <string name="dictate__prompt_auto_apply_summary" comment="Summary for the auto-apply switch">Run this prompt on every transcription automatically</string>
     <string name="dictate__prompt_reasoning_title" comment="Label for the per-prompt reasoning-effort dropdown in the prompt editor">Reasoning</string>
     <string name="dictate__prompt_reasoning_default" comment="A prompt's reasoning option: use the reasoning effort set in the rewording provider's settings">Provider setting</string>
     <string name="dictate__prompt_reasoning_little" comment="A prompt's reasoning option: the model should think a little, whatever the provider calls that">Little thinking</string>
     <string name="dictate__prompt_reasoning_much" comment="A prompt's reasoning option: the model should think a lot, whatever the provider calls that">Much thinking</string>
-    <string name="dictate__prompt_badge_selection" comment="Accessibility label for the prompt list icon: prompt needs a selection">Requires selection</string>
+    <string name="dictate__prompt_badge_selection" comment="Accessibility label for the prompt list icon: prompt works on the field text">Works on field text</string>
     <string name="dictate__prompt_badge_auto" comment="Accessibility label for the prompt list icon: prompt runs automatically">Applies automatically</string>
     <!-- Default example prompts seeded on a fresh install. A useful starter set covering all three
          prompt types: rewrite-the-selection editors, free generators and literal [snippets]. Resolved

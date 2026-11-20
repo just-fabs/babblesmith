@@ -49,12 +49,13 @@ interface DictationSink {
     fun selectAll()
 
     /**
-     * Selects the whole field and returns all of its text: what a prompt with nothing selected rewords,
-     * and what the result then replaces. Null when the field is empty or cannot be read in full — a part
-     * of the field taken for the whole of it would have the rest deleted by the commit (issue #473).
+     * Selects the whole field and returns all of its text: what a prompt that requires text rewords
+     * (the selection, if any, is ignored), and what the result then replaces. Null when the field is empty
+     * or cannot be read in full — a part of the field taken for the whole of it would have the rest
+     * deleted by the commit (issue #473).
      *
-     * The default suits sinks whose [fullText] is the whole field: the overlay, which refuses a field it
-     * cannot prove (issue #314), and the keyboard's own fields, held whole in memory.
+     * The default suits sinks whose [fullText] is the whole field: the keyboard's own fields, held whole in
+     * memory. The overlay ([AccessibilitySink]) and the keyboard in an app's field override it.
      */
     suspend fun selectWholeField(): String? {
         val whole = fullText().takeIf { it.isNotBlank() } ?: return null

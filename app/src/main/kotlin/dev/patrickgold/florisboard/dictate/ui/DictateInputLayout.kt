@@ -59,8 +59,8 @@ import org.florisboard.lib.snygg.ui.SnyggText
  * the rewording prompts are always one tap away – independent of whether anything is selected.
  *
  * Each prompt chip runs [DictateController.applyPrompt] and returns to the typing keyboard; the
- * Smartbar then shows the rewording progress. A `requiresSelection` prompt tapped with no active
- * selection first selects the whole field (see the controller), so users can reword everything
+ * Smartbar then shows the rewording progress. A `requiresSelection` prompt always works on the whole
+ * field (see the controller); an existing selection is ignored, so users can reword everything
  * without manually selecting first.
  *
  * Reuses the already-themed `media-*` Snygg elements so it inherits the active theme with no

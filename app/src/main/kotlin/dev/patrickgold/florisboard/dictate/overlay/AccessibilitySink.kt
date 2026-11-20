@@ -11,6 +11,8 @@
 package dev.patrickgold.florisboard.dictate.overlay
 
 import dev.patrickgold.florisboard.dictate.DictationSink
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * [DictationSink] backed by [DictateAccessibilityService]. Used by the floating dictation button
@@ -29,6 +31,11 @@ class AccessibilitySink : DictationSink {
     override fun selectAll() {
         DictateAccessibilityService.selectAll()
     }
+
+    // Unlike the default: the selection is read back and must be 0..L, else null (the commit would otherwise
+    // replace only the old part-selection with the reworded whole text). Off the main thread like commitText.
+    override suspend fun selectWholeField(): String? =
+        withContext(Dispatchers.IO) { DictateAccessibilityService.selectWholeField() }
 
     override fun textBeforeCursor(length: Int): String? = DictateAccessibilityService.textBeforeCursor(length)
 
