@@ -41,4 +41,25 @@ class PromptRulesTest : FunSpec({
         promptRequiresSelection("[Best regards,]", requiresSelection = true, autoApply = true) shouldBe false
         promptRequiresSelection("[Best regards,]", requiresSelection = true, autoApply = false) shouldBe false
     }
+    test("a prompt that requires text takes the whole field even when part of it is selected") {
+        promptInputSource(null, requiresSelection = true, fieldText = "Hello world") shouldBe PromptInputSource.WholeField
+    }
+
+    test("a prompt that requires text takes the whole field when nothing is selected") {
+        promptInputSource(null, requiresSelection = true, fieldText = "Hello") shouldBe PromptInputSource.WholeField
+    }
+
+    test("a prompt that requires text does nothing in an empty field") {
+        promptInputSource(null, requiresSelection = true, fieldText = "") shouldBe PromptInputSource.Empty
+        promptInputSource(null, requiresSelection = true, fieldText = "  \n") shouldBe PromptInputSource.Empty
+    }
+
+    test("an explicit override wins over the field") {
+        promptInputSource("given", requiresSelection = true, fieldText = "Hello") shouldBe PromptInputSource.Override("given")
+        promptInputSource("given", requiresSelection = true, fieldText = "") shouldBe PromptInputSource.Override("given")
+    }
+
+    test("a free prompt takes no input") {
+        promptInputSource(null, requiresSelection = false, fieldText = "Hello") shouldBe PromptInputSource.None
+    }
 })

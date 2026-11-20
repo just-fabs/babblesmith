@@ -50,8 +50,10 @@ import dev.patrickgold.florisboard.dictate.audio.RecordingController
 import dev.patrickgold.florisboard.dictate.audio.SpeechGate
 import dev.patrickgold.florisboard.dictate.data.prompts.CommandTrigger
 import dev.patrickgold.florisboard.dictate.data.prompts.DictatePromptDefaults
+import dev.patrickgold.florisboard.dictate.data.prompts.PromptInputSource
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptModel
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptsDatabaseHelper
+import dev.patrickgold.florisboard.dictate.data.prompts.promptInputSource
 import dev.patrickgold.florisboard.dictate.data.prompts.snippetBody
 import dev.patrickgold.florisboard.dictate.data.history.DictateHistoryEntry
 import dev.patrickgold.florisboard.dictate.data.history.DictateHistorySource
@@ -4498,7 +4500,7 @@ object DictateController {
     /**
      * Applies a rewording [prompt] and commits the result. Used by the prompt chips (Phase 3):
      *  - a `[snippet]` prompt (text wrapped in brackets) is inserted literally, no API call;
-     *  - a `requiresSelection` prompt operates on [selectionOverride] (or the current selection) and
+     *  - a `requiresSelection` prompt operates on [selectionOverride] (or else the whole field, ignoring any selection) and
      *    replaces it with the reworded result;
      *  - a free prompt generates from the instruction alone and inserts at the cursor.
      * No-op unless nothing is in flight: idle, recovering from a transient error, or holding a nudge.
@@ -4541,25 +4543,14 @@ object DictateController {
             return
         }
 
-        var wholeField = false
-        val input: String? = when {
-            selectionOverride != null -> selectionOverride
-            !prompt.requiresSelection -> null
-            else -> {
-                val selected = sink.selectedText()
-                if (selected.isNotEmpty()) {
-                    selected
-                } else {
-                    // Nothing selected: the prompt works on the whole field, which is selected (so the
-                    // user sees what gets reworded) and read in the job below, once the request may go.
-                    // The read waits for the app (issue #473), and selecting before the check below left
-                    // a refused prompt's whole text selected under its error, for the next key to replace.
-                    if (sink.fullText().isBlank()) return // empty field – nothing to operate on
-                    wholeField = true
-                    null
-                }
-            }
-        }
+        // A prompt that requires text works on the whole field, selection or not (see promptInputSource).
+        // The field is selected (so the user sees what gets reworded) and read in the job below, once the
+        // request may go. The read waits for the app (issue #473), and selecting before the checks below
+        // left a refused prompt's whole text selected under its error, for the next key to replace.
+        val inputSource = promptInputSource(selectionOverride, prompt.requiresSelection, sink.fullText())
+        if (inputSource is PromptInputSource.Empty) return // empty field – nothing to operate on
+        val wholeField = inputSource is PromptInputSource.WholeField
+        val input: String? = (inputSource as? PromptInputSource.Override)?.text
 
         // Asked of what the provider needs, not of whether a key is stored: a keyless Ollama server or a
         // server of the user's own used to be refused here with "No API key set".
