@@ -613,6 +613,7 @@ class NlpManager(context: Context) {
         synchronized(dictionaryPromptTracker) {
             dictionaryPromptTracker.reset()
             _dictionaryPrompt.value = null
+            _dictionaryConfirmation.value = null
         }
     }
 
@@ -655,6 +656,11 @@ class NlpManager(context: Context) {
         dictionaryPromptTracker.close()
         _dictionaryPrompt.value = null
         val result = addWordToUserDictionary(prompt.subtype, prompt.word)
+        _dictionaryConfirmation.value = when (result) {
+            AddToDictionaryResult.ADDED -> DictionaryConfirmation(prompt.word, alreadyKnown = false)
+            AddToDictionaryResult.ALREADY_PRESENT -> DictionaryConfirmation(prompt.word, alreadyKnown = true)
+            AddToDictionaryResult.UNAVAILABLE -> null
+        }
         if (result != AddToDictionaryResult.UNAVAILABLE) {
             scope.launch {
                 (getSuggestionProvider(prompt.subtype) as? LearningProvider)
@@ -662,6 +668,19 @@ class NlpManager(context: Context) {
             }
         }
         return result
+    }
+
+    /** The line shown for a moment after "Add". [alreadyKnown] when the word was in the dictionary already. */
+    data class DictionaryConfirmation(val word: String, val alreadyKnown: Boolean)
+
+    private val _dictionaryConfirmation = MutableStateFlow<DictionaryConfirmation?>(null)
+
+    /** Held here, not in the strip, so a field change or a key press can end it at once. */
+    val dictionaryConfirmation = _dictionaryConfirmation.asStateFlow()
+
+    /** Ends the confirmation (timer ran out, next key, new field, keyboard closed). */
+    fun clearDictionaryConfirmation() {
+        _dictionaryConfirmation.value = null
     }
 
     /** "No": closes the question; the word is not asked about again until the keyboard process restarts. */

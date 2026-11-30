@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 DevEmperor (Dictate)
+ * Copyright (C) 2026 FabsCGN (fabs-pad)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -10,6 +10,7 @@
 
 package dev.patrickgold.florisboard.ime.smartbar
 
+import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -58,5 +59,19 @@ class DictionaryPromptDisplayTest {
     fun tapGuardHoldsFor300Ms() {
         assertFalse(DictionaryPromptDisplay.isTapArmed(shownAtMs = 1000, nowMs = 1299))
         assertTrue(DictionaryPromptDisplay.isTapArmed(shownAtMs = 1000, nowMs = 1300))
+    }
+
+    @Test
+    fun confirmationEndsWithTheNextLetterDigitOrEditKey() {
+        for (code in listOf('a'.code, 'Z'.code, '1'.code, ' '.code, KeyCode.DELETE, KeyCode.ENTER)) {
+            assertTrue(DictionaryPromptDisplay.keyEndsConfirmation(code), "code $code")
+        }
+    }
+
+    @Test
+    fun confirmationSurvivesAPureModifierKey() {
+        for (code in listOf(KeyCode.SHIFT, KeyCode.CAPS_LOCK, KeyCode.CTRL, KeyCode.ALT, KeyCode.FN)) {
+            assertFalse(DictionaryPromptDisplay.keyEndsConfirmation(code), "code $code")
+        }
     }
 }

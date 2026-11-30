@@ -318,14 +318,17 @@ val FlorisImeThemeBaseStyle = SnyggStylesheet.v2 {
         textOverflow = textOverflow(TextOverflow.Ellipsis)
     }
     FlorisImeUi.SmartbarAskAddQuestion.elementName {
-        foreground = `var`("--on-background-disabled")
+        // --on-surface-variant, not the "disabled" grey: that one measured 1.7 : 1 on the day strip.
+        foreground = `var`("--on-surface-variant")
         fontSize = fontSize(12.sp)
         textMaxLines = textMaxLines(1)
         textOverflow = textOverflow(TextOverflow.Ellipsis)
     }
     FlorisImeUi.SmartbarAskAddYes.elementName {
-        background = `var`("--primary")
-        foreground = `var`("--on-primary")
+        // The darker accent with the surface text colour (black by day, white by night): >= 4.5 : 1 in
+        // floris_day and floris_night, where --on-primary on --primary measured 2.0 : 1.
+        background = `var`("--primary-variant")
+        foreground = `var`("--on-surface")
         padding = padding(12.dp, 0.dp)
         shape = roundedCornerShape(50)
     }

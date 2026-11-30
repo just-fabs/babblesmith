@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 DevEmperor (Dictate)
+ * Copyright (C) 2026 FabsCGN (fabs-pad)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,9 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -63,9 +61,6 @@ import androidx.compose.runtime.collectAsState
 /** What the centre of the strip shows in place of the suggestions. */
 private enum class StripMode { SUGGESTIONS, QUESTION, CONFIRMATION }
 
-/** The line shown for a moment after "Add". [alreadyKnown] when the word was in the dictionary already. */
-private data class Confirmation(val word: String, val alreadyKnown: Boolean)
-
 /** The word may shrink like a suggestion does before the ellipsis takes over (same floor as the chips). */
 private const val ASK_WORD_MIN_FONT_RATIO = 0.75f
 
@@ -83,11 +78,12 @@ fun CandidatesOrDictionaryPrompt(modifier: Modifier = Modifier) {
     // Kept so the question can still be drawn while it fades out (the flow is already null by then).
     val lastPrompt = remember { arrayOfNulls<NlpManager.DictionaryPrompt>(1) }
     prompt?.let { lastPrompt[0] = it }
-    var confirmation by remember { mutableStateOf<Confirmation?>(null) }
+    // The state lives in NlpManager: a field change, closing the keyboard or the next key press clears it.
+    val confirmation by nlpManager.dictionaryConfirmation.collectAsState()
     LaunchedEffect(confirmation) {
         if (confirmation != null) {
             delay(DictionaryPromptDisplay.CONFIRMATION_MS)
-            confirmation = null
+            nlpManager.clearDictionaryConfirmation()
         }
     }
 
@@ -109,13 +105,7 @@ fun CandidatesOrDictionaryPrompt(modifier: Modifier = Modifier) {
                     prompt = standing,
                     onAdd = {
                         FlorisImeService.inputFeedbackController()?.keyLongPress()
-                        when (nlpManager.acceptDictionaryPrompt()) {
-                            NlpManager.AddToDictionaryResult.ADDED ->
-                                confirmation = Confirmation(standing.word, alreadyKnown = false)
-                            NlpManager.AddToDictionaryResult.ALREADY_PRESENT ->
-                                confirmation = Confirmation(standing.word, alreadyKnown = true)
-                            NlpManager.AddToDictionaryResult.UNAVAILABLE -> Unit
-                        }
+                        nlpManager.acceptDictionaryPrompt()
                     },
                     onDecline = {
                         FlorisImeService.inputFeedbackController()?.keyPress()
@@ -240,7 +230,7 @@ private fun AskButton(
 }
 
 @Composable
-private fun DictionaryPromptConfirmation(confirmation: Confirmation) {
+private fun DictionaryPromptConfirmation(confirmation: NlpManager.DictionaryConfirmation) {
     val text = if (confirmation.alreadyKnown) {
         stringRes(R.string.suggestion__already_in_dictionary, "word" to confirmation.word)
     } else {

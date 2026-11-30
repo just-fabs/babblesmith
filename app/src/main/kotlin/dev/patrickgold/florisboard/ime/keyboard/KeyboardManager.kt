@@ -66,6 +66,7 @@ import dev.patrickgold.florisboard.ime.nlp.latin.EndOfWordPlan
 import dev.patrickgold.florisboard.ime.nlp.latin.TouchTrace
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
 import dev.patrickgold.florisboard.ime.nlp.math.MathSuggestionCandidate
+import dev.patrickgold.florisboard.ime.smartbar.DictionaryPromptDisplay
 import dev.patrickgold.florisboard.ime.popup.PopupMappingComponent
 import dev.patrickgold.florisboard.ime.text.composing.Composer
 import dev.patrickgold.florisboard.ime.text.gestures.SwipeAction
@@ -1999,6 +2000,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     override fun onInputKeyDown(data: KeyData) {
         val windowController = FlorisImeService.windowControllerOrNull()
         windowController?.editor?.disableIfNoGestureInProgress()
+        // E8: the "Added to dictionary" line ends with the next key pressed, not only after its timer.
+        if (DictionaryPromptDisplay.keyEndsConfirmation(data.code)) nlpManager.clearDictionaryConfirmation()
         when (data.code) {
             KeyCode.ARROW_DOWN,
             KeyCode.ARROW_LEFT,
