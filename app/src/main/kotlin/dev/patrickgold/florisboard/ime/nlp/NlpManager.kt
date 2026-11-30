@@ -29,6 +29,7 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
+import dev.patrickgold.florisboard.ime.editor.InputAttributes
 import dev.patrickgold.florisboard.ime.dictionary.DictionaryManager
 import dev.patrickgold.florisboard.ime.dictionary.LearnedWordsStore
 import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryEntry
@@ -116,6 +117,13 @@ internal fun <T> chooseStripCandidates(
     else -> emptyList()
 }
 
+/** Field variations that carry a secret; the dictionary question never runs in them (E8). */
+private val PASSWORD_VARIATIONS = setOf(
+    InputAttributes.Variation.PASSWORD,
+    InputAttributes.Variation.VISIBLE_PASSWORD,
+    InputAttributes.Variation.WEB_PASSWORD,
+)
+
 class NlpManager(context: Context) {
     private val blankStrRegex = Regex(BLANK_STR_PATTERN)
 
@@ -185,6 +193,7 @@ class NlpManager(context: Context) {
             assembleCandidates()
         }
         subtypeManager.activeSubtypeFlow.collectLatestIn(scope) { subtype ->
+            resetDictionaryPrompt() // E8: remembered corrections and a question belong to one language
             preload(subtype)
         }
     }
@@ -560,6 +569,8 @@ class NlpManager(context: Context) {
         incognito = keyboardManager.activeState.isIncognitoMode,
         suggestionsWanted = wordSuggestionsWanted(),
         userDictionaryAvailable = DictionaryManager.default().florisUserDictionaryDao() != null,
+        passwordField = editorInstance.activeInfo.inputAttributes.variation in PASSWORD_VARIATIONS,
+        noSuggestionsFlag = editorInstance.activeInfo.inputAttributes.flagTextNoSuggestions,
     )
 
     /** A silent auto-correction was applied; remembered so typing the replaced word again is noticed. */
@@ -589,10 +600,20 @@ class NlpManager(context: Context) {
         if (dictionaryPromptTracker.onWordFinished(word)) _dictionaryPrompt.value = null
     }
 
-    /** New field or keyboard closed: drop the question and the remembered corrections. */
+    /** A word was finished some way that is not typing (glide, Enter): a standing question lapses. */
+    fun expireDictionaryPrompt() {
+        synchronized(dictionaryPromptTracker) {
+            dictionaryPromptTracker.close()
+            _dictionaryPrompt.value = null
+        }
+    }
+
+    /** New field, new typing language or keyboard closed: drop the question and the remembered corrections. */
     fun resetDictionaryPrompt() {
-        dictionaryPromptTracker.reset()
-        _dictionaryPrompt.value = null
+        synchronized(dictionaryPromptTracker) {
+            dictionaryPromptTracker.reset()
+            _dictionaryPrompt.value = null
+        }
     }
 
     private fun openDictionaryPrompt(word: String) {
@@ -602,22 +623,26 @@ class NlpManager(context: Context) {
             return
         }
         val subtype = subtypeManager.activeSubtype
+        val generation = dictionaryPromptTracker.resetGeneration
         scope.launch {
             val dao = DictionaryManager.default().florisUserDictionaryDao()
             val known = dao == null || runCatching {
                 dao.queryExactFuzzyLocale(word, subtype.primaryLocale).isNotEmpty()
             }.getOrDefault(true)
             // The question may have been answered, expired or reset while the lookup ran.
-            if (known || dictionaryPromptTracker.openWord != word) {
+            // Check and set under the tracker's lock, so a reset (new field, new language) cannot slip in
+            // between and leave a question from the old field on screen.
+            synchronized(dictionaryPromptTracker) {
+                if (!dictionaryPromptTracker.isCurrent(word, generation)) return@launch
                 if (known) {
                     // A newer question replaces the one on screen, so it must not linger when the
                     // newer word turns out to be known already.
                     dictionaryPromptTracker.close()
                     _dictionaryPrompt.value = null
+                    return@launch
                 }
-                return@launch
+                _dictionaryPrompt.value = DictionaryPrompt(word, subtype)
             }
-            _dictionaryPrompt.value = DictionaryPrompt(word, subtype)
         }
     }
 

@@ -19,7 +19,10 @@ package dev.patrickgold.florisboard.ime.nlp.latin
  *    part of E8 and does not depend on the "ask" switch.
  *  - [askQuestion]: the "add to dictionary?" question in the strip. This is what the switch controls.
  *
- * Incognito, fields without suggestions and a missing personal dictionary stop both.
+ * Incognito, fields without suggestions, password fields and a missing personal dictionary stop both.
+ * A password field or a field that sets `TYPE_TEXT_FLAG_NO_SUGGESTIONS` is a block of its own, not
+ * something [suggestionsWanted] may or may not happen to cover: the user's "ignore the app's block"
+ * setting must not open the dictionary question there.
  */
 data class DictionaryPromptGate(val keepAsTyped: Boolean, val askQuestion: Boolean) {
     companion object {
@@ -28,8 +31,11 @@ data class DictionaryPromptGate(val keepAsTyped: Boolean, val askQuestion: Boole
             incognito: Boolean,
             suggestionsWanted: Boolean,
             userDictionaryAvailable: Boolean,
+            passwordField: Boolean = false,
+            noSuggestionsFlag: Boolean = false,
         ): DictionaryPromptGate {
-            val allowed = !incognito && suggestionsWanted && userDictionaryAvailable
+            val allowed = !incognito && suggestionsWanted && userDictionaryAvailable &&
+                !passwordField && !noSuggestionsFlag
             return DictionaryPromptGate(keepAsTyped = allowed, askQuestion = allowed && askSwitchOn)
         }
     }

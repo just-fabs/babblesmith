@@ -75,9 +75,60 @@ class DictionaryPromptTrackerTest {
         t.decline("Fabs")
         assertNull(t.openWord)
         assertNull(t.onCorrectionUndone("Fabs"))
-        assertFalse(t.shouldKeepAsTyped("Fabs"))
+        // A "no" stops the question only; the word typed twice still stays as typed.
+        assertTrue(t.shouldKeepAsTyped("Fabs"))
         assertNull(t.onKeptAsTyped("Fabs"))
+        assertNull(t.openWord)
         assertTrue(t.shouldKeepAsTyped("Dario"))
+    }
+
+    @Test
+    fun newQuestionReplacesOpenOneCountRestartsAndOldIsNotADecline() {
+        val t = DictionaryPromptTracker()
+        assertEquals("Fabs", t.onCorrectionUndone("Fabs"))
+        assertFalse(t.onWordFinished("eins"))
+        assertFalse(t.onWordFinished("zwei"))
+        assertEquals("Dario", t.onCorrectionUndone("Dario"))
+        assertEquals("Dario", t.openWord)
+        // Count starts over: two more words do not close it, the third does.
+        assertFalse(t.onWordFinished("a"))
+        assertFalse(t.onWordFinished("b"))
+        assertEquals("Dario", t.openWord)
+        assertTrue(t.onWordFinished("c"))
+        // The replaced question was never answered "no": it can be asked again.
+        assertEquals("Fabs", t.onCorrectionUndone("Fabs"))
+    }
+
+    @Test
+    fun resetForLanguageChangeForgetsCorrectionsAndQuestion() {
+        val t = DictionaryPromptTracker()
+        t.onSilentCorrection("Fabs", "Fads")
+        t.onCorrectionUndone("Dario")
+        t.reset()
+        assertNull(t.openWord)
+        assertFalse(t.shouldKeepAsTyped("Fabs"))
+    }
+
+    @Test
+    fun resetInvalidatesAQuestionThatWasStillBeingLookedUp() {
+        val t = DictionaryPromptTracker()
+        t.onCorrectionUndone("Fabs")
+        val gen = t.resetGeneration
+        assertTrue(t.isCurrent("Fabs", gen))
+        t.reset()
+        // Same word asked again in the next field must not revive the old lookup.
+        t.onCorrectionUndone("Fabs")
+        assertFalse(t.isCurrent("Fabs", gen))
+        assertTrue(t.isCurrent("Fabs", t.resetGeneration))
+    }
+
+    @Test
+    fun closedQuestionIsNoLongerCurrent() {
+        val t = DictionaryPromptTracker()
+        t.onCorrectionUndone("Fabs")
+        val gen = t.resetGeneration
+        t.close() // glide / Enter expiry
+        assertFalse(t.isCurrent("Fabs", gen))
     }
 
     @Test

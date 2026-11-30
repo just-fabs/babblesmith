@@ -1807,8 +1807,8 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = true,
         )
         // E8: after a silent auto-correction was taken back (backspace, or the word typed again by hand),
-        // the strip asks whether to put the word into the personal dictionary. Off = no question, and a
-        // word typed again is corrected as before.
+        // the strip asks whether to put the word into the personal dictionary. Off = no question; a word
+        // typed again by hand is still left alone, as it is part of the same feature.
         val askDictionaryAfterRejectedCorrection = boolean(
             key = "suggestion__ask_dictionary_after_rejected_correction",
             default = true,

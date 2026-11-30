@@ -62,6 +62,7 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.WordOrigin
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.latin.DictFold
+import dev.patrickgold.florisboard.ime.nlp.latin.EndOfWordPlan
 import dev.patrickgold.florisboard.ime.nlp.latin.TouchTrace
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
 import dev.patrickgold.florisboard.ime.nlp.math.MathSuggestionCandidate
@@ -744,23 +745,16 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // counted like the take-back of a correction, and the dictionary question is raised.
         val keepAsTyped = nlpManager.shouldKeepAsTyped(typed)
         val candidate = if (keepAsTyped) null else nlpManager.getAutoCommitCandidate(typed)
-        if (candidate != null) {
+        val plan = EndOfWordPlan.of(keepAsTyped = keepAsTyped, hasCorrection = candidate != null)
+        if (plan.correct && candidate != null) {
             commitAutoCorrection(candidate)
-            lastTypedWord = null
-        } else if (keepAsTyped) {
-            lastWordCorrection = null
-            nlpManager.learnFinishedWord(
-                word = typed.toString(),
-                origin = WordOrigin.TYPED,
-                tapPoints = null,
-                weight = WordLearningGate.REJECTION_WEIGHT,
-                trustedByUser = true,
-            )
-            nlpManager.onKeptAsTyped(typed.toString())
             lastTypedWord = null
         } else {
             lastWordCorrection = null
-            offerFinishedWordForLearning()
+            // Also for a word that is kept and asked about: it is one more ordinary sighting, not the
+            // trusted path that the take-back of a correction (undoAutoCorrection) uses.
+            if (plan.learnNormally) offerFinishedWordForLearning()
+            if (plan.askQuestion) nlpManager.onKeptAsTyped(typed)
         }
         TouchTrace.reset() // word boundary (issue #242)
         return candidate
@@ -870,6 +864,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         lastWordCorrection = null
         // A glide produces a whole word at once, so there are no per-character taps to reason about (#242).
         TouchTrace.reset()
+        nlpManager.expireDictionaryPrompt() // a glided word finishes a word; the standing question lapses
         val text = fixCase(word)
         // A glide never passes through onInputKeyDown, so the emoji/GIF search interception there never
         // sees it — swiping a word while searching used to drop it into the app's text field instead of
@@ -1250,6 +1245,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // #283). A shortcut somebody invented is not a word they typed.
         if (pendingSnippetTrigger() == null) offerFinishedWordForLearning()
         TouchTrace.reset() // word boundary (issue #242)
+        nlpManager.expireDictionaryPrompt() // Enter ends the line the question was about
         val info = editorInstance.activeInfo
         val isShiftPressed = inputEventDispatcher.isPressed(KeyCode.SHIFT)
         if (editorInstance.tryPerformEnterCommitRaw()) {
@@ -1286,6 +1282,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     private fun handleEnterKeyPress() {
         if (pendingSnippetTrigger() == null) offerFinishedWordForLearning()
         TouchTrace.reset() // word boundary (issue #242)
+        nlpManager.expireDictionaryPrompt()
         editorInstance.performEnterKeyPress()
     }
 

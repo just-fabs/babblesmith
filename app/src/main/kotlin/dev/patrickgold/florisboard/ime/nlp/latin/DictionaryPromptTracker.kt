@@ -31,6 +31,19 @@ class DictionaryPromptTracker {
     private val declined = HashSet<String>()
     private var open: String? = null
     private var wordsSinceOpen = 0
+    private var generation = 0
+
+    /**
+     * Counts [reset]s. An asynchronous follow-up (the dictionary lookup before the question is shown)
+     * takes it before it starts and asks [isCurrent] before it acts, so a question from a field that
+     * has been left meanwhile is never shown in the next one.
+     */
+    val resetGeneration: Int
+        @Synchronized get() = generation
+
+    /** True when the question about [word] is still the standing one and no [reset] happened since [gen]. */
+    @Synchronized
+    fun isCurrent(word: String, gen: Int): Boolean = gen == generation && open == word
 
     /** The word the standing question is about, or null when none is open. */
     val openWord: String?
@@ -56,12 +69,12 @@ class DictionaryPromptTracker {
 
     /**
      * Trigger B, the check: [typedWord] is exactly (case included) a word one of the last corrections
-     * replaced, so it should be left alone this time. False for a word the user declined, so a "no"
-     * leaves the keyboard behaving as it did before.
+     * replaced, so it should be left alone this time. Independent of the declined set: a "no" only
+     * stops the question, the word the user typed twice still stays as typed.
      */
     @Synchronized
     fun shouldKeepAsTyped(typedWord: String): Boolean =
-        typedWord.isNotBlank() && typedWord !in declined && recent.any { it.replaced == typedWord }
+        typedWord.isNotBlank() && recent.any { it.replaced == typedWord }
 
     /** Trigger B, the question: call after [shouldKeepAsTyped] said yes and the word was left alone. */
     @Synchronized
@@ -95,9 +108,13 @@ class DictionaryPromptTracker {
         wordsSinceOpen = 0
     }
 
-    /** New field or keyboard closed: forget corrections and the standing question. Declines stay. */
+    /**
+     * New field, new typing language or keyboard closed: forget corrections and the standing question.
+     * Declines stay.
+     */
     @Synchronized
     fun reset() {
+        generation++
         recent.clear()
         close()
     }

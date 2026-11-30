@@ -19,7 +19,9 @@ class DictionaryPromptGateTest {
         incognito: Boolean = false,
         suggestions: Boolean = true,
         dictionary: Boolean = true,
-    ) = DictionaryPromptGate.of(switch, incognito, suggestions, dictionary)
+        password: Boolean = false,
+        noSuggestionsFlag: Boolean = false,
+    ) = DictionaryPromptGate.of(switch, incognito, suggestions, dictionary, password, noSuggestionsFlag)
 
     @Test
     fun everythingOnKeepsAndAsks() {
@@ -38,8 +40,19 @@ class DictionaryPromptGateTest {
     }
 
     @Test
-    fun fieldWithoutSuggestionsStopsBoth() {
+    fun suggestionsNotWantedStopsBoth() {
         assertEquals(DictionaryPromptGate(false, false), gate(suggestions = false))
+    }
+
+    @Test
+    fun passwordFieldBlocksEverythingEvenWhenSuggestionsAreWanted() {
+        assertEquals(DictionaryPromptGate(false, false), gate(password = true))
+        assertEquals(DictionaryPromptGate(false, false), gate(password = true, switch = false))
+    }
+
+    @Test
+    fun noSuggestionsFlagBlocksEverythingEvenWhenSuggestionsAreWanted() {
+        assertEquals(DictionaryPromptGate(false, false), gate(noSuggestionsFlag = true, suggestions = true))
     }
 
     @Test
