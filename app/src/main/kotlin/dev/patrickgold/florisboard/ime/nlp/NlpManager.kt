@@ -29,6 +29,7 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
+import dev.patrickgold.florisboard.ime.editor.InputAttributes
 import dev.patrickgold.florisboard.ime.dictionary.DictionaryManager
 import dev.patrickgold.florisboard.ime.dictionary.LearnedWordsStore
 import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryEntry
@@ -36,7 +37,10 @@ import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionProvider
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionType
 import dev.patrickgold.florisboard.ime.media.emoji.emojiQuerySource
 import dev.patrickgold.florisboard.ime.nlp.han.HanShapeBasedLanguageProvider
+import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptGate
+import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptTracker
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
+import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
 import dev.patrickgold.florisboard.ime.nlp.math.Calculator
 import dev.patrickgold.florisboard.ime.nlp.math.MathSuggestionCandidate
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
@@ -113,6 +117,13 @@ internal fun <T> chooseStripCandidates(
     else -> emptyList()
 }
 
+/** Field variations that carry a secret; the dictionary question never runs in them (E8). */
+private val PASSWORD_VARIATIONS = setOf(
+    InputAttributes.Variation.PASSWORD,
+    InputAttributes.Variation.VISIBLE_PASSWORD,
+    InputAttributes.Variation.WEB_PASSWORD,
+)
+
 class NlpManager(context: Context) {
     private val blankStrRegex = Regex(BLANK_STR_PATTERN)
 
@@ -182,6 +193,7 @@ class NlpManager(context: Context) {
             assembleCandidates()
         }
         subtypeManager.activeSubtypeFlow.collectLatestIn(scope) { subtype ->
+            resetDictionaryPrompt() // E8: remembered corrections and a question belong to one language
             preload(subtype)
         }
     }
@@ -501,8 +513,12 @@ class NlpManager(context: Context) {
      *
      * Stored at the maximum frequency, matching what the settings screen uses when a word is added by hand.
      */
-    fun addToUserDictionary(subtype: Subtype, candidate: SuggestionCandidate): AddToDictionaryResult {
-        val word = candidate.text.toString().trim()
+    fun addToUserDictionary(subtype: Subtype, candidate: SuggestionCandidate): AddToDictionaryResult =
+        addWordToUserDictionary(subtype, candidate.text.toString())
+
+    /** The body of [addToUserDictionary], for callers that have a plain word rather than a candidate. */
+    private fun addWordToUserDictionary(subtype: Subtype, rawWord: String): AddToDictionaryResult {
+        val word = rawWord.trim()
         if (word.isEmpty()) return AddToDictionaryResult.UNAVAILABLE
         val dao = DictionaryManager.default().florisUserDictionaryDao()
             ?: return AddToDictionaryResult.UNAVAILABLE // the personal dictionary is switched off
@@ -530,6 +546,148 @@ class NlpManager(context: Context) {
                 AddToDictionaryResult.ADDED
             }
         }.getOrDefault(AddToDictionaryResult.UNAVAILABLE)
+    }
+
+    // ── "Add to dictionary?" after a rejected silent correction (E8) ─────────────────────────────
+
+    /** The standing question: put [word] into the personal dictionary of [subtype]'s language? */
+    data class DictionaryPrompt(val word: String, val subtype: Subtype)
+
+    private val dictionaryPromptTracker = DictionaryPromptTracker()
+    private val _dictionaryPrompt = MutableStateFlow<DictionaryPrompt?>(null)
+
+    /** Null when nothing is being asked. The strip shows a question while this is non-null. */
+    val dictionaryPrompt = _dictionaryPrompt.asStateFlow()
+
+    /**
+     * What may happen right now: remembering corrections and leaving a retyped word alone needs only
+     * "not incognito, a field that wants suggestions, a personal dictionary"; the question itself also
+     * needs the switch (see [DictionaryPromptGate]).
+     */
+    private fun dictionaryPromptGate(): DictionaryPromptGate = DictionaryPromptGate.of(
+        askSwitchOn = prefs.suggestion.askDictionaryAfterRejectedCorrection.get(),
+        incognito = keyboardManager.activeState.isIncognitoMode,
+        suggestionsWanted = wordSuggestionsWanted(),
+        userDictionaryAvailable = DictionaryManager.default().florisUserDictionaryDao() != null,
+        passwordField = editorInstance.activeInfo.inputAttributes.variation in PASSWORD_VARIATIONS,
+        noSuggestionsFlag = editorInstance.activeInfo.inputAttributes.flagTextNoSuggestions,
+    )
+
+    /** A silent auto-correction was applied; remembered so typing the replaced word again is noticed. */
+    fun noteSilentCorrection(replaced: String, inserted: String) {
+        if (!dictionaryPromptGate().keepAsTyped || !WordLearningGate.isLearnableForm(replaced)) return
+        dictionaryPromptTracker.onSilentCorrection(replaced, inserted)
+    }
+
+    /** Trigger B, the check: should [typedWord] be left alone because it was replaced a moment ago? */
+    fun shouldKeepAsTyped(typedWord: String): Boolean =
+        dictionaryPromptGate().keepAsTyped && dictionaryPromptTracker.shouldKeepAsTyped(typedWord)
+
+    /** Trigger A: the correction that replaced [replaced] was taken back. */
+    fun onCorrectionUndone(replaced: String) {
+        if (!dictionaryPromptGate().askQuestion) return
+        dictionaryPromptTracker.onCorrectionUndone(replaced)?.let { openDictionaryPrompt(it) }
+    }
+
+    /** Trigger B, the question: [typedWord] was typed again and left uncorrected. */
+    fun onKeptAsTyped(typedWord: String) {
+        if (!dictionaryPromptGate().askQuestion) return
+        dictionaryPromptTracker.onKeptAsTyped(typedWord)?.let { openDictionaryPrompt(it) }
+    }
+
+    /** A word was finished; a standing question lapses after [DictionaryPromptTracker.QUESTION_LIFETIME_WORDS]. */
+    fun onWordFinishedForDictionaryPrompt(word: String) {
+        if (dictionaryPromptTracker.onWordFinished(word)) _dictionaryPrompt.value = null
+    }
+
+    /** A word was finished some way that is not typing (glide, Enter): a standing question lapses. */
+    fun expireDictionaryPrompt() {
+        synchronized(dictionaryPromptTracker) {
+            dictionaryPromptTracker.close()
+            _dictionaryPrompt.value = null
+        }
+    }
+
+    /** New field, new typing language or keyboard closed: drop the question and the remembered corrections. */
+    fun resetDictionaryPrompt() {
+        synchronized(dictionaryPromptTracker) {
+            dictionaryPromptTracker.reset()
+            _dictionaryPrompt.value = null
+            _dictionaryConfirmation.value = null
+        }
+    }
+
+    private fun openDictionaryPrompt(word: String) {
+        if (!WordLearningGate.isLearnableForm(word)) {
+            dictionaryPromptTracker.close()
+            _dictionaryPrompt.value = null
+            return
+        }
+        val subtype = subtypeManager.activeSubtype
+        val generation = dictionaryPromptTracker.resetGeneration
+        scope.launch {
+            val dao = DictionaryManager.default().florisUserDictionaryDao()
+            val known = dao == null || runCatching {
+                dao.queryExactFuzzyLocale(word, subtype.primaryLocale).isNotEmpty()
+            }.getOrDefault(true)
+            // The question may have been answered, expired or reset while the lookup ran.
+            // Check and set under the tracker's lock, so a reset (new field, new language) cannot slip in
+            // between and leave a question from the old field on screen.
+            synchronized(dictionaryPromptTracker) {
+                if (!dictionaryPromptTracker.isCurrent(word, generation)) return@launch
+                if (known) {
+                    // A newer question replaces the one on screen, so it must not linger when the
+                    // newer word turns out to be known already.
+                    dictionaryPromptTracker.close()
+                    _dictionaryPrompt.value = null
+                    return@launch
+                }
+                _dictionaryPrompt.value = DictionaryPrompt(word, subtype)
+            }
+        }
+    }
+
+    /**
+     * "Add": puts the word into the personal dictionary, as a long press on a suggestion does, marks a
+     * learned row for it as promoted, and closes the question.
+     */
+    fun acceptDictionaryPrompt(): AddToDictionaryResult {
+        val prompt = _dictionaryPrompt.value ?: return AddToDictionaryResult.UNAVAILABLE
+        dictionaryPromptTracker.close()
+        _dictionaryPrompt.value = null
+        val result = addWordToUserDictionary(prompt.subtype, prompt.word)
+        _dictionaryConfirmation.value = when (result) {
+            AddToDictionaryResult.ADDED -> DictionaryConfirmation(prompt.word, alreadyKnown = false)
+            AddToDictionaryResult.ALREADY_PRESENT -> DictionaryConfirmation(prompt.word, alreadyKnown = true)
+            AddToDictionaryResult.UNAVAILABLE -> null
+        }
+        if (result != AddToDictionaryResult.UNAVAILABLE) {
+            scope.launch {
+                (getSuggestionProvider(prompt.subtype) as? LearningProvider)
+                    ?.markLearnedWordPromoted(prompt.subtype, prompt.word)
+            }
+        }
+        return result
+    }
+
+    /** The line shown for a moment after "Add". [alreadyKnown] when the word was in the dictionary already. */
+    data class DictionaryConfirmation(val word: String, val alreadyKnown: Boolean)
+
+    private val _dictionaryConfirmation = MutableStateFlow<DictionaryConfirmation?>(null)
+
+    /** Held here, not in the strip, so a field change or a key press can end it at once. */
+    val dictionaryConfirmation = _dictionaryConfirmation.asStateFlow()
+
+    /** Ends the confirmation (timer ran out, next key, new field, keyboard closed). */
+    fun clearDictionaryConfirmation() {
+        _dictionaryConfirmation.value = null
+    }
+
+    /** "No": closes the question; the word is not asked about again until the keyboard process restarts. */
+    fun declineDictionaryPrompt() {
+        val word = _dictionaryPrompt.value?.word ?: dictionaryPromptTracker.openWord ?: return
+        dictionaryPromptTracker.decline(word)
+        _dictionaryPrompt.value = null
     }
 
     /**

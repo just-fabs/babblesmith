@@ -298,6 +298,43 @@
   "smartbar-candidate-spacer": {
     "foreground": "var(--spacer-color)"
   },
+  "smartbar-ask-add-word": {
+    "foreground": "var(--on-background)",
+    "font-size": "14sp",
+    "text-max-lines": "1",
+    "text-overflow": "ellipsis"
+  },
+  "smartbar-ask-add-question": {
+    "foreground": "var(--on-surface-variant)",
+    "font-size": "12sp",
+    "text-max-lines": "1",
+    "text-overflow": "ellipsis"
+  },
+  "smartbar-ask-add-yes": {
+    "background": "var(--accent)",
+    "foreground": "var(--on-accent)",
+    "font-size": "14sp",
+    "padding": "12dp 0dp",
+    "shape": "var(--shape-chip)",
+    "text-max-lines": "1",
+    "text-overflow": "ellipsis",
+    "border-color": "var(--edge)",
+    "border-width": "var(--edge-width)"
+  },
+  "smartbar-ask-add-no": {
+    "background": "var(--surface)",
+    "foreground": "var(--on-background)",
+    "font-size": "14sp",
+    "padding": "12dp 0dp",
+    "shape": "var(--shape-chip)",
+    "text-max-lines": "1",
+    "text-overflow": "ellipsis",
+    "border-color": "var(--edge)",
+    "border-width": "var(--edge-width)"
+  },
+  "smartbar-ask-add-check": {
+    "foreground": "var(--on-background)"
+  },
   "clipboard-header": {
     "foreground": "var(--on-background)",
     "font-size": "16sp"

@@ -62,9 +62,11 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.WordOrigin
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.latin.DictFold
+import dev.patrickgold.florisboard.ime.nlp.latin.EndOfWordPlan
 import dev.patrickgold.florisboard.ime.nlp.latin.TouchTrace
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
 import dev.patrickgold.florisboard.ime.nlp.math.MathSuggestionCandidate
+import dev.patrickgold.florisboard.ime.smartbar.DictionaryPromptDisplay
 import dev.patrickgold.florisboard.ime.popup.PopupMappingComponent
 import dev.patrickgold.florisboard.ime.text.composing.Composer
 import dev.patrickgold.florisboard.ime.text.gestures.SwipeAction
@@ -707,6 +709,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             null
         }
         lastWordCorrection = pendingAutoCorrection
+        // Remembered for the "add to dictionary?" question (E8): typing [replaced] again is a rejection.
+        pendingAutoCorrection?.let { nlpManager.noteSilentCorrection(it.replaced, it.inserted) }
     }
 
     /**
@@ -736,13 +740,23 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      * question.
      */
     private fun endOfWord(): SuggestionCandidate? {
-        val candidate = nlpManager.getAutoCommitCandidate(editorInstance.activeContent.composingText)
-        if (candidate != null) {
+        val typed = editorInstance.activeContent.composingText
+        nlpManager.onWordFinishedForDictionaryPrompt(typed)
+        // E8, trigger B: a word the user already saw replaced and now typed again by hand is left as typed
+        // (not auto-corrected a second time) and is learned like any other typed word; the dictionary
+        // question is raised for it separately, via onKeptAsTyped, subject to the gate.
+        val keepAsTyped = nlpManager.shouldKeepAsTyped(typed)
+        val candidate = if (keepAsTyped) null else nlpManager.getAutoCommitCandidate(typed)
+        val plan = EndOfWordPlan.of(keepAsTyped = keepAsTyped, hasCorrection = candidate != null)
+        if (plan.correct && candidate != null) {
             commitAutoCorrection(candidate)
             lastTypedWord = null
         } else {
             lastWordCorrection = null
-            offerFinishedWordForLearning()
+            // Also for a word that is kept and asked about: it is one more ordinary sighting, not the
+            // trusted path that the take-back of a correction (undoAutoCorrection) uses.
+            if (plan.learnNormally) offerFinishedWordForLearning()
+            if (plan.askQuestion) nlpManager.onKeptAsTyped(typed)
         }
         TouchTrace.reset() // word boundary (issue #242)
         return candidate
@@ -852,6 +866,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         lastWordCorrection = null
         // A glide produces a whole word at once, so there are no per-character taps to reason about (#242).
         TouchTrace.reset()
+        nlpManager.expireDictionaryPrompt() // a glided word finishes a word; the standing question lapses
         val text = fixCase(word)
         // A glide never passes through onInputKeyDown, so the emoji/GIF search interception there never
         // sees it — swiping a word while searching used to drop it into the app's text field instead of
@@ -1124,6 +1139,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 weight = WordLearningGate.REJECTION_WEIGHT,
                 trustedByUser = true,
             )
+            // E8, trigger A: offer to keep the restored spelling in the personal dictionary.
+            // Not for a pure case change (standalone "i" → "I"): that is no spelling worth keeping.
+            if (!correction.replaced.equals(correction.inserted, ignoreCase = true)) {
+                nlpManager.onCorrectionUndone(restored)
+            }
         }
         lastTypedWord = null
         return true
@@ -1227,6 +1247,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // #283). A shortcut somebody invented is not a word they typed.
         if (pendingSnippetTrigger() == null) offerFinishedWordForLearning()
         TouchTrace.reset() // word boundary (issue #242)
+        nlpManager.expireDictionaryPrompt() // Enter ends the line the question was about
         val info = editorInstance.activeInfo
         val isShiftPressed = inputEventDispatcher.isPressed(KeyCode.SHIFT)
         if (editorInstance.tryPerformEnterCommitRaw()) {
@@ -1263,6 +1284,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     private fun handleEnterKeyPress() {
         if (pendingSnippetTrigger() == null) offerFinishedWordForLearning()
         TouchTrace.reset() // word boundary (issue #242)
+        nlpManager.expireDictionaryPrompt()
         editorInstance.performEnterKeyPress()
     }
 
@@ -1979,6 +2001,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     override fun onInputKeyDown(data: KeyData) {
         val windowController = FlorisImeService.windowControllerOrNull()
         windowController?.editor?.disableIfNoGestureInProgress()
+        // E8: the "Added to dictionary" line ends with the next key pressed, not only after its timer.
+        if (DictionaryPromptDisplay.keyEndsConfirmation(data.code)) nlpManager.clearDictionaryConfirmation()
         when (data.code) {
             KeyCode.ARROW_DOWN,
             KeyCode.ARROW_LEFT,

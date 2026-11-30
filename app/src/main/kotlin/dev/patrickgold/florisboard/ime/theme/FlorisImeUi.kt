@@ -366,6 +366,28 @@ enum class FlorisImeUi(val elementName: String, val resId: Int?) {
         resId = R.string.snygg__rule_element__smartbar_candidate_spacer,
     ),
 
+    // The "add to dictionary?" question that stands in for the suggestions (E8).
+    SmartbarAskAddWord(
+        elementName = "smartbar-ask-add-word",
+        resId = R.string.snygg__rule_element__smartbar_ask_add_word,
+    ),
+    SmartbarAskAddQuestion(
+        elementName = "smartbar-ask-add-question",
+        resId = R.string.snygg__rule_element__smartbar_ask_add_question,
+    ),
+    SmartbarAskAddYes(
+        elementName = "smartbar-ask-add-yes",
+        resId = R.string.snygg__rule_element__smartbar_ask_add_yes,
+    ),
+    SmartbarAskAddNo(
+        elementName = "smartbar-ask-add-no",
+        resId = R.string.snygg__rule_element__smartbar_ask_add_no,
+    ),
+    SmartbarAskAddCheck(
+        elementName = "smartbar-ask-add-check",
+        resId = R.string.snygg__rule_element__smartbar_ask_add_check,
+    ),
+
     SubtypePanel(
         elementName = "subtype-panel",
         resId = R.string.snygg__rule_element__subtype_panel,

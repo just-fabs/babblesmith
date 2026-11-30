@@ -2305,6 +2305,13 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         return LearnedWordsStore.forgetWord(appContext, word.trim(), lang)?.promoted == true
     }
 
+    override suspend fun markLearnedWordPromoted(subtype: Subtype, word: String) {
+        val lang = dictLangFor(subtype) ?: return
+        val key = lowerIndexFor(subtype).fold(word.trim())
+        if (key.isEmpty()) return
+        LearnedWordsStore.markPromotedByKey(appContext, key, lang)
+    }
+
     override suspend fun learnWordPair(subtype: Subtype, previousWord: String, word: String) {
         if (!prefs.wordLearningIsOn) return
         val lang = dictLangFor(subtype) ?: return

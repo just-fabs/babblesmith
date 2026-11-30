@@ -381,6 +381,12 @@ interface LearningProvider {
     suspend fun forgetLearnedWord(subtype: Subtype, word: String): Boolean
 
     /**
+     * [word] was put into the personal dictionary by hand (the "add to dictionary?" question): mark an
+     * existing learned row as promoted so the settings list tells the truth. Nothing to do by default.
+     */
+    suspend fun markLearnedWordPromoted(subtype: Subtype, word: String) {}
+
+    /**
      * The personal dictionary changed underneath the provider — drop whatever it cached from it.
      *
      * Needed because the corrector reads the personal words from a cache rather than from the database
