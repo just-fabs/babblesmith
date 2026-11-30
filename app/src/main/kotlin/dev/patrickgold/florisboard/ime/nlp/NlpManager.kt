@@ -36,6 +36,7 @@ import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionProvider
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionType
 import dev.patrickgold.florisboard.ime.media.emoji.emojiQuerySource
 import dev.patrickgold.florisboard.ime.nlp.han.HanShapeBasedLanguageProvider
+import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptGate
 import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptTracker
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
@@ -550,34 +551,36 @@ class NlpManager(context: Context) {
     val dictionaryPrompt = _dictionaryPrompt.asStateFlow()
 
     /**
-     * Whether the question may exist at all right now: switch on, not incognito, a field that wants
-     * suggestions, and a personal dictionary to put the word into.
+     * What may happen right now: remembering corrections and leaving a retyped word alone needs only
+     * "not incognito, a field that wants suggestions, a personal dictionary"; the question itself also
+     * needs the switch (see [DictionaryPromptGate]).
      */
-    private fun dictionaryPromptAllowed(): Boolean =
-        prefs.suggestion.askDictionaryAfterRejectedCorrection.get() &&
-            !keyboardManager.activeState.isIncognitoMode &&
-            wordSuggestionsWanted() &&
-            DictionaryManager.default().florisUserDictionaryDao() != null
+    private fun dictionaryPromptGate(): DictionaryPromptGate = DictionaryPromptGate.of(
+        askSwitchOn = prefs.suggestion.askDictionaryAfterRejectedCorrection.get(),
+        incognito = keyboardManager.activeState.isIncognitoMode,
+        suggestionsWanted = wordSuggestionsWanted(),
+        userDictionaryAvailable = DictionaryManager.default().florisUserDictionaryDao() != null,
+    )
 
     /** A silent auto-correction was applied; remembered so typing the replaced word again is noticed. */
     fun noteSilentCorrection(replaced: String, inserted: String) {
-        if (!dictionaryPromptAllowed() || !WordLearningGate.isLearnableForm(replaced)) return
+        if (!dictionaryPromptGate().keepAsTyped || !WordLearningGate.isLearnableForm(replaced)) return
         dictionaryPromptTracker.onSilentCorrection(replaced, inserted)
     }
 
     /** Trigger B, the check: should [typedWord] be left alone because it was replaced a moment ago? */
     fun shouldKeepAsTyped(typedWord: String): Boolean =
-        dictionaryPromptAllowed() && dictionaryPromptTracker.shouldKeepAsTyped(typedWord)
+        dictionaryPromptGate().keepAsTyped && dictionaryPromptTracker.shouldKeepAsTyped(typedWord)
 
     /** Trigger A: the correction that replaced [replaced] was taken back. */
     fun onCorrectionUndone(replaced: String) {
-        if (!dictionaryPromptAllowed()) return
+        if (!dictionaryPromptGate().askQuestion) return
         dictionaryPromptTracker.onCorrectionUndone(replaced)?.let { openDictionaryPrompt(it) }
     }
 
     /** Trigger B, the question: [typedWord] was typed again and left uncorrected. */
     fun onKeptAsTyped(typedWord: String) {
-        if (!dictionaryPromptAllowed()) return
+        if (!dictionaryPromptGate().askQuestion) return
         dictionaryPromptTracker.onKeptAsTyped(typedWord)?.let { openDictionaryPrompt(it) }
     }
 
@@ -595,6 +598,7 @@ class NlpManager(context: Context) {
     private fun openDictionaryPrompt(word: String) {
         if (!WordLearningGate.isLearnableForm(word)) {
             dictionaryPromptTracker.close()
+            _dictionaryPrompt.value = null
             return
         }
         val subtype = subtypeManager.activeSubtype
@@ -605,7 +609,12 @@ class NlpManager(context: Context) {
             }.getOrDefault(true)
             // The question may have been answered, expired or reset while the lookup ran.
             if (known || dictionaryPromptTracker.openWord != word) {
-                if (known) dictionaryPromptTracker.close()
+                if (known) {
+                    // A newer question replaces the one on screen, so it must not linger when the
+                    // newer word turns out to be known already.
+                    dictionaryPromptTracker.close()
+                    _dictionaryPrompt.value = null
+                }
                 return@launch
             }
             _dictionaryPrompt.value = DictionaryPrompt(word, subtype)

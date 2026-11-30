@@ -309,6 +309,35 @@ val FlorisImeThemeBaseStyle = SnyggStylesheet.v2 {
     FlorisImeUi.SmartbarCandidateSpacer.elementName {
         foreground = rgbaColor(255, 255, 255, 0.25f)
     }
+    // The "add to dictionary?" question (E8). No fill, frame or shadow for the text: it is part of the
+    // strip, like a suggestion. One accent, on "Add". Colours come from theme variables only.
+    FlorisImeUi.SmartbarAskAddWord.elementName {
+        foreground = `var`("--on-background")
+        fontSize = fontSize(14.sp)
+        textMaxLines = textMaxLines(1)
+        textOverflow = textOverflow(TextOverflow.Ellipsis)
+    }
+    FlorisImeUi.SmartbarAskAddQuestion.elementName {
+        foreground = `var`("--on-background-disabled")
+        fontSize = fontSize(12.sp)
+        textMaxLines = textMaxLines(1)
+        textOverflow = textOverflow(TextOverflow.Ellipsis)
+    }
+    FlorisImeUi.SmartbarAskAddYes.elementName {
+        background = `var`("--primary")
+        foreground = `var`("--on-primary")
+        padding = padding(12.dp, 0.dp)
+        shape = roundedCornerShape(50)
+    }
+    FlorisImeUi.SmartbarAskAddNo.elementName {
+        background = `var`("--surface")
+        foreground = `var`("--on-surface")
+        padding = padding(12.dp, 0.dp)
+        shape = roundedCornerShape(50)
+    }
+    FlorisImeUi.SmartbarAskAddCheck.elementName {
+        foreground = `var`("--primary")
+    }
 
     FlorisImeUi.ClipboardHeader.elementName {
         foreground = `var`("--on-background")
