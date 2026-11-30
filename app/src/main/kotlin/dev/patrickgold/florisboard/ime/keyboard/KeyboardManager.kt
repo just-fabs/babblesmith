@@ -707,6 +707,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             null
         }
         lastWordCorrection = pendingAutoCorrection
+        // Remembered for the "add to dictionary?" question (E8): typing [replaced] again is a rejection.
+        pendingAutoCorrection?.let { nlpManager.noteSilentCorrection(it.replaced, it.inserted) }
     }
 
     /**
@@ -736,9 +738,25 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      * question.
      */
     private fun endOfWord(): SuggestionCandidate? {
-        val candidate = nlpManager.getAutoCommitCandidate(editorInstance.activeContent.composingText)
+        val typed = editorInstance.activeContent.composingText
+        nlpManager.onWordFinishedForDictionaryPrompt(typed)
+        // E8, trigger B: a word the user already saw replaced and now typed again by hand is left alone,
+        // counted like the take-back of a correction, and the dictionary question is raised.
+        val keepAsTyped = nlpManager.shouldKeepAsTyped(typed)
+        val candidate = if (keepAsTyped) null else nlpManager.getAutoCommitCandidate(typed)
         if (candidate != null) {
             commitAutoCorrection(candidate)
+            lastTypedWord = null
+        } else if (keepAsTyped) {
+            lastWordCorrection = null
+            nlpManager.learnFinishedWord(
+                word = typed.toString(),
+                origin = WordOrigin.TYPED,
+                tapPoints = null,
+                weight = WordLearningGate.REJECTION_WEIGHT,
+                trustedByUser = true,
+            )
+            nlpManager.onKeptAsTyped(typed.toString())
             lastTypedWord = null
         } else {
             lastWordCorrection = null
@@ -1124,6 +1142,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 weight = WordLearningGate.REJECTION_WEIGHT,
                 trustedByUser = true,
             )
+            // E8, trigger A: offer to keep the restored spelling in the personal dictionary.
+            // Not for a pure case change (standalone "i" → "I"): that is no spelling worth keeping.
+            if (!correction.replaced.equals(correction.inserted, ignoreCase = true)) {
+                nlpManager.onCorrectionUndone(restored)
+            }
         }
         lastTypedWord = null
         return true

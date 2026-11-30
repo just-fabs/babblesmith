@@ -192,6 +192,17 @@ object LearnedWordsStore {
         invalidate(lang)
     }
 
+    /**
+     * Marks the row whose folded lookup key is [key] as promoted, if there is one. Returns whether a row
+     * was found — a word added to the dictionary straight from the "add to dictionary?" question may
+     * never have been learned at all.
+     */
+    suspend fun markPromotedByKey(context: Context, key: String, lang: String): Boolean {
+        val entry = db(context).dao().findWordByKey(lang, key) ?: return false
+        setPromoted(context, entry.id, true, lang)
+        return true
+    }
+
     // ── The settings screen ──────────────────────────────────────────────────────────────────────
 
     /** Every learned word, promoted first then by weight — the list the user inspects and edits. */
