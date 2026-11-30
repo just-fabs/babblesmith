@@ -742,8 +742,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     private fun endOfWord(): SuggestionCandidate? {
         val typed = editorInstance.activeContent.composingText
         nlpManager.onWordFinishedForDictionaryPrompt(typed)
-        // E8, trigger B: a word the user already saw replaced and now typed again by hand is left alone,
-        // counted like the take-back of a correction, and the dictionary question is raised.
+        // E8, trigger B: a word the user already saw replaced and now typed again by hand is left as typed
+        // (not auto-corrected a second time) and is learned like any other typed word; the dictionary
+        // question is raised for it separately, via onKeptAsTyped, subject to the gate.
         val keepAsTyped = nlpManager.shouldKeepAsTyped(typed)
         val candidate = if (keepAsTyped) null else nlpManager.getAutoCommitCandidate(typed)
         val plan = EndOfWordPlan.of(keepAsTyped = keepAsTyped, hasCorrection = candidate != null)

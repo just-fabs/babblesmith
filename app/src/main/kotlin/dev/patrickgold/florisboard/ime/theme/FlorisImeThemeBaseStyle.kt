@@ -318,28 +318,37 @@ val FlorisImeThemeBaseStyle = SnyggStylesheet.v2 {
         textOverflow = textOverflow(TextOverflow.Ellipsis)
     }
     FlorisImeUi.SmartbarAskAddQuestion.elementName {
-        // --on-surface-variant, not the "disabled" grey: that one measured 1.7 : 1 on the day strip.
-        foreground = `var`("--on-surface-variant")
+        // Same colour as the word (the size does the dimming): the muted --on-surface-variant measured
+        // below 4.5 : 1 on several bundled strips, the "disabled" grey 1.7 : 1 on the day strip.
+        foreground = `var`("--on-background")
         fontSize = fontSize(12.sp)
         textMaxLines = textMaxLines(1)
         textOverflow = textOverflow(TextOverflow.Ellipsis)
     }
     FlorisImeUi.SmartbarAskAddYes.elementName {
-        // The darker accent with the surface text colour (black by day, white by night): >= 4.5 : 1 in
-        // floris_day and floris_night, where --on-primary on --primary measured 2.0 : 1.
-        background = `var`("--primary-variant")
+        // The same pair as the Enter key above, i.e. the accent with the surface text colour. Every bundled
+        // theme carries its own rule for this element (see DictionaryPromptThemeRulesTest); this is the
+        // fallback for a theme that failed to load. Not --primary-variant with --on-surface: Snygg swaps
+        // that variable for accent x 0.62, which is too dark for black text.
+        background = `var`("--primary")
         foreground = `var`("--on-surface")
+        fontSize = fontSize(14.sp)
         padding = padding(12.dp, 0.dp)
         shape = roundedCornerShape(50)
+        textMaxLines = textMaxLines(1)
+        textOverflow = textOverflow(TextOverflow.Ellipsis)
     }
     FlorisImeUi.SmartbarAskAddNo.elementName {
         background = `var`("--surface")
         foreground = `var`("--on-surface")
+        fontSize = fontSize(14.sp)
         padding = padding(12.dp, 0.dp)
         shape = roundedCornerShape(50)
+        textMaxLines = textMaxLines(1)
+        textOverflow = textOverflow(TextOverflow.Ellipsis)
     }
     FlorisImeUi.SmartbarAskAddCheck.elementName {
-        foreground = `var`("--primary")
+        foreground = `var`("--on-background")
     }
 
     FlorisImeUi.ClipboardHeader.elementName {
