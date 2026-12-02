@@ -180,6 +180,22 @@ object LearnedWordsStore {
         return entry
     }
 
+    /**
+     * Takes [weight] back off the count of the row for [key] (E8b); see [LearnedWordWithdrawal]. Returns
+     * what was done, so the caller can remove the dictionary entry a promotion had created.
+     */
+    suspend fun withdraw(
+        context: Context,
+        key: String,
+        lang: String,
+        weight: Int,
+        promotedByThisCount: Boolean,
+    ): LearnedWordWithdrawal.Decision {
+        val decision = db(context).dao().withdrawWord(lang, key, weight, promotedByThisCount)
+        if (decision != LearnedWordWithdrawal.Decision.Nothing) invalidate(lang)
+        return decision
+    }
+
     /** Records that [word] followed [prev] (both folded by the caller for [prev]). */
     suspend fun noteBigram(context: Context, prev: String, word: String, lang: String) {
         db(context).dao().noteBigram(prev, word, lang, nowSeconds())

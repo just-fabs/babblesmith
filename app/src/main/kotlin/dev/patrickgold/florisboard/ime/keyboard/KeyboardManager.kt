@@ -1119,6 +1119,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
     }
 
+    /** The word [undoAutoCorrection] restored and the learning job that counted it (E8b). */
+    private var restoredWordLearn: Pair<String, kotlinx.coroutines.Deferred<NlpManager.LearnTrace?>>? = null
+
     private fun undoAutoCorrection(): Boolean {
         val correction = pendingAutoCorrection ?: return false
         pendingAutoCorrection = null
@@ -1137,13 +1140,16 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // dictionary word by construction, which is exactly what that reasoning treats as a typo.
         val restored = correction.replaced.trim()
         if (restored.isNotEmpty()) {
-            nlpManager.learnFinishedWord(
+            // Kept (with the word) so that editing this word next can take the double count back (E8b).
+            // The job is awaited by the withdrawal, which is what orders the two writes: the learning runs
+            // on a thread pool, so "launched earlier" would guarantee nothing.
+            restoredWordLearn = nlpManager.learnFinishedWord(
                 word = restored,
                 origin = WordOrigin.TYPED,
                 tapPoints = null,
                 weight = WordLearningGate.REJECTION_WEIGHT,
                 trustedByUser = true,
-            )
+            )?.let { restored to it }
             // E8, trigger A: offer to keep the restored spelling in the personal dictionary.
             // Not for a pure case change (standalone "i" → "I"): that is no spelling worth keeping.
             if (!correction.replaced.equals(correction.inserted, ignoreCase = true)) {
@@ -1205,7 +1211,16 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // E8b: deleting into the word a question stands for withdraws the question; the word that comes
         // out of the editing is the one to ask about. Not for a selection: that deletes the selection.
         if (!editorInstance.activeContent.selection.isSelectionMode) {
-            nlpManager.onDeletedIntoDictionaryPromptWord(editorInstance.activeContent.textBeforeSelection)
+            val reworking = nlpManager.onDeletedIntoDictionaryPromptWord(editorInstance.activeContent.textBeforeSelection)
+            // Trigger A only: the restored spelling is being edited, so it was not the one meant and the
+            // double count written when the correction was taken back goes again. A word that merely
+            // came up as a question after being typed again (trigger B) stays counted.
+            if (reworking?.undoneCorrection == true) {
+                restoredWordLearn?.takeIf { it.first == reworking.word }?.let {
+                    nlpManager.withdrawRestoredCount(it.second, reworking.word)
+                }
+            }
+            restoredWordLearn = null
         }
         // Keep the tap evidence aligned with the word: a single-character backspace drops the last tap,
         // anything coarser (a whole word) invalidates the trace entirely (issue #242).

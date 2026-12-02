@@ -314,6 +314,8 @@ data class LearnOutcome(
     val lang: String = "",
     val entryId: Long = 0L,
     val readyForPromotion: Boolean = false,
+    /** Whether the count just written is what lifted the row over the promotion threshold (E8b). */
+    val liftedByThisCount: Boolean = false,
 ) {
     companion object {
         val NOTHING = LearnOutcome(learned = false)
@@ -385,6 +387,20 @@ interface LearningProvider {
      * existing learned row as promoted so the settings list tells the truth. Nothing to do by default.
      */
     suspend fun markLearnedWordPromoted(subtype: Subtype, word: String) {}
+
+    /**
+     * Takes [weight] back off the count of [word] (E8b: a correction was taken back and the restored word
+     * then edited, so the double count was a mistake). Never touches a promoted row unless
+     * [promotedByThisCount]; see [dev.patrickgold.florisboard.ime.dictionary.LearnedWordWithdrawal].
+     * Nothing to do by default.
+     */
+    suspend fun withdrawLearnedCount(
+        subtype: Subtype,
+        word: String,
+        weight: Int,
+        promotedByThisCount: Boolean,
+    ): dev.patrickgold.florisboard.ime.dictionary.LearnedWordWithdrawal.Decision =
+        dev.patrickgold.florisboard.ime.dictionary.LearnedWordWithdrawal.Decision.Nothing
 
     /**
      * The personal dictionary changed underneath the provider — drop whatever it cached from it.

@@ -14,6 +14,7 @@ fabs-pad — angepasste Fassung von Dictate Keyboard. Autor dieser Fassung: Fabi
 - Spenden-/Bewertungs-Links des Originals entfernt; Hinweis auf Autor und Original in der Über-Ansicht.
 - Wörterbuch-Abfrage (6.4.0-fabs6): Nimmst du eine Autokorrektur zurück, fragt die Leiste „Ins Wörterbuch?“; abschaltbar unter Einstellungen → Benutzerwörterbücher.
 - Wörterbuch-Abfrage folgt dem bearbeiteten Wort (6.4.0-fabs7): Löschst du in das Wort hinein, um es zu ändern, fragt die Leiste nach dem fertig getippten Wort statt nach dem alten. Geändert: `DictionaryPromptTracker.kt`, `NlpManager.kt`, `KeyboardManager.kt`, `DictionaryPromptTrackerTest.kt`.
+- Zählung zurücknehmen (6.4.0-fabs7): Wird das wiederhergestellte Wort danach bearbeitet, wird die doppelte Zählung vom Zurücknehmen der Korrektur wieder abgezogen. Geändert: `LearnedWordWithdrawal.kt` (neu), `LearnedWords.kt`, `LearnedWordsStore.kt`, `NlpProviders.kt`, `LatinLanguageProvider.kt`, `NlpManager.kt`, `KeyboardManager.kt`, `LearnedWordWithdrawalTest.kt` (neu), `WordRunTest.kt`.
 
 Original-Copyright, `LICENSE` und `NOTICE` bleiben unverändert erhalten (in `NOTICE` steht zusätzlich ein Absatz zur Änderung).
 Geänderte Dateien tragen den Verlauf in der Git-Historie dieses Repositorys.

@@ -210,6 +210,33 @@ abstract class LearnedWordsDao {
         return findWordByKey(lang, key)
     }
 
+    /**
+     * Takes [weight] back off the count of the row for [key], deleting it when nothing is left (E8b).
+     * What to do is decided by [LearnedWordWithdrawal.decide]; this only carries it out, in one transaction
+     * so a sighting noted at the same moment is not lost between the read and the write.
+     * [promotedByThisCount] says whether exactly the count being taken back lifted the row into the personal
+     * dictionary; the caller removes the dictionary entry when the answer says so.
+     */
+    @Transaction
+    open suspend fun withdrawWord(
+        lang: String,
+        key: String,
+        weight: Int,
+        promotedByThisCount: Boolean,
+    ): LearnedWordWithdrawal.Decision {
+        val existing = findWordByKey(lang, key)
+        val decision = LearnedWordWithdrawal.decide(existing?.count, existing?.promoted == true, promotedByThisCount, weight)
+        when (decision) {
+            is LearnedWordWithdrawal.Decision.Nothing -> Unit
+            is LearnedWordWithdrawal.Decision.Delete -> deleteWord(existing!!.id)
+            is LearnedWordWithdrawal.Decision.Lower -> {
+                setWordCount(existing!!.id, decision.newCount, existing.lastUsed)
+                if (decision.unpromote) setPromoted(existing.id, false)
+            }
+        }
+        return decision
+    }
+
     // ── Bigrams ──────────────────────────────────────────────────────────────────────────────────
 
     @Query("SELECT * FROM $LEARNED_BIGRAMS_TABLE WHERE lang = :lang")

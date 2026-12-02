@@ -31,6 +31,7 @@ import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
 import dev.patrickgold.florisboard.ime.editor.InputAttributes
 import dev.patrickgold.florisboard.ime.dictionary.DictionaryManager
+import dev.patrickgold.florisboard.ime.dictionary.LearnedWordWithdrawal
 import dev.patrickgold.florisboard.ime.dictionary.LearnedWordsStore
 import dev.patrickgold.florisboard.ime.dictionary.UserDictionaryEntry
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionProvider
@@ -48,6 +49,8 @@ import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.lib.util.NetworkUtils
 import dev.patrickgold.florisboard.subtypeManager
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -738,12 +741,12 @@ class NlpManager(context: Context) {
         tapPoints: FloatArray?,
         weight: Int = 1,
         trustedByUser: Boolean = false,
-    ) {
-        if (word.isBlank() || !prefs.wordLearningIsOn) return
+    ): Deferred<LearnTrace?>? {
+        if (word.isBlank() || !prefs.wordLearningIsOn) return null
         val subtype = subtypeManager.activeSubtype
         val isPrivate = keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted()
-        scope.launch {
-            val provider = getSuggestionProvider(subtype) as? LearningProvider ?: return@launch
+        return scope.async {
+            val provider = getSuggestionProvider(subtype) as? LearningProvider ?: return@async null
             val outcome = provider.learnTypedWord(
                 subtype = subtype,
                 word = word,
@@ -753,10 +756,55 @@ class NlpManager(context: Context) {
                 weight = weight,
                 trustedByUser = trustedByUser,
             )
-            if (!outcome.learned) return@launch
-            if (outcome.readyForPromotion) promoteLearnedWord(subtype, outcome)
+            if (!outcome.learned) return@async null
+            val inserted = if (outcome.readyForPromotion) promoteLearnedWord(subtype, outcome) else null
             // From the second sighting the word may appear in the strip, so the suggestions standing on
             // screen are now out of date for the word that is about to be typed next.
+            suggest(subtype, editorInstance.activeContent)
+            LearnTrace(
+                word = outcome.word,
+                weight = weight,
+                // Only a promotion that this very count caused, and that created the dictionary entry
+                // itself, may be undone later; anything else was there before (E8b).
+                promotedByThisCount = outcome.liftedByThisCount && inserted == true,
+            )
+        }
+    }
+
+    /** What [learnFinishedWord] wrote, so that exactly that can be taken back (E8b). */
+    data class LearnTrace(val word: String, val weight: Int, val promotedByThisCount: Boolean)
+
+    /**
+     * E8b: the correction of [word] was taken back (which counted [word] double) and the user then edited
+     * that word, so the spelling was not meant. Takes the count of [learn] back off again, and with it the
+     * promotion into the personal dictionary when that very count caused it.
+     *
+     * Runs after [learn] has finished — it waits for that job, because both run on a thread pool and
+     * would otherwise race. Does nothing when [learn] wrote nothing (incognito, password field, learning
+     * off, word refused by the gate) or is for another word, and writes nothing in a private session.
+     */
+    fun withdrawRestoredCount(learn: Deferred<LearnTrace?>?, word: String) {
+        if (learn == null) return
+        if (keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted()) return
+        val subtype = subtypeManager.activeSubtype
+        scope.launch {
+            val trace = learn.await() ?: return@launch
+            if (trace.word != word) return@launch
+            val provider = getSuggestionProvider(subtype) as? LearningProvider ?: return@launch
+            val decision = provider.withdrawLearnedCount(subtype, trace.word, trace.weight, trace.promotedByThisCount)
+            val unpromote = when (decision) {
+                is LearnedWordWithdrawal.Decision.Lower -> decision.unpromote
+                is LearnedWordWithdrawal.Decision.Delete -> decision.unpromote
+                LearnedWordWithdrawal.Decision.Nothing -> return@launch
+            }
+            if (unpromote) {
+                val dao = DictionaryManager.default().florisUserDictionaryDao()
+                runCatching {
+                    dao?.queryExactFuzzyLocale(trace.word, subtype.primaryLocale)?.forEach { dao.delete(it) }
+                }
+                notePersonalVocabularyChanged(subtype)
+                glideTypingManager.value.invalidateWordData()
+            }
             suggest(subtype, editorInstance.activeContent)
         }
     }
@@ -788,10 +836,11 @@ class NlpManager(context: Context) {
      * that dictionary entry exists, which is what lets the settings screen tell a word the user added by
      * hand from one the keyboard picked up.
      */
-    private suspend fun promoteLearnedWord(subtype: Subtype, outcome: LearnOutcome) {
-        val dao = DictionaryManager.default().florisUserDictionaryDao() ?: return
+    private suspend fun promoteLearnedWord(subtype: Subtype, outcome: LearnOutcome): Boolean? {
+        val dao = DictionaryManager.default().florisUserDictionaryDao() ?: return null
         val locale = subtype.primaryLocale
-        val promoted = runCatching {
+        // null: failed; true: this call created the dictionary entry; false: it was there already.
+        val inserted = runCatching {
             if (dao.queryExactFuzzyLocale(outcome.word, locale).isEmpty()) {
                 dao.insert(
                     UserDictionaryEntry(
@@ -802,15 +851,17 @@ class NlpManager(context: Context) {
                         shortcut = null,
                     )
                 )
+                true
+            } else {
+                false
             }
-            true
-        }.getOrDefault(false)
-        if (!promoted) return
+        }.getOrNull() ?: return null
         LearnedWordsStore.setPromoted(appContext, outcome.entryId, true, outcome.lang)
         notePersonalVocabularyChanged(subtype)
         // Glide builds its index up front, so without this the freshly promoted word would be typable
         // but not swipeable until the next subtype change (issue #263).
         glideTypingManager.value.invalidateWordData()
+        return inserted
     }
 
     /**
