@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 DevEmperor (Dictate)
+ * Copyright (C) 2026 FabsCGN (fabs-pad)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -55,4 +55,12 @@ object LearnedWordWithdrawal {
     fun liftedByCount(countAfter: Int, weight: Int): Boolean =
         WordLearningGate.stageOf(countAfter.toDouble()) == WordLearningGate.Stage.PROMOTED &&
             WordLearningGate.stageOf((countAfter - weight).coerceAtLeast(0).toDouble()) != WordLearningGate.Stage.PROMOTED
+
+    /**
+     * Whether a promotion may be undone later: only one that exactly this count caused ([liftedByThisCount])
+     * and whose dictionary entry this very call created ([insertedEntry] true; null = failed, false = it was
+     * there already, typically entered by hand).
+     */
+    fun promotedByThisCount(liftedByThisCount: Boolean, insertedEntry: Boolean?): Boolean =
+        liftedByThisCount && insertedEntry == true
 }

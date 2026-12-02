@@ -265,4 +265,134 @@ class DictionaryPromptTrackerTest {
         assertTrue(t.consumeReworking("YOLO"), "still left as typed")
         assertNull(t.onKeptAsTyped("YOLO"), "but not asked about again")
     }
+
+    // ── E8b, round 2 (R7-M1, M2, S1, S2, S3, S5a) ─────────────────────────────────────────────────
+
+    private val job = Any()
+
+    @Test
+    fun `R7-M1 the backspace on the space keeps the token and the next one into the word hands it back`() {
+        val t = DictionaryPromptTracker()
+        t.onSilentCorrection("YOKO", "X")
+        t.onCorrectionUndone("YOKO", job)
+        assertNull(t.onDeletedIntoWord("Ich sage YOKO "), "the cursor stands behind the space")
+        assertFalse(t.isReworking)
+        assertEquals("YOKO", t.subjectWord, "the subject survives the space")
+        val r = t.onDeletedIntoWord("Ich sage YOKO")
+        assertEquals(DictionaryPromptTracker.Reworking("YOKO", undoneCorrection = true, token = job), r)
+        assertTrue(r!!.token === job)
+        assertTrue(t.isReworking)
+    }
+
+    @Test
+    fun `R7-M2 without a question (switch off) the word is still reworked`() {
+        val t = DictionaryPromptTracker()
+        assertNull(t.onCorrectionUndone("YOKO", job, ask = false))
+        assertNull(t.openWord)
+        assertEquals(job, t.onDeletedIntoWord("YOKO")?.token)
+        assertTrue(t.consumeReworking("YOLO"))
+    }
+
+    @Test
+    fun `R7-M2 a no to the word earlier does not stop the rework`() {
+        val t = DictionaryPromptTracker()
+        t.decline("YOKO")
+        assertNull(t.onCorrectionUndone("YOKO", job), "no question for a declined word")
+        assertEquals(job, t.onDeletedIntoWord("YOKO")?.token)
+    }
+
+    @Test
+    fun `R7-S2 closing only the question (word known, promoted) keeps the word reworkable`() {
+        val t = DictionaryPromptTracker()
+        t.onCorrectionUndone("YOKO", job)
+        t.closeQuestion()
+        assertNull(t.openWord)
+        assertEquals(job, t.onDeletedIntoWord("YOKO")?.token)
+    }
+
+    @Test
+    fun `token and subject end with close, reset and the next finished word`() {
+        for (end in listOf<(DictionaryPromptTracker) -> Unit>({ it.close() }, { it.reset() }, { it.onWordFinished("next") })) {
+            val t = DictionaryPromptTracker()
+            t.onCorrectionUndone("YOKO", job)
+            end(t)
+            assertNull(t.subjectWord)
+            assertNull(t.onDeletedIntoWord("YOKO"))
+        }
+    }
+
+    @Test
+    fun `R7-S1 a blank finished word does not end the subject`() {
+        val t = DictionaryPromptTracker()
+        t.onCorrectionUndone("YOKO", job)
+        t.onWordFinished(" ")
+        assertEquals("YOKO", t.subjectWord)
+    }
+
+    @Test
+    fun `R7-S1 endReworking ends subject and editing state but leaves the question`() {
+        val t = DictionaryPromptTracker()
+        t.onCorrectionUndone("YOKO", job)
+        t.endReworking()
+        assertNull(t.subjectWord)
+        assertEquals("YOKO", t.openWord)
+        t.onKeptAsTyped("YOKO")
+        t.onDeletedIntoWord("YOKO")
+        assertTrue(t.isReworking)
+        t.endReworking()
+        assertFalse(t.isReworking)
+    }
+
+    @Test
+    fun `R7-S1 a backspace on empty text or on text ending in white space ends the editing`() {
+        for (left in listOf("", "Ich sage ", "Ich sage\n")) {
+            val t = DictionaryPromptTracker()
+            t.onKeptAsTyped("YOKO")
+            t.onDeletedIntoWord("YOKO") // reworking now
+            assertTrue(t.isReworking)
+            assertNull(t.onDeletedIntoWord(left))
+            assertFalse(t.isReworking, "left the word behind: '$left'")
+            val u = DictionaryPromptTracker()
+            u.onCorrectionUndone("YOKO", job)
+            assertNull(u.onDeletedIntoWord(left))
+            assertNull(u.subjectWord, "subject ends too: '$left'")
+        }
+    }
+
+    @Test
+    fun `R7-S1 a backspace inside the word being reworked keeps the state`() {
+        val t = DictionaryPromptTracker()
+        t.onKeptAsTyped("YOKO")
+        t.onDeletedIntoWord("Ich YOKO")
+        assertNull(t.onDeletedIntoWord("Ich YOK"))
+        assertNull(t.onDeletedIntoWord("Ich YO"))
+        assertTrue(t.isReworking)
+    }
+
+    @Test
+    fun `R7-S3 the word has to stand alone, a longer word with the same ending is not it`() {
+        val t = DictionaryPromptTracker()
+        t.onKeptAsTyped("lich")
+        assertNull(t.onDeletedIntoWord("Das ist freundlich"))
+        assertEquals("lich", t.openWord)
+        assertFalse(t.isReworking)
+        assertNotNull(t.onDeletedIntoWord("Das ist lich"))
+        val u = DictionaryPromptTracker()
+        u.onKeptAsTyped("lich")
+        assertNotNull(u.onDeletedIntoWord("lich"), "start of the text counts as a boundary")
+        val v = DictionaryPromptTracker()
+        v.onKeptAsTyped("lich")
+        assertNotNull(v.onDeletedIntoWord("(lich"), "punctuation counts as a boundary")
+    }
+
+    @Test
+    fun `R7-S5a with two remembered corrections only the edited word is forgotten`() {
+        val t = DictionaryPromptTracker()
+        t.onSilentCorrection("YOKO", "X")
+        t.onSilentCorrection("FABZ", "Y")
+        t.onCorrectionUndone("YOKO", job)
+        assertNotNull(t.onDeletedIntoWord("YOKO"))
+        assertFalse(t.shouldKeepAsTyped("YOKO"))
+        assertTrue(t.shouldKeepAsTyped("FABZ"), "the other correction must stay remembered")
+    }
 }

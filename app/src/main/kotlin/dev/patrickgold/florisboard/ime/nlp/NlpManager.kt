@@ -48,6 +48,9 @@ import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.lib.util.NetworkUtils
 import dev.patrickgold.florisboard.subtypeManager
+import dev.patrickgold.florisboard.lib.devtools.flogError
+import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptRework
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -586,16 +589,27 @@ class NlpManager(context: Context) {
     fun shouldKeepAsTyped(typedWord: String): Boolean =
         dictionaryPromptGate().keepAsTyped && dictionaryPromptTracker.shouldKeepAsTyped(typedWord)
 
-    /** Trigger A: the correction that replaced [replaced] was taken back. */
-    fun onCorrectionUndone(replaced: String) {
-        if (!dictionaryPromptGate().askQuestion) return
-        dictionaryPromptTracker.onCorrectionUndone(replaced)?.let { openDictionaryPrompt(it) }
+    /**
+     * Trigger A: the correction that replaced [replaced] was taken back, and [learn] is the job that
+     * counted the restored word. The word is remembered whenever the gate lets the word be kept as typed
+     * (so editing it can take the count back, also with the switch off); the question is shown only when
+     * the switch is on too ([DictionaryPromptRework.undoPlan]). Nothing is remembered in a private session.
+     */
+    fun onCorrectionUndone(replaced: String, learn: Deferred<LearnTrace?>? = null) {
+        val plan = DictionaryPromptRework.undoPlan(dictionaryPromptGate())
+        if (!plan.remember) return
+        val token = learn?.let { RestoredCount(replaced.trim(), it) }
+        dictionaryPromptTracker.onCorrectionUndone(replaced, token, plan.ask)?.let { openDictionaryPrompt(it) }
     }
 
-    /** Trigger B, the question: [typedWord] was typed again and left uncorrected. */
+    /** What trigger A counted for [word], handed to the tracker and back with the editing of the word. */
+    class RestoredCount(val word: String, val job: Deferred<LearnTrace?>)
+
+    /** Trigger B: [typedWord] was typed again and left uncorrected; asked about only with the switch on. */
     fun onKeptAsTyped(typedWord: String) {
-        if (!dictionaryPromptGate().askQuestion) return
-        dictionaryPromptTracker.onKeptAsTyped(typedWord)?.let { openDictionaryPrompt(it) }
+        val gate = dictionaryPromptGate()
+        if (!gate.keepAsTyped) return
+        dictionaryPromptTracker.onKeptAsTyped(typedWord, ask = gate.askQuestion)?.let { openDictionaryPrompt(it) }
     }
 
     /**
@@ -614,14 +628,28 @@ class NlpManager(context: Context) {
      * their normal behaviour. The state ends here in every case.
      */
     fun consumeReworkedWord(word: String): Boolean =
-        dictionaryPromptTracker.consumeReworking(word) && dictionaryPromptGate().keepAsTyped
+        DictionaryPromptRework.leavesReworkedWordAlone(
+            consumed = dictionaryPromptTracker.consumeReworking(word),
+            gate = dictionaryPromptGate(),
+        )
+
+    /** True when a backspace may concern the word of a question or of a taken-back correction. */
+    val dictionaryPromptWatchesBackspace: Boolean
+        get() = dictionaryPromptTracker.isWatching
+
+    /** True while the word of a question (or of a taken-back correction) is being edited. */
+    val isReworkingDictionaryPromptWord: Boolean
+        get() = dictionaryPromptTracker.isReworking
+
+    /** Whatever else ends the editing of that word: a tapped suggestion, a dictation, a cursor jump. */
+    fun endReworkingDictionaryPromptWord() = dictionaryPromptTracker.endReworking()
 
     /**
      * The question for the word that came out of editing. Unlike a retyped word it has not necessarily
      * been replaced before, so the main dictionary is consulted too: a known word is not asked about.
      */
     fun onReworkedWordFinished(word: String) {
-        if (!dictionaryPromptGate().askQuestion) return
+        if (!DictionaryPromptRework.asksAboutReworkedWord(dictionaryPromptGate())) return
         dictionaryPromptTracker.onKeptAsTyped(word)?.let { openDictionaryPrompt(it, checkAllDictionaries = true) }
     }
 
@@ -649,7 +677,7 @@ class NlpManager(context: Context) {
 
     private fun openDictionaryPrompt(word: String, checkAllDictionaries: Boolean = false) {
         if (!WordLearningGate.isLearnableForm(word)) {
-            dictionaryPromptTracker.close()
+            dictionaryPromptTracker.closeQuestion()
             _dictionaryPrompt.value = null
             return
         }
@@ -669,8 +697,9 @@ class NlpManager(context: Context) {
                 if (!dictionaryPromptTracker.isCurrent(word, generation)) return@launch
                 if (known) {
                     // A newer question replaces the one on screen, so it must not linger when the
-                    // newer word turns out to be known already.
-                    dictionaryPromptTracker.close()
+                    // newer word turns out to be known already. Only the question goes: the word may
+                    // still be taken back (R7-S2).
+                    dictionaryPromptTracker.closeQuestion()
                     _dictionaryPrompt.value = null
                     return@launch
                 }
@@ -746,28 +775,37 @@ class NlpManager(context: Context) {
         val subtype = subtypeManager.activeSubtype
         val isPrivate = keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted()
         return scope.async {
-            val provider = getSuggestionProvider(subtype) as? LearningProvider ?: return@async null
-            val outcome = provider.learnTypedWord(
-                subtype = subtype,
-                word = word,
-                origin = origin,
-                tapPoints = tapPoints,
-                isPrivateSession = isPrivate,
-                weight = weight,
-                trustedByUser = trustedByUser,
-            )
-            if (!outcome.learned) return@async null
-            val inserted = if (outcome.readyForPromotion) promoteLearnedWord(subtype, outcome) else null
-            // From the second sighting the word may appear in the strip, so the suggestions standing on
-            // screen are now out of date for the word that is about to be typed next.
-            suggest(subtype, editorInstance.activeContent)
-            LearnTrace(
-                word = outcome.word,
-                weight = weight,
-                // Only a promotion that this very count caused, and that created the dictionary entry
-                // itself, may be undone later; anything else was there before (E8b).
-                promotedByThisCount = outcome.liftedByThisCount && inserted == true,
-            )
+            // An exception must neither vanish inside the Deferred (the normal path never awaits it) nor
+            // be thrown again by await() in the withdrawal (R7-S4): it goes to the log, the job yields null.
+            try {
+                val provider = getSuggestionProvider(subtype) as? LearningProvider ?: return@async null
+                val outcome = provider.learnTypedWord(
+                    subtype = subtype,
+                    word = word,
+                    origin = origin,
+                    tapPoints = tapPoints,
+                    isPrivateSession = isPrivate,
+                    weight = weight,
+                    trustedByUser = trustedByUser,
+                )
+                if (!outcome.learned) return@async null
+                val inserted = if (outcome.readyForPromotion) promoteLearnedWord(subtype, outcome) else null
+                // From the second sighting the word may appear in the strip, so the suggestions standing on
+                // screen are now out of date for the word that is about to be typed next.
+                suggest(subtype, editorInstance.activeContent)
+                LearnTrace(
+                    word = outcome.word,
+                    weight = weight,
+                    // Only a promotion that this very count caused, and that created the dictionary entry
+                    // itself, may be undone later; anything else was there before (E8b).
+                    promotedByThisCount = LearnedWordWithdrawal.promotedByThisCount(outcome.liftedByThisCount, inserted),
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                flogError { "learnFinishedWord failed: $e" }
+                null
+            }
         }
     }
 
@@ -783,8 +821,11 @@ class NlpManager(context: Context) {
      * would otherwise race. Does nothing when [learn] wrote nothing (incognito, password field, learning
      * off, word refused by the gate) or is for another word, and writes nothing in a private session.
      */
-    fun withdrawRestoredCount(learn: Deferred<LearnTrace?>?, word: String) {
-        if (learn == null) return
+    fun withdrawRestoredCount(reworking: DictionaryPromptTracker.Reworking) {
+        val restored = reworking.token as? RestoredCount
+        if (!DictionaryPromptRework.withdrawsCount(reworking, restored?.word)) return
+        val learn = restored?.job ?: return
+        val word = reworking.word
         if (keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted()) return
         val subtype = subtypeManager.activeSubtype
         scope.launch {

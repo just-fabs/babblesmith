@@ -17,6 +17,7 @@
 package dev.patrickgold.florisboard.ime.nlp
 
 import android.icu.text.BreakIterator
+import dev.patrickgold.florisboard.ime.dictionary.LearnedWordWithdrawal
 import dev.patrickgold.florisboard.ime.core.Subtype
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
@@ -391,7 +392,7 @@ interface LearningProvider {
     /**
      * Takes [weight] back off the count of [word] (E8b: a correction was taken back and the restored word
      * then edited, so the double count was a mistake). Never touches a promoted row unless
-     * [promotedByThisCount]; see [dev.patrickgold.florisboard.ime.dictionary.LearnedWordWithdrawal].
+     * [promotedByThisCount]; see [LearnedWordWithdrawal].
      * Nothing to do by default.
      */
     suspend fun withdrawLearnedCount(
@@ -399,8 +400,8 @@ interface LearningProvider {
         word: String,
         weight: Int,
         promotedByThisCount: Boolean,
-    ): dev.patrickgold.florisboard.ime.dictionary.LearnedWordWithdrawal.Decision =
-        dev.patrickgold.florisboard.ime.dictionary.LearnedWordWithdrawal.Decision.Nothing
+    ): LearnedWordWithdrawal.Decision =
+        LearnedWordWithdrawal.Decision.Nothing
 
     /**
      * The personal dictionary changed underneath the provider — drop whatever it cached from it.
