@@ -745,7 +745,10 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // E8, trigger B: a word the user already saw replaced and now typed again by hand is left as typed
         // (not auto-corrected a second time) and is learned like any other typed word; the dictionary
         // question is raised for it separately, via onKeptAsTyped, subject to the gate.
-        val keepAsTyped = nlpManager.shouldKeepAsTyped(typed)
+        // E8b: the first word finished after the user deleted into the word of a question is treated the
+        // same way, and the question follows it ([onReworkedWordFinished]).
+        val reworked = nlpManager.consumeReworkedWord(typed)
+        val keepAsTyped = reworked || nlpManager.shouldKeepAsTyped(typed)
         val candidate = if (keepAsTyped) null else nlpManager.getAutoCommitCandidate(typed)
         val plan = EndOfWordPlan.of(keepAsTyped = keepAsTyped, hasCorrection = candidate != null)
         if (plan.correct && candidate != null) {
@@ -756,7 +759,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             // Also for a word that is kept and asked about: it is one more ordinary sighting, not the
             // trusted path that the take-back of a correction (undoAutoCorrection) uses.
             if (plan.learnNormally) offerFinishedWordForLearning()
-            if (plan.askQuestion) nlpManager.onKeptAsTyped(typed)
+            if (plan.askQuestion) {
+                if (reworked) nlpManager.onReworkedWordFinished(typed) else nlpManager.onKeptAsTyped(typed)
+            }
         }
         TouchTrace.reset() // word boundary (issue #242)
         return candidate
@@ -1197,6 +1202,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // And straight after an auto-correction it puts the typed word back (issue #295), which is the
         // fastest way out of a correction you did not want. A second one then deletes normally.
         if (undoAutoCorrection()) return
+        // E8b: deleting into the word a question stands for withdraws the question; the word that comes
+        // out of the editing is the one to ask about. Not for a selection: that deletes the selection.
+        if (!editorInstance.activeContent.selection.isSelectionMode) {
+            nlpManager.onDeletedIntoDictionaryPromptWord(editorInstance.activeContent.textBeforeSelection)
+        }
         // Keep the tap evidence aligned with the word: a single-character backspace drops the last tap,
         // anything coarser (a whole word) invalidates the trace entirely (issue #242).
         if (unit == OperationUnit.CHARACTERS) {

@@ -595,6 +595,33 @@ class NlpManager(context: Context) {
         dictionaryPromptTracker.onKeptAsTyped(typedWord)?.let { openDictionaryPrompt(it) }
     }
 
+    /**
+     * Backspace with [textBeforeCursor] in front of the cursor. When it deletes into the word a standing
+     * question is about, the question goes off the screen at once (the word is being edited) and the next
+     * finished word takes over; see [DictionaryPromptTracker.onDeletedIntoWord].
+     */
+    fun onDeletedIntoDictionaryPromptWord(textBeforeCursor: CharSequence): DictionaryPromptTracker.Reworking? =
+        synchronized(dictionaryPromptTracker) {
+            dictionaryPromptTracker.onDeletedIntoWord(textBeforeCursor)?.also { _dictionaryPrompt.value = null }
+        }
+
+    /**
+     * The first word finished after the user edited the word of a question: true when it must be left as
+     * typed (not auto-corrected). Same gate as for a retyped word, so incognito and password fields keep
+     * their normal behaviour. The state ends here in every case.
+     */
+    fun consumeReworkedWord(word: String): Boolean =
+        dictionaryPromptTracker.consumeReworking(word) && dictionaryPromptGate().keepAsTyped
+
+    /**
+     * The question for the word that came out of editing. Unlike a retyped word it has not necessarily
+     * been replaced before, so the main dictionary is consulted too: a known word is not asked about.
+     */
+    fun onReworkedWordFinished(word: String) {
+        if (!dictionaryPromptGate().askQuestion) return
+        dictionaryPromptTracker.onKeptAsTyped(word)?.let { openDictionaryPrompt(it, checkAllDictionaries = true) }
+    }
+
     /** A word was finished; a standing question lapses after [DictionaryPromptTracker.QUESTION_LIFETIME_WORDS]. */
     fun onWordFinishedForDictionaryPrompt(word: String) {
         if (dictionaryPromptTracker.onWordFinished(word)) _dictionaryPrompt.value = null
@@ -617,7 +644,7 @@ class NlpManager(context: Context) {
         }
     }
 
-    private fun openDictionaryPrompt(word: String) {
+    private fun openDictionaryPrompt(word: String, checkAllDictionaries: Boolean = false) {
         if (!WordLearningGate.isLearnableForm(word)) {
             dictionaryPromptTracker.close()
             _dictionaryPrompt.value = null
@@ -629,7 +656,9 @@ class NlpManager(context: Context) {
             val dao = DictionaryManager.default().florisUserDictionaryDao()
             val known = dao == null || runCatching {
                 dao.queryExactFuzzyLocale(word, subtype.primaryLocale).isNotEmpty()
-            }.getOrDefault(true)
+            }.getOrDefault(true) || (checkAllDictionaries && runCatching {
+                spell(subtype, word, emptyList(), emptyList(), 0).isValidWord
+            }.getOrDefault(false))
             // The question may have been answered, expired or reset while the lookup ran.
             // Check and set under the tracker's lock, so a reset (new field, new language) cannot slip in
             // between and leave a question from the old field on screen.

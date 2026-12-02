@@ -22,6 +22,9 @@ package dev.patrickgold.florisboard.ime.nlp.latin
  *  - A: backspace right after the silent correction ([onCorrectionUndone]);
  *  - B: the same word is typed by hand again in the same field ([shouldKeepAsTyped], [onKeptAsTyped]).
  *
+ * A third thing can happen to a standing question: the user deletes into its word and finishes it by
+ * hand ([onDeletedIntoWord], [consumeReworking]). The question then moves on to whatever word comes out.
+ *
  * Thread-safe, because the keyboard thread feeds it and the answer comes back from the UI.
  */
 class DictionaryPromptTracker {
@@ -30,6 +33,8 @@ class DictionaryPromptTracker {
     private val recent = ArrayDeque<Correction>()
     private val declined = HashSet<String>()
     private var open: String? = null
+    private var openFromUndo = false
+    private var reworking = false
     private var wordsSinceOpen = 0
     private var generation = 0
 
@@ -44,6 +49,13 @@ class DictionaryPromptTracker {
     /** True when the question about [word] is still the standing one and no [reset] happened since [gen]. */
     @Synchronized
     fun isCurrent(word: String, gen: Int): Boolean = gen == generation && open == word
+
+    /** What [onDeletedIntoWord] found: the word that is being edited and whether it came from trigger A. */
+    data class Reworking(val word: String, val undoneCorrection: Boolean)
+
+    /** True from [onDeletedIntoWord] until the next finished word, [close] or [reset]. */
+    val isReworking: Boolean
+        @Synchronized get() = reworking
 
     /** The word the standing question is about, or null when none is open. */
     val openWord: String?
@@ -65,7 +77,7 @@ class DictionaryPromptTracker {
 
     /** Trigger A: the correction was taken back. Returns the word to ask about, or null for no question. */
     @Synchronized
-    fun onCorrectionUndone(replaced: String): String? = openFor(replaced.trim())
+    fun onCorrectionUndone(replaced: String): String? = openFor(replaced.trim(), fromUndo = true)
 
     /**
      * Trigger B, the check: [typedWord] is exactly (case included) a word one of the last corrections
@@ -78,7 +90,36 @@ class DictionaryPromptTracker {
 
     /** Trigger B, the question: call after [shouldKeepAsTyped] said yes and the word was left alone. */
     @Synchronized
-    fun onKeptAsTyped(typedWord: String): String? = openFor(typedWord.trim())
+    fun onKeptAsTyped(typedWord: String): String? = openFor(typedWord.trim(), fromUndo = false)
+
+    /**
+     * Backspace pressed while the text before the cursor is [textBeforeCursor]. When a question stands
+     * and that text ends with its word, a letter of the word is about to go: the question is withdrawn,
+     * the word no longer counts as replaced a moment ago, and the next finished word is the one to ask
+     * about ([consumeReworking]). Returns what was withdrawn, or null when this backspace is none of our
+     * business (no question, or the cursor is not at the end of its word).
+     */
+    @Synchronized
+    fun onDeletedIntoWord(textBeforeCursor: CharSequence): Reworking? {
+        val word = open ?: return null
+        if (!textBeforeCursor.endsWith(word)) return null
+        val result = Reworking(word = word, undoneCorrection = openFromUndo)
+        recent.removeAll { it.replaced == word }
+        close()
+        reworking = true
+        return result
+    }
+
+    /**
+     * A word has been finished. True when it is the first one since [onDeletedIntoWord]: it must be left
+     * as typed, and the question is for it. Ends the state either way; a blank word does not count.
+     */
+    @Synchronized
+    fun consumeReworking(word: String): Boolean {
+        if (word.isBlank() || !reworking) return false
+        reworking = false
+        return true
+    }
 
     /**
      * Counts a finished word. Returns true when that was the [QUESTION_LIFETIME_WORDS]th since the
@@ -105,6 +146,8 @@ class DictionaryPromptTracker {
     @Synchronized
     fun close() {
         open = null
+        openFromUndo = false
+        reworking = false
         wordsSinceOpen = 0
     }
 
@@ -119,9 +162,10 @@ class DictionaryPromptTracker {
         close()
     }
 
-    private fun openFor(word: String): String? {
+    private fun openFor(word: String, fromUndo: Boolean): String? {
         if (word.isEmpty() || word in declined) return null
         open = word
+        openFromUndo = fromUndo
         wordsSinceOpen = 0
         return word
     }
