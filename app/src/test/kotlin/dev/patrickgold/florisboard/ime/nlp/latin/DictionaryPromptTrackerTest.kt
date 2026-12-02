@@ -243,6 +243,7 @@ class DictionaryPromptTrackerTest {
             val t = DictionaryPromptTracker()
             t.onKeptAsTyped("YOKO")
             t.onDeletedIntoWord("YOKO")
+            assertTrue(t.isReworking)
             end(t)
             assertFalse(t.isReworking)
             assertFalse(t.consumeReworking("YOLO"))
