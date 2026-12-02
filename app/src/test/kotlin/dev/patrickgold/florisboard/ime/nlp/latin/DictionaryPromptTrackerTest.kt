@@ -314,7 +314,7 @@ class DictionaryPromptTrackerTest {
     fun `token and subject end with close, reset and the next finished word`() {
         for (end in listOf<(DictionaryPromptTracker) -> Unit>({ it.close() }, { it.reset() }, { it.onWordFinished("next") })) {
             val t = DictionaryPromptTracker()
-            t.onCorrectionUndone("YOKO", job)
+            t.onCorrectionUndone("YOKO", job, ask = false) // no question, so only the subject can match
             end(t)
             assertNull(t.subjectWord)
             assertNull(t.onDeletedIntoWord("YOKO"))
