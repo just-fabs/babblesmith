@@ -608,6 +608,10 @@ private val ENUM_DISPLAY_ENTRIES = mapOf<Pair<KClass<*>, String>, @Composable ()
                 label = stringRes(R.string.enum__swipe_action__no_action),
             )
             entry(
+                key = SwipeAction.ACCEPT_FIRST_SUGGESTION,
+                label = stringRes(R.string.enum__swipe_action__accept_first_suggestion),
+            )
+            entry(
                 key = SwipeAction.CYCLE_TO_PREVIOUS_KEYBOARD_MODE,
                 label = stringRes(R.string.enum__swipe_action__cycle_to_previous_keyboard_mode),
             )

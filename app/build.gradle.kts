@@ -83,8 +83,10 @@ configure<ApplicationExtension> {
         // incompatible on every emulator image, which rules out rehearsing a purchase on a throwaway
         // account. Real users pay nothing for it — the bundle is split per architecture, so a phone
         // only ever downloads the libraries it can run. See tools/fetch-sherpa-onnx.sh.
+        // fabs-pad: only arm64-v8a is built since 03.12.2026; the text above describes the original three.
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            // fabs-pad: nur arm64 (Entscheidung 03.12.2026); Original: arm64-v8a, armeabi-v7a, x86_64
+            abiFilters += listOf("arm64-v8a")
         }
 
         buildConfigField("String", "BUILD_COMMIT_HASH", "\"${getGitCommitHash().get()}\"")
@@ -264,6 +266,7 @@ dependencies {
     //                       under assets/mlkit-google-ocr-models/ to 1.28 MB
     //   installed ~12.6 MB — the .so is stored uncompressed and page-aligned (11.06 MB) plus 1.49 MB
     //                       of models. armeabi-v7a is 6.78 MB, x86_64 11.63 MB.
+    // fabs-pad: only arm64-v8a is built now; the armeabi-v7a and x86_64 figures are the original's.
     // Next to the 26 MB of libonnxruntime.so this app already ships, and play-services-base/-basement
     // already come in via play-services-wearable.
     implementation(libs.mlkit.text.recognition)
@@ -317,7 +320,8 @@ val verifySherpaOnnxLibs by tasks.registering {
         // Must match the abiFilters above. A missing ABI here would not fail the build — it would
         // produce a split for that architecture carrying no sherpa-onnx at all, which installs
         // happily and then dies the first time on-device transcription or the VAD is touched.
-        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64")) {
+        // fabs-pad: nur arm64 (Entscheidung 03.12.2026)
+        for (abi in listOf("arm64-v8a")) {
             add(projectDir.file("src/main/jniLibs/$abi/libonnxruntime.so").asFile)
             add(projectDir.file("src/main/jniLibs/$abi/libonnxruntime4j_jni.so").asFile)
             add(projectDir.file("src/main/jniLibs/$abi/libsherpa-onnx-jni.so").asFile)

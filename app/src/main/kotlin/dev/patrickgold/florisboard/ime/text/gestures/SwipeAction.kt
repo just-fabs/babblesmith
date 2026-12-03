@@ -53,5 +53,7 @@ enum class SwipeAction {
     SWITCH_TO_PREV_KEYBOARD,
     TOGGLE_COMPACT_LAYOUT,
     TOGGLE_SMARTBAR_VISIBILITY,
-    UNDO;
+    UNDO,
+    // Takes the strip's main word suggestion (E11); executed in KeyboardManager, not as a key.
+    ACCEPT_FIRST_SUGGESTION;
 }

@@ -56,11 +56,17 @@ object TrigramCatalog {
      * tables are all in the APK, and someone who types English on a fresh phone with no connection
      * gets the finished engine rather than a version of it that improves later. It costs 1.8 MB of
      * download size once, against 1.8 MB fetched by nearly every user anyway.
+     * fabs-pad: German is bundled too since 03.12.2026 (see [BUNDLED]).
      */
-    val BUNDLED = setOf("en")
+    // fabs-pad: Deutsch fest in der APK (Entscheidung 03.12.2026). Original: setOf("en"); die de-Zeile in `all` fehlt mit Absicht
+    // (gebündelte Sprachen stehen nicht im Katalog, sonst würde sie trotzdem geladen). Quelle der Datei:
+    // de_trigrams_100k.txt, 1986190 Bytes, sha256
+    // e7e5b18a10e2eeecbcb43b4002d3583fc8960705abab135b6adbb5bd59ba2e89
+    val BUNDLED = setOf("en", "de")
 
     /**
      * Every downloadable language; English is absent because it is bundled, see [BUNDLED]. A language
+     * fabs-pad: German is absent as well.
      * missing from both simply has no second word of context: [NgramIndex.EMPTY] answers nothing, the
      * prediction falls back to the bigram table, and the keyboard behaves exactly as it did before this
      * existed — which is what made it safe to add these one pipeline run at a time.
@@ -77,7 +83,6 @@ object TrigramCatalog {
         TrigramDict("ca", "$REL/ca_trigrams_100k.txt", 1860166, "aad58ab68d1ccbf6e278e24083be4640749538146196c2ba58382d4ff34393af"),
         TrigramDict("cs", "$REL/cs_trigrams_100k.txt", 2027202, "67ad3d96b4a7a2c0311db34e26bbb2541d2b182b2df38ce3215c439d848cb5aa"),
         TrigramDict("da", "$REL/da_trigrams_100k.txt", 1863315, "bcd6ad0a35613087ed6dd387f91c21bc2768f6b6ac92dbb57dda529237c5706d"),
-        TrigramDict("de", "$REL/de_trigrams_100k.txt", 1986190, "e7e5b18a10e2eeecbcb43b4002d3583fc8960705abab135b6adbb5bd59ba2e89"),
         TrigramDict("el", "$REL/el_trigrams_100k.txt", 3420631, "d2a47de1dc7b87d0b4d674c50e494b24cfa0803aeb809be7798405c0a8e1b216"),
         TrigramDict("eo", "$REL/eo_trigrams_100k.txt", 1931420, "de90216ad47d9ddf457fdd467f0a1349f0b2bf9a145ec2767003ca746b5cbf96"),
         TrigramDict("es", "$REL/es_trigrams_100k.txt", 1920598, "d1648461324fb76cf3cfe18f39a5358fc0fc6a19096cfebd2bcb861c9d9e9f14"),

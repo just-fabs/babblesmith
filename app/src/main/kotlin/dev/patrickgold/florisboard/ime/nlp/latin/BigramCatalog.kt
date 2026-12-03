@@ -16,6 +16,8 @@ package dev.patrickgold.florisboard.ime.nlp.latin
  * removed alongside the glide-typing dictionary (same trigger: adding/removing an input language), so the
  * device never holds bigram data for languages the user doesn't use.
  *
+ * fabs-pad: German ships bundled as well since 03.12.2026; read "English" below as "English and German".
+ *
  * English ships bundled in the APK ([ime/dict/en_bigrams.txt]); every other language is downloaded on
  * demand. Data is generated from the Leipzig Corpora Collection (wortschatz-leipzig.de, CC BY) by
  * `tools/glide-dict/generate_ngrams.py`, which also writes that language's trigram table; paste the
@@ -54,7 +56,11 @@ object BigramCatalog {
     const val REL = "https://github.com/DevEmperor/DictateKeyboard/releases/download/bigram-dicts-v1"
 
     /** Languages whose bigram file ships in the APK ([ime/dict/<lang>_bigrams.txt]) — never downloaded/deleted. */
-    val BUNDLED = setOf("en")
+    // fabs-pad: Deutsch fest in der APK (Entscheidung 03.12.2026). Original: setOf("en"); die de-Zeile in `all` fehlt mit Absicht
+    // (gebündelte Sprachen stehen nicht im Katalog, sonst würde sie trotzdem geladen). Quelle der Datei:
+    // de_bigrams_150k.txt, 2479539 Bytes, sha256
+    // f86806430c7293d2b7d5fefadeec920d865f74c725b7087c44f6bff01ba22ae3
+    val BUNDLED = setOf("en", "de")
 
     val all: List<BigramDict> = listOf(
         BigramDict("af", "$REL/af_bigrams_150k.txt", 2224272, "9a1f2a3459617dfac8c68bcc96c568a4b674ccf2d9490dc1444fd85a094c6931"),
@@ -64,7 +70,6 @@ object BigramCatalog {
         BigramDict("ca", "$REL/ca_bigrams_150k.txt", 2337008, "295bc7246c996b1ddff9d9e95bf4eac605682c9e33b842a7cdbc81469b322b93"),
         BigramDict("cs", "$REL/cs_bigrams_150k.txt", 2443020, "b6c732b3d59a70cd2f7246b487934726d39a6aa187bc17d1fdc5cf89dc3108a5"),
         BigramDict("da", "$REL/da_bigrams_150k.txt", 2372283, "7a2275ae478c99407f8d6b9a33f34520412c521fdcb3cf4b1af2d0c318fe3dd2"),
-        BigramDict("de", "$REL/de_bigrams_150k.txt", 2479539, "f86806430c7293d2b7d5fefadeec920d865f74c725b7087c44f6bff01ba22ae3"),
         BigramDict("el", "$REL/el_bigrams_150k.txt", 4103910, "ae39b9a55ac121fa5c24f585fcc6b98b31e12f8254ee77b6950de61a9873ea66"),
         BigramDict("eo", "$REL/eo_bigrams_150k.txt", 2392708, "e0e86a4b4d279b0552f087cb70f6174b4c945fcd63c87d2ee85592b1ed3f06a4"),
         BigramDict("es", "$REL/es_bigrams_150k.txt", 2390341, "2760f1b379ae8c153ce0aeed6975f8527ce4aa3e9830805178cb02dcbd3c2079"),

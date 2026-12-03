@@ -1035,6 +1035,7 @@
     <string name="enum__swipe_action__delete_characters_precisely" comment="Enum value label">Zeichen einzeln löschen</string>
     <string name="enum__swipe_action__delete_word" comment="Enum value label">Löscht ganze Wörter</string>
     <string name="enum__swipe_action__delete_words_precisely" comment="Enum value label">Ganzes Wort löschen</string>
+    <string name="enum__swipe_action__accept_first_suggestion" comment="Enum value label">Ersten Vorschlag übernehmen</string>
     <string name="enum__swipe_action__hide_keyboard" comment="Enum value label">Tastatur ausblenden</string>
     <string name="enum__swipe_action__insert_space" comment="Enum value label">Leerzeichen einfügen</string>
     <string name="enum__swipe_action__move_cursor_up" comment="Enum value label">Cursor nach oben bewegen</string>

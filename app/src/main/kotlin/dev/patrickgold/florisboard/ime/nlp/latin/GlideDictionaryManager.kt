@@ -78,6 +78,7 @@ object GlideDictionaryManager {
         // The trigram file (issue #334) rides along on the same trigger. It has no bundled languages —
         // English included — because unlike the bigram table it feeds nothing but suggestions, so a
         // language it has not reached yet simply predicts the way it did before.
+        // fabs-pad: German is bundled for trigrams since 03.12.2026 and is not downloaded either.
         val needTrigram = trigramSpec != null && !trigramInstalled(context, code)
         // Files installed before checksums were recorded, checked once in the background (see verifyOnce).
         val unverified = listOfNotNull(

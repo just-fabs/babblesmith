@@ -358,12 +358,14 @@ class NlpManager(context: Context) {
         }
         val reqTime = SystemClock.uptimeMillis()
         val word = content.composingText.toString()
+        val tail = acceptTail(content.textBeforeSelection)
         suggestJob?.cancel()
         suggestJob = scope.launch {
             val candidates = computeSuggestions(subtype, content)
             internalSuggestionsGuard.withLock {
                 if (internalSuggestions.first < reqTime) {
                     suggestionsWord = word
+                    internalStamp = SuggestionStamp(tail, stampCounter.incrementAndGet())
                     internalSuggestions = reqTime to candidates
                 }
             }
@@ -377,6 +379,22 @@ class NlpManager(context: Context) {
      */
     @Volatile
     private var suggestionsWord: String? = null
+
+    /**
+     * What a published list was computed for (fabs-pad, R9-S1): the text before the cursor at that time and a
+     * counter that grows with every new list. [tail] is null for a list that belongs to no typed text
+     * (a glide's alternatives, a clear). The space-bar swipe up only takes a list whose tail matches the text now,
+     * and only once per [version].
+     */
+    data class SuggestionStamp(val tail: String?, val version: Int)
+
+    private val stampCounter = java.util.concurrent.atomic.AtomicInteger(0)
+    private var internalStamp = SuggestionStamp(null, 0)
+
+    /** The stamp of the list in [activeCandidates]; written just before it, read by the swipe. */
+    @Volatile
+    var activeStamp: SuggestionStamp = SuggestionStamp(null, 0)
+        private set
 
     /**
      * The candidates for a keyboard-internal field (issue #424) — the translate bar or one of the searches —
@@ -480,6 +498,7 @@ class NlpManager(context: Context) {
         holdNextSuggest = holdNext
         runBlocking {
             suggestionsWord = null
+            internalStamp = SuggestionStamp(null, stampCounter.incrementAndGet())
             internalSuggestions = reqTime to if (wanted) suggestions else emptyList()
         }
     }
@@ -488,6 +507,7 @@ class NlpManager(context: Context) {
         val reqTime = SystemClock.uptimeMillis()
         runBlocking {
             suggestionsWord = null
+            internalStamp = SuggestionStamp(null, stampCounter.incrementAndGet())
             internalSuggestions = reqTime to emptyList()
         }
     }
@@ -1011,10 +1031,12 @@ class NlpManager(context: Context) {
                         isAtWordBoundary = spot.isAtWordBoundary,
                     )
                 }
+                activeStamp = SuggestionStamp(ACCEPT_FIELD_TAIL, stampCounter.incrementAndGet())
                 activeCandidates = shown
                 autoExpandCollapseSmartbarActions(shown, null)
                 return@runBlocking
             }
+            var stamp = SuggestionStamp(null, 0)
             val candidates = when {
                 isSuggestionOn() -> mathCandidates().ifEmpty {
                     val content = editorInstance.activeContent
@@ -1022,6 +1044,7 @@ class NlpManager(context: Context) {
                         words = buildList {
                             internalSuggestionsGuard.withLock {
                                 addAll(internalSuggestions.second)
+                                stamp = internalStamp
                             }
                         },
                         clip = clipboardSuggestionProvider.suggest(
@@ -1039,6 +1062,7 @@ class NlpManager(context: Context) {
                 }
                 else -> emptyList()
             }
+            activeStamp = stamp
             activeCandidates = candidates
             autoExpandCollapseSmartbarActions(candidates, NlpInlineAutofill.suggestions.value)
         }

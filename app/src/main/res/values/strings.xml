@@ -1793,6 +1793,7 @@
     <string name="enum__swipe_action__delete_characters_precisely" comment="Enum value label">Delete characters precisely</string>
     <string name="enum__swipe_action__delete_word" comment="Enum value label">Delete word before cursor</string>
     <string name="enum__swipe_action__delete_words_precisely" comment="Enum value label">Delete words precisely</string>
+    <string name="enum__swipe_action__accept_first_suggestion" comment="Enum value label">Accept first suggestion</string>
     <string name="enum__swipe_action__hide_keyboard" comment="Enum value label">Hide keyboard</string>
     <string name="enum__swipe_action__insert_space" comment="Enum value label">Insert space</string>
     <string name="enum__swipe_action__move_cursor_up" comment="Enum value label">Move cursor up</string>

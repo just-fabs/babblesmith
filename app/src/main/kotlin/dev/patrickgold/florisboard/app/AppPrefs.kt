@@ -1310,12 +1310,13 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "gestures__swipe_right",
             default = SwipeAction.NO_ACTION,
         )
-        // Up and down default to a cursor move, where up used to do nothing at all (issue #364): the
+        // Up takes the first suggestion since fabs8 (E11); the cursor move stays one choice away. Down
+        // keeps its cursor move. Both once defaulted to one, where up did nothing at all (issue #364): the
         // vertical glide they switch on is the other half of the one left/right have had all along, and a
         // trackpad that only goes sideways was the complaint that asked for it.
         val spaceBarSwipeUp = enum(
             key = "gestures__space_bar_swipe_up",
-            default = SwipeAction.MOVE_CURSOR_UP,
+            default = SwipeAction.ACCEPT_FIRST_SUGGESTION,
         )
         val spaceBarSwipeDown = enum(
             key = "gestures__space_bar_swipe_down",
