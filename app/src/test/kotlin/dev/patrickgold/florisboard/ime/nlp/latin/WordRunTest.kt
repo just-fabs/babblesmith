@@ -260,4 +260,14 @@ class WordRunTest {
         assertEquals("jannis@example.co.uk", WordRun.trimTrailingPunctuation("jannis@example.co.uk,"))
         assertEquals("hallo", WordRun.trimTrailingPunctuation("hallo"))
     }
+
+    @Test
+    fun `a word retyped after deleting into it is one run from its first letter`() {
+        // E8b: YOKO is taken back, the user deletes " ", "O", "K" and types "LO". The composing region
+        // is derived from the whole text before the cursor each time, so it starts at "Y". Should the
+        // break iterator ever report only "LO" (start 2), the backward walk widens it to the whole word.
+        assertEquals(0, WordRun.runStart("YOLO", 2))
+        assertEquals(6, WordRun.runStart("hallo YOLO", 8))
+        assertEquals(0, WordRun.runStart("YOLO", 0))
+    }
 }

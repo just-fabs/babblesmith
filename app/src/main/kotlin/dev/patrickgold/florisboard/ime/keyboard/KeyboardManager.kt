@@ -62,6 +62,7 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.WordOrigin
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.latin.DictFold
+import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptRework
 import dev.patrickgold.florisboard.ime.nlp.latin.EndOfWordPlan
 import dev.patrickgold.florisboard.ime.nlp.latin.TouchTrace
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
@@ -114,6 +115,12 @@ import org.florisboard.lib.kotlin.collectLatestIn
 
 /** How much of an expanded snippet must still stand before the cursor for the backspace undo (issue #283). */
 private const val TAIL_MATCH_LENGTH = 120
+
+/** How much text before the cursor is read from the app when a word is being reworked (E8b). */
+private const val REWORK_READ_LENGTH = 64
+
+/** How long after a handled key an app cursor move still counts as that key's doing. */
+private const val OWN_KEY_EDIT_WINDOW_MS = 1000L
 
 /**
  * Whether a keystroke belongs to an open in-keyboard search rather than to the app's text field.
@@ -740,12 +747,24 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      * question.
      */
     private fun endOfWord(): SuggestionCandidate? {
-        val typed = editorInstance.activeContent.composingText
+        val composing = editorInstance.activeContent.composingText
+        // E8b (R7-M3): while a word is being reworked the cached content can be stale (a correction that
+        // was taken back is written past it), so the composing text may be a mix of old and new. The word
+        // is then read from the app itself; nothing below writes the stale text back into the field,
+        // because a reworked word is never corrected.
+        val typed = if (nlpManager.isReworkingDictionaryPromptWord) {
+            DictionaryPromptRework.trailingWord(textBeforeCursorFresh()).ifEmpty { composing }
+        } else {
+            composing
+        }
         nlpManager.onWordFinishedForDictionaryPrompt(typed)
         // E8, trigger B: a word the user already saw replaced and now typed again by hand is left as typed
         // (not auto-corrected a second time) and is learned like any other typed word; the dictionary
         // question is raised for it separately, via onKeptAsTyped, subject to the gate.
-        val keepAsTyped = nlpManager.shouldKeepAsTyped(typed)
+        // E8b: the first word finished after the user deleted into the word of a question is treated the
+        // same way, and the question follows it ([onReworkedWordFinished]).
+        val reworked = nlpManager.consumeReworkedWord(typed)
+        val keepAsTyped = DictionaryPromptRework.keepsAsTyped(reworked = reworked, retyped = nlpManager.shouldKeepAsTyped(typed))
         val candidate = if (keepAsTyped) null else nlpManager.getAutoCommitCandidate(typed)
         val plan = EndOfWordPlan.of(keepAsTyped = keepAsTyped, hasCorrection = candidate != null)
         if (plan.correct && candidate != null) {
@@ -756,7 +775,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             // Also for a word that is kept and asked about: it is one more ordinary sighting, not the
             // trusted path that the take-back of a correction (undoAutoCorrection) uses.
             if (plan.learnNormally) offerFinishedWordForLearning()
-            if (plan.askQuestion) nlpManager.onKeptAsTyped(typed)
+            if (plan.askQuestion) {
+                if (reworked) nlpManager.onReworkedWordFinished(typed) else nlpManager.onKeptAsTyped(typed)
+            }
         }
         TouchTrace.reset() // word boundary (issue #242)
         return candidate
@@ -807,6 +828,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // left to take back. [commitAutoCorrection] re-arms it immediately afterwards for its own case.
         pendingAutoCorrection = null
         lastWordCorrection = null
+        // A suggestion the user tapped ends the editing of the word (R7-S1); the automatic correction
+        // is part of typing, not a decision.
+        if (byUser) nlpManager.endReworkingDictionaryPromptWord()
         scope.launch {
             candidate.sourceProvider?.notifySuggestionAccepted(subtypeManager.activeSubtype, candidate)
         }
@@ -1114,6 +1138,15 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
     }
 
+    /**
+     * Up to [REWORK_READ_LENGTH] characters in front of the cursor, asked of the app (R7-M3): the cached
+     * content is not updated by [EditorInstance.replaceTextBeforeCursor], so after a taken-back correction
+     * it can still show the corrected word. Falls back to the cache when the app does not answer.
+     */
+    private fun textBeforeCursorFresh(): String =
+        editorInstance.textBeforeCursorFromEditor(REWORK_READ_LENGTH)
+            ?: editorInstance.activeContent.textBeforeSelection
+
     private fun undoAutoCorrection(): Boolean {
         val correction = pendingAutoCorrection ?: return false
         pendingAutoCorrection = null
@@ -1132,7 +1165,10 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // dictionary word by construction, which is exactly what that reasoning treats as a typo.
         val restored = correction.replaced.trim()
         if (restored.isNotEmpty()) {
-            nlpManager.learnFinishedWord(
+            // The job goes to the tracker (with the word) so that editing this word next can take the
+            // double count back (E8b). The withdrawal awaits it, which is what orders the two writes: the
+            // learning runs on a thread pool, so "launched earlier" would guarantee nothing.
+            val learn = nlpManager.learnFinishedWord(
                 word = restored,
                 origin = WordOrigin.TYPED,
                 tapPoints = null,
@@ -1142,7 +1178,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             // E8, trigger A: offer to keep the restored spelling in the personal dictionary.
             // Not for a pure case change (standalone "i" → "I"): that is no spelling worth keeping.
             if (!correction.replaced.equals(correction.inserted, ignoreCase = true)) {
-                nlpManager.onCorrectionUndone(restored)
+                nlpManager.onCorrectionUndone(restored, learn)
             }
         }
         lastTypedWord = null
@@ -1197,6 +1233,19 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // And straight after an auto-correction it puts the typed word back (issue #295), which is the
         // fastest way out of a correction you did not want. A second one then deletes normally.
         if (undoAutoCorrection()) return
+        // E8b: deleting into the word of a question (or of a correction just taken back) withdraws the
+        // question; the word that comes out of the editing is the one to ask about. Not for a selection:
+        // that deletes the selection. The text is read from the app (R7-M3) and only when there is
+        // something to watch, because that is a round trip to the app.
+        if (DictionaryPromptRework.watchesBackspace(editorInstance.activeContent.selection.isSelectionMode) &&
+            activeInternalField() == null && nlpManager.dictionaryPromptWatchesBackspace
+        ) {
+            // Trigger A only takes the double count back (the restored spelling is being edited, so it
+            // was not the one meant); see DictionaryPromptRework.withdrawsCount.
+            nlpManager.onDeletedIntoDictionaryPromptWord(textBeforeCursorFresh())?.let {
+                nlpManager.withdrawRestoredCount(it)
+            }
+        }
         // Keep the tap evidence aligned with the word: a single-character backspace drops the last tap,
         // anything coarser (a whole word) invalidates the trace entirely (issue #242).
         if (unit == OperationUnit.CHARACTERS) {
@@ -1848,6 +1897,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      * tap itself — and closes the search the same way.
      */
     fun onAppSelectionChanged(oldStart: Int, oldEnd: Int, newStart: Int, newEnd: Int) {
+        // A cursor jump the keyboard did not cause (a tap, a drag in the app) ends the editing of a word
+        // (R7-S1). Own edits are told by time: every key the keyboard handles opens a short window.
+        if ((oldStart != newStart || oldEnd != newEnd) && SystemClock.uptimeMillis() > ownKeyEditUntil) {
+            nlpManager.endReworkingDictionaryPromptWord()
+        }
         if (translateQuery.value != null) {
             translateBar.onSelectionChanged(oldStart, oldEnd, newStart, newEnd)
             return
@@ -1857,6 +1911,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         if (SystemClock.uptimeMillis() < searchOwnEditUntil) return
         closeSearchesForApp()
     }
+
+    /** Until when a moving app cursor is the effect of a key the keyboard handled (see [onAppSelectionChanged]). */
+    private var ownKeyEditUntil = 0L
 
     /**
      * Until when a moving app cursor is the keyboard's own doing: an emoji picked from the search goes
@@ -2019,6 +2076,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     }
 
     override fun onInputKeyUp(data: KeyData) = activeState.batchEdit {
+        ownKeyEditUntil = SystemClock.uptimeMillis() + OWN_KEY_EDIT_WINDOW_MS
         // Both undos last exactly one keystroke: anything but a plain backspace lets them go, and the
         // expansion and the correction re-arm themselves further down (issues #283, #295).
         if (data.code != KeyCode.DELETE) {

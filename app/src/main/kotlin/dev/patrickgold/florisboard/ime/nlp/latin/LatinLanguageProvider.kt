@@ -24,6 +24,7 @@ import dev.patrickgold.florisboard.ime.dictionary.DictionaryManager
 import dev.patrickgold.florisboard.ime.editor.EditorContent
 import dev.patrickgold.florisboard.ime.editor.EditorRange
 import dev.patrickgold.florisboard.ime.dictionary.LearnedSnapshot
+import dev.patrickgold.florisboard.ime.dictionary.LearnedWordWithdrawal
 import dev.patrickgold.florisboard.ime.dictionary.LearnedWordsStore
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.nlp.LearnOutcome
@@ -2268,13 +2269,14 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         val entry = LearnedWordsStore.note(appContext, trimmed, folded, lang, weight)
             ?: return LearnOutcome.NOTHING
         val score = WordLearningGate.decayedScore(entry.count, entry.lastUsed, System.currentTimeMillis() / 1000L)
+        val ready = !entry.promoted && WordLearningGate.stageOf(score) == WordLearningGate.Stage.PROMOTED
         return LearnOutcome(
             learned = true,
             word = trimmed,
             lang = lang,
             entryId = entry.id,
-            readyForPromotion = !entry.promoted &&
-                WordLearningGate.stageOf(score) == WordLearningGate.Stage.PROMOTED,
+            readyForPromotion = ready,
+            liftedByThisCount = ready && LearnedWordWithdrawal.liftedByCount(entry.count, weight),
         )
     }
 
@@ -2310,6 +2312,18 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         val key = lowerIndexFor(subtype).fold(word.trim())
         if (key.isEmpty()) return
         LearnedWordsStore.markPromotedByKey(appContext, key, lang)
+    }
+
+    override suspend fun withdrawLearnedCount(
+        subtype: Subtype,
+        word: String,
+        weight: Int,
+        promotedByThisCount: Boolean,
+    ): LearnedWordWithdrawal.Decision {
+        val lang = dictLangFor(subtype) ?: return LearnedWordWithdrawal.Decision.Nothing
+        val key = lowerIndexFor(subtype).fold(WordRun.trimTrailingPunctuation(word.trim()))
+        if (key.isEmpty()) return LearnedWordWithdrawal.Decision.Nothing
+        return LearnedWordsStore.withdraw(appContext, key, lang, weight, promotedByThisCount)
     }
 
     override suspend fun learnWordPair(subtype: Subtype, previousWord: String, word: String) {

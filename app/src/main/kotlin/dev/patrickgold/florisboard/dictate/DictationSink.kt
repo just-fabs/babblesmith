@@ -17,6 +17,7 @@ import dev.patrickgold.florisboard.ime.text.key.KeyCode
 import dev.patrickgold.florisboard.ime.text.key.KeyType
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.keyboardManager
+import dev.patrickgold.florisboard.nlpManager
 
 /**
  * Where a finished dictation/rewording is written, and how the focused field is read. Abstracts the
@@ -134,6 +135,7 @@ class ImeDictationSink(context: Context) : DictationSink {
     private val appContext = context.applicationContext
     private val editorInstance by appContext.editorInstance()
     private val keyboardManager by appContext.keyboardManager()
+    private val nlpManager by appContext.nlpManager()
 
     /**
      * The keyboard's own field that has the keys (issue #424) — the translate bar or a search. The
@@ -143,6 +145,7 @@ class ImeDictationSink(context: Context) : DictationSink {
     private fun field(): KeyboardManager.InternalField? = keyboardManager.activeInternalField()
 
     override fun commitText(text: String, verify: Boolean): Boolean {
+        nlpManager.endReworkingDictionaryPromptWord() // a dictation ends the editing of a word (E8b)
         field()?.let { field ->
             keyboardManager.fieldText(field)?.let { keyboardManager.setFieldText(field, it.insert(text)) }
             keyboardManager.reevaluateInputShiftState()
@@ -225,6 +228,7 @@ class ImeDictationSink(context: Context) : DictationSink {
     }
 
     override fun commitDictationFinal(finalText: String, prevText: String): Boolean {
+        nlpManager.endReworkingDictionaryPromptWord() // a dictation ends the editing of a word (E8b)
         val surface = previewSurface(prevText)
         activePreview = null
         if (surface is PreviewSurface.Field) {

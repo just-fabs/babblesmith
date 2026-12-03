@@ -22,14 +22,28 @@ package dev.patrickgold.florisboard.ime.nlp.latin
  *  - A: backspace right after the silent correction ([onCorrectionUndone]);
  *  - B: the same word is typed by hand again in the same field ([shouldKeepAsTyped], [onKeptAsTyped]).
  *
+ * A third thing can happen to the word of such a trigger: the user deletes into it and finishes it by
+ * hand ([onDeletedIntoWord], [consumeReworking]). The question then moves on to whatever word comes out.
+ *
+ * Two separate things are kept for that (E8b, R7-M2): the *question* (open, shown in the strip; it may
+ * be missing because the switch is off, the word was declined, or the word turned out to be known) and
+ * the *subject* (the word that has just been restored or left as typed, with an opaque token for what
+ * the caller wrote for it). Editing works on the subject, so it does not depend on a question being open.
+ *
  * Thread-safe, because the keyboard thread feeds it and the answer comes back from the UI.
  */
 class DictionaryPromptTracker {
     private data class Correction(val replaced: String, val inserted: String)
 
+    /** The word just restored / left as typed, question or not; [token] belongs to the caller. */
+    private class Subject(val word: String, val fromUndo: Boolean, val token: Any?)
+
     private val recent = ArrayDeque<Correction>()
     private val declined = HashSet<String>()
+    private var subject: Subject? = null
     private var open: String? = null
+    private var openFromUndo = false
+    private var reworking = false
     private var wordsSinceOpen = 0
     private var generation = 0
 
@@ -44,6 +58,24 @@ class DictionaryPromptTracker {
     /** True when the question about [word] is still the standing one and no [reset] happened since [gen]. */
     @Synchronized
     fun isCurrent(word: String, gen: Int): Boolean = gen == generation && open == word
+
+    /**
+     * What [onDeletedIntoWord] found: the word that is being edited, whether it came from trigger A, and
+     * the token handed in with [onCorrectionUndone] (null for trigger B).
+     */
+    data class Reworking(val word: String, val undoneCorrection: Boolean, val token: Any? = null)
+
+    /** True from [onDeletedIntoWord] until the next finished word, [endReworking], [close] or [reset]. */
+    val isReworking: Boolean
+        @Synchronized get() = reworking
+
+    /** True while there is a subject, a question or an editing state, i.e. a backspace may matter. */
+    val isWatching: Boolean
+        @Synchronized get() = subject != null || open != null || reworking
+
+    /** The word that was just restored or left as typed and may be edited next, or null. */
+    val subjectWord: String?
+        @Synchronized get() = subject?.word
 
     /** The word the standing question is about, or null when none is open. */
     val openWord: String?
@@ -63,9 +95,18 @@ class DictionaryPromptTracker {
         while (recent.size > MAX_REMEMBERED) recent.removeFirst()
     }
 
-    /** Trigger A: the correction was taken back. Returns the word to ask about, or null for no question. */
+    /**
+     * Trigger A: the correction was taken back. The word becomes the subject (with [token], which
+     * [onDeletedIntoWord] hands back) whether or not a question is wanted; only with [ask] a question is
+     * opened. Returns the word to ask about, or null for no question.
+     */
     @Synchronized
-    fun onCorrectionUndone(replaced: String): String? = openFor(replaced.trim())
+    fun onCorrectionUndone(replaced: String, token: Any? = null, ask: Boolean = true): String? {
+        val word = replaced.trim()
+        if (word.isEmpty()) return null
+        subject = Subject(word, fromUndo = true, token = token)
+        return if (ask) openFor(word, fromUndo = true) else null
+    }
 
     /**
      * Trigger B, the check: [typedWord] is exactly (case included) a word one of the last corrections
@@ -76,17 +117,85 @@ class DictionaryPromptTracker {
     fun shouldKeepAsTyped(typedWord: String): Boolean =
         typedWord.isNotBlank() && recent.any { it.replaced == typedWord }
 
-    /** Trigger B, the question: call after [shouldKeepAsTyped] said yes and the word was left alone. */
+    /**
+     * Trigger B, after [shouldKeepAsTyped] said yes and the word was left alone: the word becomes the
+     * subject; only with [ask] a question is opened.
+     */
     @Synchronized
-    fun onKeptAsTyped(typedWord: String): String? = openFor(typedWord.trim())
+    fun onKeptAsTyped(typedWord: String, ask: Boolean = true): String? {
+        val word = typedWord.trim()
+        if (word.isEmpty()) return null
+        subject = Subject(word, fromUndo = false, token = null)
+        return if (ask) openFor(word, fromUndo = false) else null
+    }
 
     /**
-     * Counts a finished word. Returns true when that was the [QUESTION_LIFETIME_WORDS]th since the
-     * question opened, which closes it — the caller then has to take it off the screen.
+     * Backspace pressed while the text before the cursor is [textBeforeCursor]. When it ends with the
+     * subject (or the standing question's word), a letter of the word is about to go: the question is
+     * withdrawn, the word no longer counts as replaced a moment ago, and the next finished word is the one
+     * to ask about ([consumeReworking]). Returns what was withdrawn, or null when this backspace is none of
+     * our business.
+     *
+     * Text that ends in the word *plus white space* ("…W ") is what stands in the field right after a
+     * correction was taken back: that backspace removes the space and keeps everything. Text that is empty
+     * or ends in white space *without* ending in the word means the backspace has left the word behind:
+     * subject and editing state end then (R7-S1).
+     */
+    @Synchronized
+    fun onDeletedIntoWord(textBeforeCursor: CharSequence): Reworking? {
+        val s = subject
+        val asked = open
+        val word = when {
+            s != null && endsWithWord(textBeforeCursor, s.word) -> s.word
+            asked != null && endsWithWord(textBeforeCursor, asked) -> asked
+            else -> {
+                val leftTheWord = textBeforeCursor.isEmpty() ||
+                    (textBeforeCursor.last().isWhitespace() &&
+                        !(s != null && endsWithWord(textBeforeCursor.trimEnd(), s.word)))
+                if (leftTheWord) endReworking()
+                return null
+            }
+        }
+        val own = s?.takeIf { it.word == word }
+        val result = Reworking(word = word, undoneCorrection = own?.fromUndo ?: openFromUndo, token = own?.token)
+        recent.removeAll { it.replaced == word }
+        closeQuestion()
+        subject = null
+        reworking = true
+        return result
+    }
+
+    /**
+     * Ends "being reworked" and forgets the subject: for whatever else ends the editing of the word (a
+     * suggestion tapped, a dictation, a cursor jump the keyboard did not cause). A standing question stays.
+     */
+    @Synchronized
+    fun endReworking() {
+        subject = null
+        reworking = false
+    }
+
+    /**
+     * A word has been finished. True when it is the first one since [onDeletedIntoWord]: it must be left
+     * as typed, and the question is for it. Ends the state either way; a blank word does not count.
+     */
+    @Synchronized
+    fun consumeReworking(word: String): Boolean {
+        if (word.isBlank() || !reworking) return false
+        reworking = false
+        return true
+    }
+
+    /**
+     * Counts a finished word, which also ends the subject. Returns true when that was the
+     * [QUESTION_LIFETIME_WORDS]th since the question opened, which closes it — the caller then has to take
+     * it off the screen.
      */
     @Synchronized
     fun onWordFinished(word: String): Boolean {
-        if (word.isBlank() || open == null) return false
+        if (word.isBlank()) return false
+        subject = null
+        if (open == null) return false
         wordsSinceOpen++
         if (wordsSinceOpen < QUESTION_LIFETIME_WORDS) return false
         open = null
@@ -104,7 +213,19 @@ class DictionaryPromptTracker {
     /** The answer was "yes" (or the question went away otherwise): close without blocking the word. */
     @Synchronized
     fun close() {
+        closeQuestion()
+        subject = null
+        reworking = false
+    }
+
+    /**
+     * Only the question goes (the word turned out to be known, or is not learnable); the subject and the
+     * editing state stay, so a taken-back correction can still be taken back (R7-S2).
+     */
+    @Synchronized
+    fun closeQuestion() {
         open = null
+        openFromUndo = false
         wordsSinceOpen = 0
     }
 
@@ -119,11 +240,19 @@ class DictionaryPromptTracker {
         close()
     }
 
-    private fun openFor(word: String): String? {
+    private fun openFor(word: String, fromUndo: Boolean): String? {
         if (word.isEmpty() || word in declined) return null
         open = word
+        openFromUndo = fromUndo
         wordsSinceOpen = 0
         return word
+    }
+
+    /** [text] ends with [word], and the character before it (if any) is no letter or digit (R7-S3). */
+    private fun endsWithWord(text: CharSequence, word: String): Boolean {
+        if (word.isEmpty() || !text.endsWith(word)) return false
+        val before = text.length - word.length - 1
+        return before < 0 || !text[before].isLetterOrDigit()
     }
 
     companion object {
