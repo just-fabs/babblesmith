@@ -58,7 +58,9 @@ import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.nlp.ClipboardSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.NlpManager
 import dev.patrickgold.florisboard.ime.nlp.PunctuationRule
+import dev.patrickgold.florisboard.ime.nlp.SuggestionAcceptGuard
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
+import dev.patrickgold.florisboard.ime.nlp.pickSuggestionToAccept
 import dev.patrickgold.florisboard.ime.nlp.WordOrigin
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.latin.DictFold
@@ -643,7 +645,28 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         return subtypeManager.subtypes.size > 1
     }
 
+    private val suggestionAcceptGuard = SuggestionAcceptGuard()
+
+    /**
+     * Space-bar swipe up (E11): takes the strip's main word suggestion exactly as a tap on it would. The
+     * strip is refilled asynchronously after a commit (content flow -> [resetSuggestions] ->
+     * NlpManager.suggest), so [suggestionAcceptGuard] refuses the list the last acceptance already used.
+     */
+    private fun acceptFirstSuggestion() {
+        val candidates = nlpManager.activeCandidates
+        val pick = pickSuggestionToAccept(candidates, editorInstance.activeContent.currentWordText) ?: return
+        val now = SystemClock.uptimeMillis()
+        if (suggestionAcceptGuard.isStale(candidates, now)) return
+        suggestionAcceptGuard.remember(candidates, now)
+        FlorisImeService.inputFeedbackController()?.gestureSwipe(TextKeyData.UNSPECIFIED)
+        commitCandidate(pick, byUser = true)
+    }
+
     fun executeSwipeAction(swipeAction: SwipeAction) {
+        if (swipeAction == SwipeAction.ACCEPT_FIRST_SUGGESTION) {
+            acceptFirstSuggestion()
+            return
+        }
         val keyData = when (swipeAction) {
             SwipeAction.CYCLE_TO_PREVIOUS_KEYBOARD_MODE -> when (activeState.keyboardMode) {
                 KeyboardMode.CHARACTERS -> TextKeyData.VIEW_NUMERIC_ADVANCED
