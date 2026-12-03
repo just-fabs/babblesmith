@@ -58,9 +58,12 @@ import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.nlp.ClipboardSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.NlpManager
 import dev.patrickgold.florisboard.ime.nlp.PunctuationRule
-import dev.patrickgold.florisboard.ime.nlp.SuggestionAcceptGuard
+import dev.patrickgold.florisboard.ime.nlp.ACCEPT_FIELD_TAIL
+import dev.patrickgold.florisboard.ime.nlp.AcceptInput
+import dev.patrickgold.florisboard.ime.nlp.acceptTail
+import dev.patrickgold.florisboard.ime.nlp.decideAcceptFirstSuggestion
+import dev.patrickgold.florisboard.ime.nlp.stripShowsWordSuggestions
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
-import dev.patrickgold.florisboard.ime.nlp.pickSuggestionToAccept
 import dev.patrickgold.florisboard.ime.nlp.WordOrigin
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.latin.DictFold
@@ -645,19 +648,52 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         return subtypeManager.subtypes.size > 1
     }
 
-    private val suggestionAcceptGuard = SuggestionAcceptGuard()
+    /** The strip publication the last space-bar swipe up acted on (R9-S1); a new list is needed for the next one. */
+    private var lastAcceptedStamp: Int? = null
 
     /**
-     * Space-bar swipe up (E11): takes the strip's main word suggestion exactly as a tap on it would. The
-     * strip is refilled asynchronously after a commit (content flow -> [resetSuggestions] ->
-     * NlpManager.suggest), so [suggestionAcceptGuard] refuses the list the last acceptance already used.
+     * Space-bar swipe up (E11): takes the strip's main word suggestion exactly as a tap on it would, when
+     * [decideAcceptFirstSuggestion] says so. The strip is refilled asynchronously after a commit (content
+     * flow -> [resetSuggestions] -> NlpManager.suggest), so the decision compares the text the list was
+     * computed for with the text now (read fresh from the app) and takes each published list once.
      */
     private fun acceptFirstSuggestion() {
-        val candidates = nlpManager.activeCandidates
-        val pick = pickSuggestionToAccept(candidates, editorInstance.activeContent.currentWordText) ?: return
-        val now = SystemClock.uptimeMillis()
-        if (suggestionAcceptGuard.isStale(candidates, now)) return
-        suggestionAcceptGuard.remember(candidates, now)
+        val field = activeInternalField()?.let { it to fieldText(it) }
+        val stamp = nlpManager.activeStamp
+        val before: String
+        val currentTail: String?
+        if (field != null) {
+            // A field of the keyboard's own: its text, not the app's (R9-K1). Its list is only current while
+            // the field still reads what the list was computed for.
+            val text = field.second
+            before = text?.text?.substring(0, text.cursor).orEmpty()
+            currentTail = ACCEPT_FIELD_TAIL.takeIf { text != null && text.selection == null && text == fieldCandidatesFor }
+        } else {
+            before = textBeforeCursorFresh()
+            currentTail = acceptTail(before)
+        }
+        val pick = decideAcceptFirstSuggestion(
+            AcceptInput(
+                candidates = nlpManager.activeCandidates,
+                typedWord = DictionaryPromptRework.trailingWord(before),
+                selectionActive = field?.second?.selection != null ||
+                    (field == null && editorInstance.activeContent.selection.isSelectionMode),
+                gliding = editorInstance.massSelection.isActive,
+                passwordField = activeState.keyVariation == KeyVariation.PASSWORD,
+                stripShowsSuggestions = stripShowsWordSuggestions(
+                    smartbarEnabled = prefs.smartbar.enabled.get(),
+                    layout = prefs.smartbar.layout.get(),
+                    sharedActionsExpanded = prefs.smartbar.sharedActionsExpanded.get(),
+                    dictionaryQuestionOpen = nlpManager.dictionaryPrompt.value != null,
+                    dictionaryConfirmationOpen = nlpManager.dictionaryConfirmation.value != null,
+                ),
+                listTail = stamp.tail,
+                currentTail = currentTail,
+                listVersion = stamp.version,
+                lastAcceptedVersion = lastAcceptedStamp,
+            ),
+        ) ?: return
+        lastAcceptedStamp = stamp.version
         FlorisImeService.inputFeedbackController()?.gestureSwipe(TextKeyData.UNSPECIFIED)
         commitCandidate(pick, byUser = true)
     }

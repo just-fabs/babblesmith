@@ -1116,6 +1116,22 @@ private class TextKeyboardLayoutController(
     private fun glideAcross(event: SwipeGesture.Event, pointer: TouchPointer): Boolean {
         val rel = event.relUnitCountX
         if (rel == 0) return false
+        // fabs-pad (R9-M1): a one-shot on the vertical direction owns a slanted swipe; see SpaceGlide.mayGlideAcross.
+        val verticalAction = when {
+            event.absUnitCountY < 0 -> prefs.gestures.spaceBarSwipeUp.get()
+            event.absUnitCountY > 0 -> prefs.gestures.spaceBarSwipeDown.get()
+            else -> null
+        }
+        if (!SpaceGlide.mayGlideAcross(
+                actionCommitted = pointer.hasCommittedSpaceAction,
+                glidingSideways = pointer.glideAxis == SpaceGlide.Axis.SIDEWAYS,
+                verticalAction = verticalAction,
+                absUnitCountX = event.absUnitCountX,
+                absUnitCountY = event.absUnitCountY,
+            )
+        ) {
+            return false
+        }
         val wanted = if (rel < 0) SwipeAction.MOVE_CURSOR_LEFT else SwipeAction.MOVE_CURSOR_RIGHT
         if (horizontalAction(event) != wanted) return false
         // The opening report is the one that crossed the threshold; its first unit is the price of
@@ -1140,6 +1156,8 @@ private class TextKeyboardLayoutController(
         val upAllowed = prefs.gestures.spaceBarSwipeUp.get() == SwipeAction.MOVE_CURSOR_UP
         val downAllowed = prefs.gestures.spaceBarSwipeDown.get() == SwipeAction.MOVE_CURSOR_DOWN
         if (!upAllowed && !downAllowed) return false
+        // fabs-pad (R9-M1): once a one-shot has fired, the rest of this gesture does not move the cursor.
+        if (pointer.hasCommittedSpaceAction) return false
         val steps = SpaceGlide.lineSteps(
             swipeDistanceThresholdDp = prefs.gestures.swipeDistanceThreshold.get(),
             beganSideways = pointer.glideAxis == SpaceGlide.Axis.SIDEWAYS,

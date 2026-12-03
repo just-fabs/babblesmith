@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 DevEmperor (Dictate)
+ * Copyright (C) 2026 FabsCGN (fabs-pad)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,15 +23,7 @@ import kotlin.test.assertTrue
  */
 class BundledGermanNgramsTest {
 
-    private fun asset(name: String): File {
-        var dir: File? = File(System.getProperty("user.dir") ?: ".").absoluteFile
-        while (dir != null) {
-            File(dir, "app/src/main/assets/ime/dict/$name").takeIf { it.isFile }?.let { return it }
-            File(dir, "src/main/assets/ime/dict/$name").takeIf { it.isFile }?.let { return it }
-            dir = dir.parentFile
-        }
-        error("could not locate ime/dict/$name")
-    }
+    private fun asset(name: String): File = EvalKeyboard.dictFile(name)
 
     @Test
     fun `de is bundled in both catalogs`() {

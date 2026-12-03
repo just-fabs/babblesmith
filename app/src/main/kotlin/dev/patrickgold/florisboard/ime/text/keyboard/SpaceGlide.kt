@@ -16,6 +16,8 @@
 
 package dev.patrickgold.florisboard.ime.text.keyboard
 
+import dev.patrickgold.florisboard.ime.text.gestures.SWIPE_COMMIT_DOMINANCE
+import dev.patrickgold.florisboard.ime.text.gestures.SwipeAction
 import kotlin.math.abs
 
 /**
@@ -170,5 +172,34 @@ object SpaceGlide {
         target == current -> current
         target < current -> if (upAllowed) target else current
         else -> if (downAllowed) target else current
+    }
+
+    /**
+     * Whether the sideways half of the glide may move the cursor on this report (fabs-pad, R9-M1).
+     *
+     * A one-shot action on the vertical direction of the swipe (accept the first suggestion, switch the
+     * keyboard, ...) must not be broken by the arc of a thumb: 8 dp of sideways drift is one cursor step, and a
+     * step before or after the action puts the cursor into the word. So:
+     *  - after the one-shot has fired, this gesture glides no more;
+     *  - while the vertical direction holds a one-shot, the glide starts only once the sideways travel beats the
+     *    vertical by [SWIPE_COMMIT_DOMINANCE], and keeps going once it has started ([glidingSideways]);
+     *  - with the cursor up/down or no action on the vertical direction (or no vertical travel yet, [verticalAction]
+     *    null) it is unchanged: every report may glide.
+     */
+    fun mayGlideAcross(
+        actionCommitted: Boolean,
+        glidingSideways: Boolean,
+        verticalAction: SwipeAction?,
+        absUnitCountX: Int,
+        absUnitCountY: Int,
+    ): Boolean {
+        if (actionCommitted) return false
+        if (glidingSideways) return true
+        val oneShot = when (verticalAction) {
+            null, SwipeAction.NO_ACTION, SwipeAction.MOVE_CURSOR_UP, SwipeAction.MOVE_CURSOR_DOWN -> false
+            else -> true
+        }
+        if (!oneShot) return true
+        return abs(absUnitCountX) >= abs(absUnitCountY) * SWIPE_COMMIT_DOMINANCE
     }
 }

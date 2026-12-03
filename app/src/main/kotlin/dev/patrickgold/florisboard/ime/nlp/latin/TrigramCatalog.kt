@@ -56,13 +56,17 @@ object TrigramCatalog {
      * tables are all in the APK, and someone who types English on a fresh phone with no connection
      * gets the finished engine rather than a version of it that improves later. It costs 1.8 MB of
      * download size once, against 1.8 MB fetched by nearly every user anyway.
+     * fabs-pad: German is bundled too since 03.12.2026 (see [BUNDLED]).
      */
     // fabs-pad: Deutsch fest in der APK (Entscheidung 03.12.2026). Original: setOf("en"); die de-Zeile in `all` fehlt mit Absicht
-    // (gebündelte Sprachen stehen nicht im Katalog, sonst würde sie trotzdem geladen). Quelle der Datei: de_trigrams_100k.txt, 1986190 Bytes, sha256 e7e5b18a10e2eeecbcb43b4002d3583fc8960705abab135b6adbb5bd59ba2e89
+    // (gebündelte Sprachen stehen nicht im Katalog, sonst würde sie trotzdem geladen). Quelle der Datei:
+    // de_trigrams_100k.txt, 1986190 Bytes, sha256
+    // e7e5b18a10e2eeecbcb43b4002d3583fc8960705abab135b6adbb5bd59ba2e89
     val BUNDLED = setOf("en", "de")
 
     /**
      * Every downloadable language; English is absent because it is bundled, see [BUNDLED]. A language
+     * fabs-pad: German is absent as well.
      * missing from both simply has no second word of context: [NgramIndex.EMPTY] answers nothing, the
      * prediction falls back to the bigram table, and the keyboard behaves exactly as it did before this
      * existed — which is what made it safe to add these one pipeline run at a time.

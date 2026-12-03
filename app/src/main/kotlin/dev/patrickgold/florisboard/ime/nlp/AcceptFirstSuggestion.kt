@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 DevEmperor (Dictate)
+ * Copyright (C) 2026 FabsCGN (fabs-pad)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -9,6 +9,8 @@
  */
 
 package dev.patrickgold.florisboard.ime.nlp
+
+import dev.patrickgold.florisboard.ime.smartbar.SmartbarLayout
 
 /**
  * Which suggestion the space-bar swipe up takes (E11, fabs8), as plain functions with no Android in them.
@@ -31,23 +33,67 @@ fun pickSuggestionToAccept(
         ?: words.firstOrNull { it.text.toString() != typedWord }
 }
 
+/** How many characters before the cursor say what a suggestion list was computed for (the word and its lead-in). */
+const val ACCEPT_TAIL_LENGTH = 24
+
+/** Marks a list that was computed for one of the keyboard's own fields; the field itself is checked by the caller. */
+const val ACCEPT_FIELD_TAIL = "\u0000field"
+
+/** What the text before the cursor looks like to the staleness check: its last [ACCEPT_TAIL_LENGTH] characters. */
+fun acceptTail(textBeforeCursor: CharSequence): String = textBeforeCursor.takeLast(ACCEPT_TAIL_LENGTH).toString()
+
 /**
- * Stops one swipe from taking the same suggestion twice.
- *
- * After a commit the strip is refilled asynchronously (the editor's content flow triggers a new
- * suggest(), which computes off the main thread), so a swipe straight afterwards can still see the list
- * of the word just written. A list identical to the one the last acceptance acted on, within [windowMs],
- * is that old list.
+ * Whether the strip is showing word suggestions right now (R9-S2). False while the dictionary question or its
+ * confirmation stands in it, while the smartbar is off, in the layout "actions only" and while the shared
+ * actions row is open on top of the suggestions. Not asked: dictation row, selection prompt chips (a selection
+ * is refused anyway), inline autofill.
  */
-class SuggestionAcceptGuard(private val windowMs: Long = 2000L) {
-    private var lastList: List<String>? = null
-    private var lastAt = 0L
-
-    fun isStale(candidates: List<SuggestionCandidate>, nowMs: Long): Boolean =
-        lastList == candidates.map { it.text.toString() } && nowMs - lastAt in 0 until windowMs
-
-    fun remember(candidates: List<SuggestionCandidate>, nowMs: Long) {
-        lastList = candidates.map { it.text.toString() }
-        lastAt = nowMs
+fun stripShowsWordSuggestions(
+    smartbarEnabled: Boolean,
+    layout: SmartbarLayout,
+    sharedActionsExpanded: Boolean,
+    dictionaryQuestionOpen: Boolean,
+    dictionaryConfirmationOpen: Boolean,
+): Boolean {
+    if (!smartbarEnabled || dictionaryQuestionOpen || dictionaryConfirmationOpen) return false
+    return when (layout) {
+        SmartbarLayout.ACTIONS_ONLY -> false
+        SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED -> !sharedActionsExpanded
+        SmartbarLayout.SUGGESTIONS_ONLY, SmartbarLayout.SUGGESTIONS_ACTIONS_EXTENDED -> true
     }
+}
+
+/**
+ * Everything the swipe's decision depends on (R9-S4).
+ *
+ * [listTail] and [listVersion] say what the strip's list was computed for and which publication it is;
+ * [currentTail] is the text before the cursor read now. [lastAcceptedVersion] is the publication the last
+ * acceptance used: a counter, not a time window.
+ */
+data class AcceptInput(
+    val candidates: List<SuggestionCandidate>,
+    val typedWord: String,
+    val selectionActive: Boolean,
+    val gliding: Boolean,
+    val passwordField: Boolean,
+    val stripShowsSuggestions: Boolean,
+    val listTail: String?,
+    val currentTail: String?,
+    val listVersion: Int,
+    val lastAcceptedVersion: Int?,
+)
+
+/**
+ * The one decision behind the space-bar swipe up: the suggestion to take, or null for "do nothing".
+ *
+ * Nothing happens with a selection (a commit would replace it), while the cursor glides (no text, no word),
+ * in a password field, when the strip does not show suggestions, when the list belongs to another state of
+ * the text than the one now ([listTail] against [currentTail]), and when the list was already used once
+ * ([lastAcceptedVersion] equals [listVersion]). Otherwise [pickSuggestionToAccept] chooses.
+ */
+fun decideAcceptFirstSuggestion(input: AcceptInput): WordSuggestionCandidate? {
+    if (input.passwordField || input.selectionActive || input.gliding || !input.stripShowsSuggestions) return null
+    if (input.listTail == null || input.listTail != input.currentTail) return null
+    if (input.lastAcceptedVersion == input.listVersion) return null
+    return pickSuggestionToAccept(input.candidates, input.typedWord)
 }
