@@ -166,11 +166,12 @@ class DictionaryPromptTracker {
         }
         val own = s?.takeIf { it.word == word }
         val result = Reworking(word = word, undoneCorrection = own?.fromUndo ?: openFromUndo, token = own?.token)
-        recent.removeAll { it.replaced == word }
+        // Only a word that really was replaced is remembered as replaced again later (R11-S2).
+        val wasReplaced = recent.removeAll { it.replaced == word }
         closeQuestion()
         subject = null
         reworking = true
-        reworkedWord = word
+        reworkedWord = word.takeIf { wasReplaced }
         return result
     }
 

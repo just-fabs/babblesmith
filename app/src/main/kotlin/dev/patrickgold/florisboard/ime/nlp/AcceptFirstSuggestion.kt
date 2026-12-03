@@ -80,8 +80,8 @@ fun stripShowsWordSuggestions(
     sharedActionsExpanded: Boolean,
     dictionaryQuestionOpen: Boolean,
     dictionaryConfirmationOpen: Boolean,
-    dictating: Boolean = false,
-    inlineAutofillShown: Boolean = false,
+    dictating: Boolean,
+    inlineAutofillShown: Boolean,
 ): Boolean {
     if (!smartbarEnabled || dictionaryQuestionOpen || dictionaryConfirmationOpen) return false
     if (dictating || inlineAutofillShown) return false

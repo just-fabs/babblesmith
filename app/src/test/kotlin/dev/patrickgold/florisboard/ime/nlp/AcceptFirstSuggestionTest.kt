@@ -126,7 +126,9 @@ class AcceptFirstSuggestionTest {
             expanded: Boolean = false,
             question: Boolean = false,
             confirmation: Boolean = false,
-        ) = stripShowsWordSuggestions(enabled, layout, expanded, question, confirmation)
+        ) = stripShowsWordSuggestions(
+            enabled, layout, expanded, question, confirmation, dictating = false, inlineAutofillShown = false,
+        )
         assertTrue(shows())
         assertFalse(shows(question = true))
         assertFalse(shows(confirmation = true))

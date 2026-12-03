@@ -66,12 +66,28 @@ class DictionaryPromptTrackerR8Test {
     @Test
     fun `R8-S2 bringing back respects the limit of remembered words`() {
         val t = DictionaryPromptTracker()
-        for (w in listOf("aaa", "bbb", "ccc")) t.onSilentCorrection(w, w + "x")
-        t.onKeptAsTyped("YOKO")
+        t.onSilentCorrection("YOKO", "YOGA")
+        t.onCorrectionUndone("YOKO", "token")
         t.onDeletedIntoWord("YOKO")
+        for (w in listOf("aaa", "bbb", "ccc")) t.onSilentCorrection(w, w + "x")
         t.onDeletedIntoWord("x ")
         assertTrue(t.shouldKeepAsTyped("YOKO"))
         assertFalse(t.shouldKeepAsTyped("aaa"))
         assertTrue(t.shouldKeepAsTyped("ccc"))
+    }
+
+    // Rot, wenn ein nachbearbeitetes Wort, das nie ersetzt wurde, beim Löschen darüber hinaus als "zuvor
+    // ersetzt" gemerkt wird (R11-S2): neu getippt bliebe es unkorrigiert und würde ohne Blick ins
+    // Hauptwörterbuch erfragt.
+    @Test
+    fun `R11-S2 a reworked word that was never replaced is not remembered as replaced`() {
+        for (word in listOf("YOLO", "Haus")) {
+            val t = DictionaryPromptTracker()
+            t.onKeptAsTyped(word)
+            assertNotNull(t.onDeletedIntoWord("Ich sage $word"))
+            assertNull(t.onDeletedIntoWord("Ich sage "))
+            assertFalse(t.isReworking)
+            assertFalse(t.shouldKeepAsTyped(word), "typed anew it runs through the normal correction: $word")
+        }
     }
 }

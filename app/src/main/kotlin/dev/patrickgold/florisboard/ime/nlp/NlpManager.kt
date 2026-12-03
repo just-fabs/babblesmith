@@ -182,32 +182,6 @@ class NlpManager(context: Context) {
     val debugOverlaySuggestionsInfos = LruCache<Long, Pair<String, SpellingResult>>(10)
     var debugOverlayVersion = MutableStateFlow(0)
 
-    init {
-        clipboardManager.primaryClipFlow.collectLatestIn(scope) {
-            assembleCandidates()
-        }
-        prefs.suggestion.enabled.asFlow().collectLatestIn(scope) {
-            // Cleared, not merely reassembled: the words from before the flip are still sitting in
-            // [internalSuggestions], and reassembling publishes them straight back — the strip would stay
-            // exactly as it was until the next keystroke, which is what made switching this off look like
-            // it did nothing (issue #297). Clearing reassembles by itself.
-            clearSuggestions()
-        }
-        prefs.clipboard.suggestionEnabled.asFlow().collectLatestIn(scope) {
-            assembleCandidates()
-        }
-        prefs.emoji.suggestionEnabled.asFlow().collectLatestIn(scope) {
-            assembleCandidates()
-        }
-        prefs.suggestion.mathSuggestions.asFlow().collectLatestIn(scope) {
-            assembleCandidates()
-        }
-        subtypeManager.activeSubtypeFlow.collectLatestIn(scope) { subtype ->
-            resetDictionaryPrompt() // E8: remembered corrections and a question belong to one language
-            preload(subtype)
-        }
-    }
-
     /**
      * Gets the punctuation rule from the currently active subtype and returns it. Falls back to a default one if the
      * subtype does not exist or defines an invalid punctuation rule.
@@ -1244,5 +1218,32 @@ class NlpManager(context: Context) {
                     && !currentItem.text.isNullOrBlank()
                     && !blankStrRegex.matches(currentItem.text)
             }
+    }
+
+    // fabs-pad: init steht am Klassenende, weil die Sammler sofort auf anderen Threads Felder benutzen (Review R11-S3)
+    init {
+        clipboardManager.primaryClipFlow.collectLatestIn(scope) {
+            assembleCandidates()
+        }
+        prefs.suggestion.enabled.asFlow().collectLatestIn(scope) {
+            // Cleared, not merely reassembled: the words from before the flip are still sitting in
+            // [internalSuggestions], and reassembling publishes them straight back — the strip would stay
+            // exactly as it was until the next keystroke, which is what made switching this off look like
+            // it did nothing (issue #297). Clearing reassembles by itself.
+            clearSuggestions()
+        }
+        prefs.clipboard.suggestionEnabled.asFlow().collectLatestIn(scope) {
+            assembleCandidates()
+        }
+        prefs.emoji.suggestionEnabled.asFlow().collectLatestIn(scope) {
+            assembleCandidates()
+        }
+        prefs.suggestion.mathSuggestions.asFlow().collectLatestIn(scope) {
+            assembleCandidates()
+        }
+        subtypeManager.activeSubtypeFlow.collectLatestIn(scope) { subtype ->
+            resetDictionaryPrompt() // E8: remembered corrections and a question belong to one language
+            preload(subtype)
+        }
     }
 }

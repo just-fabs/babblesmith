@@ -168,4 +168,33 @@ class DictionaryPromptFlowTest {
         e.type(" YOKO"); e.space(composingAtSpace = "YOKO")
         assertEquals("Hi YOKO ", e.text.toString())
     }
+
+    // Rot, wenn ein nachbearbeitetes Wort, das nie ersetzt wurde, nach dem Löschen darüber hinaus beim neuen
+    // Tippen unkorrigiert bleibt (YOLO) oder ohne Blick ins Hauptwörterbuch erfragt wird (Haus) (R11-S2).
+    @Test
+    fun `R11-S2 deleting past a reworked word that was never replaced - typed anew it is handled normally`() {
+        val yolo = Editor(corrections = mapOf("YOKO" to "YOGA", "YOLO" to "YOGO"))
+        yolo.type("Hi "); yolo.type("YOKO"); yolo.space(); yolo.backspace() // YOKO restored
+        repeat(3) { yolo.backspace() } // the space, O, K: "Hi YO"
+        yolo.type("LO"); yolo.space(composingAtSpace = "LO")
+        assertEquals("Hi YOLO ", yolo.text.toString(), "YOLO is left as typed")
+        repeat(6) { yolo.backspace() } // the space, YOLO (4 keys), the space in front of it
+        assertEquals("Hi", yolo.text.toString())
+        yolo.type(" YOLO"); yolo.space(composingAtSpace = "YOLO")
+        assertEquals("Hi YOGO ", yolo.text.toString(), "YOLO was never replaced: the normal correction runs")
+
+        val haus = Editor()
+        haus.type("Hi "); haus.type("YOKO"); haus.space(); haus.backspace()
+        repeat(5) { haus.backspace() } // the space and YOKO
+        assertEquals("Hi ", haus.text.toString())
+        haus.type("Haus"); haus.space(composingAtSpace = "Haus")
+        assertEquals("Haus", haus.question, "the reworked word is asked about, with a look into all dictionaries")
+        assertTrue(haus.questionChecksAllDictionaries)
+        repeat(6) { haus.backspace() }
+        assertEquals("Hi", haus.text.toString())
+        assertNull(haus.question)
+        haus.type(" Haus"); haus.space(composingAtSpace = "Haus")
+        assertEquals("Hi Haus ", haus.text.toString())
+        assertNull(haus.question, "a known word typed anew raises no question")
+    }
 }
