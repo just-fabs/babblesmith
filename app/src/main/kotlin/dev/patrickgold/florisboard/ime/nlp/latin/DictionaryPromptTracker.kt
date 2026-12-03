@@ -44,6 +44,7 @@ class DictionaryPromptTracker {
     private var open: String? = null
     private var openFromUndo = false
     private var reworking = false
+    private var reworkedWord: String? = null
     private var wordsSinceOpen = 0
     private var generation = 0
 
@@ -149,10 +150,17 @@ class DictionaryPromptTracker {
             s != null && endsWithWord(textBeforeCursor, s.word) -> s.word
             asked != null && endsWithWord(textBeforeCursor, asked) -> asked
             else -> {
-                val leftTheWord = textBeforeCursor.isEmpty() ||
-                    (textBeforeCursor.last().isWhitespace() &&
-                        !(s != null && endsWithWord(textBeforeCursor.trimEnd(), s.word)))
-                if (leftTheWord) endReworking()
+                // Empty text does not end the state (R8-S2): nothing was deleted past the word there, a held
+                // backspace on a field that is empty by now must not drop what is being edited.
+                val leftTheWord = textBeforeCursor.isNotEmpty() && textBeforeCursor.last().isWhitespace() &&
+                    !(s != null && endsWithWord(textBeforeCursor.trimEnd(), s.word))
+                if (leftTheWord) {
+                    // Deleted past the word W that was being edited: W counts as replaced a moment ago again,
+                    // so typing W anew stays as typed, as on main (R8-S2).
+                    val edited = reworkedWord.takeIf { reworking }
+                    endReworking()
+                    if (edited != null) rememberReplaced(edited)
+                }
                 return null
             }
         }
@@ -162,7 +170,14 @@ class DictionaryPromptTracker {
         closeQuestion()
         subject = null
         reworking = true
+        reworkedWord = word
         return result
+    }
+
+    private fun rememberReplaced(word: String) {
+        recent.removeAll { it.replaced == word }
+        recent.addLast(Correction(replaced = word, inserted = ""))
+        while (recent.size > MAX_REMEMBERED) recent.removeFirst()
     }
 
     /**

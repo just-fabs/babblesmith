@@ -56,7 +56,9 @@ import dev.patrickgold.florisboard.ime.input.InputShiftState
 import dev.patrickgold.florisboard.ime.input.RepeatableKeyCodes
 import dev.patrickgold.florisboard.ime.nlp.BreakIteratorGroup
 import dev.patrickgold.florisboard.ime.nlp.ClipboardSuggestionCandidate
+import dev.patrickgold.florisboard.ime.nlp.NlpInlineAutofill
 import dev.patrickgold.florisboard.ime.nlp.NlpManager
+import dev.patrickgold.florisboard.dictate.DictateController
 import dev.patrickgold.florisboard.ime.nlp.PunctuationRule
 import dev.patrickgold.florisboard.ime.nlp.ACCEPT_FIELD_TAIL
 import dev.patrickgold.florisboard.ime.nlp.AcceptInput
@@ -111,6 +113,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.florisboard.lib.android.AndroidKeyguardManager
+import org.florisboard.lib.android.AndroidVersion
 import org.florisboard.lib.android.showLongToast
 import org.florisboard.lib.android.showLongToastSync
 import org.florisboard.lib.android.showShortToastSync
@@ -659,7 +662,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      */
     private fun acceptFirstSuggestion() {
         val field = activeInternalField()?.let { it to fieldText(it) }
-        val stamp = nlpManager.activeStamp
+        val published = nlpManager.activePublished
+        val stamp = published.stamp
         val before: String
         val currentTail: String?
         if (field != null) {
@@ -674,7 +678,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
         val pick = decideAcceptFirstSuggestion(
             AcceptInput(
-                candidates = nlpManager.activeCandidates,
+                candidates = published.candidates,
                 typedWord = DictionaryPromptRework.trailingWord(before),
                 selectionActive = field?.second?.selection != null ||
                     (field == null && editorInstance.activeContent.selection.isSelectionMode),
@@ -686,6 +690,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                     sharedActionsExpanded = prefs.smartbar.sharedActionsExpanded.get(),
                     dictionaryQuestionOpen = nlpManager.dictionaryPrompt.value != null,
                     dictionaryConfirmationOpen = nlpManager.dictionaryConfirmation.value != null,
+                    dictating = DictateController.state.value !is DictateController.UiState.Idle,
+                    inlineAutofillShown = AndroidVersion.ATLEAST_API30_R &&
+                        NlpInlineAutofill.suggestions.value.isNotEmpty(),
                 ),
                 listTail = stamp.tail,
                 currentTail = currentTail,
@@ -811,19 +818,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // was taken back is written past it), so the composing text may be a mix of old and new. The word
         // is then read from the app itself; nothing below writes the stale text back into the field,
         // because a reworked word is never corrected.
-        val typed = if (nlpManager.isReworkingDictionaryPromptWord) {
-            DictionaryPromptRework.trailingWord(textBeforeCursorFresh()).ifEmpty { composing }
-        } else {
-            composing
-        }
-        nlpManager.onWordFinishedForDictionaryPrompt(typed)
-        // E8, trigger B: a word the user already saw replaced and now typed again by hand is left as typed
-        // (not auto-corrected a second time) and is learned like any other typed word; the dictionary
-        // question is raised for it separately, via onKeptAsTyped, subject to the gate.
-        // E8b: the first word finished after the user deleted into the word of a question is treated the
-        // same way, and the question follows it ([onReworkedWordFinished]).
-        val reworked = nlpManager.consumeReworkedWord(typed)
-        val keepAsTyped = DictionaryPromptRework.keepsAsTyped(reworked = reworked, retyped = nlpManager.shouldKeepAsTyped(typed))
+        // E8, trigger B and E8b (the first word after deleting into the word of a question): what is left as
+        // typed, and what the question follows, is decided in DictionaryPromptFlow.
+        val end = nlpManager.dictionaryPromptFlow.onWordEnd(composing) { textBeforeCursorFresh() }
+        val typed = end.typed
+        val keepAsTyped = end.keepAsTyped
         val candidate = if (keepAsTyped) null else nlpManager.getAutoCommitCandidate(typed)
         val plan = EndOfWordPlan.of(keepAsTyped = keepAsTyped, hasCorrection = candidate != null)
         if (plan.correct && candidate != null) {
@@ -835,7 +834,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             // trusted path that the take-back of a correction (undoAutoCorrection) uses.
             if (plan.learnNormally) offerFinishedWordForLearning()
             if (plan.askQuestion) {
-                if (reworked) nlpManager.onReworkedWordFinished(typed) else nlpManager.onKeptAsTyped(typed)
+                nlpManager.dictionaryPromptFlow.afterKeptWord(end)
             }
         }
         TouchTrace.reset() // word boundary (issue #242)
@@ -1296,15 +1295,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // question; the word that comes out of the editing is the one to ask about. Not for a selection:
         // that deletes the selection. The text is read from the app (R7-M3) and only when there is
         // something to watch, because that is a round trip to the app.
-        if (DictionaryPromptRework.watchesBackspace(editorInstance.activeContent.selection.isSelectionMode) &&
-            activeInternalField() == null && nlpManager.dictionaryPromptWatchesBackspace
-        ) {
-            // Trigger A only takes the double count back (the restored spelling is being edited, so it
-            // was not the one meant); see DictionaryPromptRework.withdrawsCount.
-            nlpManager.onDeletedIntoDictionaryPromptWord(textBeforeCursorFresh())?.let {
-                nlpManager.withdrawRestoredCount(it)
-            }
-        }
+        nlpManager.dictionaryPromptFlow.onBackspace(
+            selectionMode = editorInstance.activeContent.selection.isSelectionMode,
+            ownFieldActive = activeInternalField() != null,
+            textBeforeCursor = { textBeforeCursorFresh() },
+        )
         // Keep the tap evidence aligned with the word: a single-character backspace drops the last tap,
         // anything coarser (a whole word) invalidates the trace entirely (issue #242).
         if (unit == OperationUnit.CHARACTERS) {

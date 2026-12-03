@@ -344,8 +344,8 @@ class DictionaryPromptTrackerTest {
     }
 
     @Test
-    fun `R7-S1 a backspace on empty text or on text ending in white space ends the editing`() {
-        for (left in listOf("", "Ich sage ", "Ich sage\n")) {
+    fun `R7-S1 a backspace on text ending in white space ends the editing`() {
+        for (left in listOf("Ich sage ", "Ich sage\n")) {
             val t = DictionaryPromptTracker()
             t.onKeptAsTyped("YOKO")
             t.onDeletedIntoWord("YOKO") // reworking now

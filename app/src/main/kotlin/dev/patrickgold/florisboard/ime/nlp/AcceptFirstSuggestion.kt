@@ -33,6 +33,31 @@ fun pickSuggestionToAccept(
         ?: words.firstOrNull { it.text.toString() != typedWord }
 }
 
+/**
+ * What a published list was computed for (fabs-pad, R9-S1): the text before the cursor at that time and a
+ * counter that grows with every new list. [tail] is null for a list that belongs to no typed text
+ * (a glide's alternatives, a clear). The space-bar swipe up only takes a list whose tail matches the text now,
+ * and only once per [version].
+ */
+data class SuggestionStamp(val tail: String?, val version: Int)
+
+/** A suggestion list together with its [stamp]; immutable, so the two can only be seen as a pair (R10-S2). */
+class StampedCandidates(val candidates: List<SuggestionCandidate>, val stamp: SuggestionStamp)
+
+/**
+ * Publishes list and stamp in one step: [publish] swaps the whole [StampedCandidates], [current] reads the
+ * whole of it. A reader never sees an old list with a new stamp or the other way round (R10-S2).
+ */
+class CandidatePublication {
+    @Volatile
+    var current: StampedCandidates = StampedCandidates(emptyList(), SuggestionStamp(null, 0))
+        private set
+
+    fun publish(candidates: List<SuggestionCandidate>, stamp: SuggestionStamp) {
+        current = StampedCandidates(candidates, stamp)
+    }
+}
+
 /** How many characters before the cursor say what a suggestion list was computed for (the word and its lead-in). */
 const val ACCEPT_TAIL_LENGTH = 24
 
@@ -45,8 +70,9 @@ fun acceptTail(textBeforeCursor: CharSequence): String = textBeforeCursor.takeLa
 /**
  * Whether the strip is showing word suggestions right now (R9-S2). False while the dictionary question or its
  * confirmation stands in it, while the smartbar is off, in the layout "actions only" and while the shared
- * actions row is open on top of the suggestions. Not asked: dictation row, selection prompt chips (a selection
- * is refused anyway), inline autofill.
+ * actions row is open on top of the suggestions, while a dictation runs (the strip shows the dictation row,
+ * R10-S1) and while the system's inline autofill entries stand in it (R10-S1). Not asked: selection prompt
+ * chips (a selection is refused anyway).
  */
 fun stripShowsWordSuggestions(
     smartbarEnabled: Boolean,
@@ -54,8 +80,11 @@ fun stripShowsWordSuggestions(
     sharedActionsExpanded: Boolean,
     dictionaryQuestionOpen: Boolean,
     dictionaryConfirmationOpen: Boolean,
+    dictating: Boolean = false,
+    inlineAutofillShown: Boolean = false,
 ): Boolean {
     if (!smartbarEnabled || dictionaryQuestionOpen || dictionaryConfirmationOpen) return false
+    if (dictating || inlineAutofillShown) return false
     return when (layout) {
         SmartbarLayout.ACTIONS_ONLY -> false
         SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED -> !sharedActionsExpanded

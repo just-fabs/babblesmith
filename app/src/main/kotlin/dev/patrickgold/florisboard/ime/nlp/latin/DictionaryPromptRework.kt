@@ -41,13 +41,16 @@ object DictionaryPromptRework {
      */
     fun trailingWord(text: CharSequence): String {
         var start = text.length
-        while (start > 0 && (text[start - 1].isLetterOrDigit() || (text[start - 1] == '\'' && start > 1 && text[start - 2].isLetterOrDigit()))) {
+        while (start > 0 && (text[start - 1].isLetterOrDigit() || (isApostrophe(text[start - 1]) && start > 1 && text[start - 2].isLetterOrDigit()))) {
             start--
         }
         if (start == text.length) return ""
         start = WordRun.runStart(text, start)
         return text.substring(start)
     }
+
+    /** The straight and the typographic apostrophe both belong inside a word (R8-K4). */
+    private fun isApostrophe(c: Char): Boolean = c == '\'' || c == '\u2019'
 
     /** The word just finished is left as typed: either it is the reworked word or one typed again. */
     fun keepsAsTyped(reworked: Boolean, retyped: Boolean): Boolean = reworked || retyped
