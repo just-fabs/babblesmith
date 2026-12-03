@@ -84,7 +84,8 @@ configure<ApplicationExtension> {
         // account. Real users pay nothing for it — the bundle is split per architecture, so a phone
         // only ever downloads the libraries it can run. See tools/fetch-sherpa-onnx.sh.
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            // fabs-pad: nur arm64 (Entscheidung 03.12.2026); Original: arm64-v8a, armeabi-v7a, x86_64
+            abiFilters += listOf("arm64-v8a")
         }
 
         buildConfigField("String", "BUILD_COMMIT_HASH", "\"${getGitCommitHash().get()}\"")
@@ -317,7 +318,8 @@ val verifySherpaOnnxLibs by tasks.registering {
         // Must match the abiFilters above. A missing ABI here would not fail the build — it would
         // produce a split for that architecture carrying no sherpa-onnx at all, which installs
         // happily and then dies the first time on-device transcription or the VAD is touched.
-        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86_64")) {
+        // fabs-pad: nur arm64 (Entscheidung 03.12.2026)
+        for (abi in listOf("arm64-v8a")) {
             add(projectDir.file("src/main/jniLibs/$abi/libonnxruntime.so").asFile)
             add(projectDir.file("src/main/jniLibs/$abi/libonnxruntime4j_jni.so").asFile)
             add(projectDir.file("src/main/jniLibs/$abi/libsherpa-onnx-jni.so").asFile)
