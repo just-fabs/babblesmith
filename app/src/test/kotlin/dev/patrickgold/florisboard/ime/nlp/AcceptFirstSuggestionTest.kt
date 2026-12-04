@@ -126,7 +126,9 @@ class AcceptFirstSuggestionTest {
             expanded: Boolean = false,
             question: Boolean = false,
             confirmation: Boolean = false,
-        ) = stripShowsWordSuggestions(enabled, layout, expanded, question, confirmation)
+        ) = stripShowsWordSuggestions(
+            enabled, layout, expanded, question, confirmation, dictating = false, inlineAutofillShown = false,
+        )
         assertTrue(shows())
         assertFalse(shows(question = true))
         assertFalse(shows(confirmation = true))
@@ -138,9 +140,17 @@ class AcceptFirstSuggestionTest {
     }
 
     // Rot, wenn der Stand nicht an den letzten Zeichen vor dem Cursor hängt.
+    // Rot, wenn acceptTail die ersten statt der letzten Zeichen nimmt oder zwei Texte mit gleichem Anfang
+    // und verschiedenem Ende als gleich gelten (R10-S3).
     @Test fun tailIsTheLastCharacters() {
         assertEquals("ab", acceptTail("ab"))
         assertEquals(ACCEPT_TAIL_LENGTH, acceptTail("x".repeat(100)).length)
         assertEquals("Hallo ", acceptTail("Das ist Hallo ").takeLast(6))
+        val long = "Anfang " + "x".repeat(30) + " Ende"
+        assertEquals(" Ende", acceptTail(long).takeLast(5))
+        assertFalse(acceptTail(long).contains("Anfang"))
+        assertEquals(long.takeLast(ACCEPT_TAIL_LENGTH), acceptTail(long))
+        assertTrue(acceptTail("y".repeat(40) + "a") != acceptTail("y".repeat(40) + "b"))
+        assertTrue(acceptTail("a" + "y".repeat(40)) == acceptTail("b" + "y".repeat(40)))
     }
 }

@@ -49,6 +49,7 @@ import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.lib.util.NetworkUtils
 import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.florisboard.lib.devtools.flogError
+import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptFlow
 import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptRework
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -130,6 +131,9 @@ private val PASSWORD_VARIATIONS = setOf(
     InputAttributes.Variation.WEB_PASSWORD,
 )
 
+/** Tag of the failure line in the system log; the line carries a class name and nothing the user wrote (R8-S3). */
+private const val LEARN_LOG_TAG = "FabsPadLearn"
+
 class NlpManager(context: Context) {
     private val blankStrRegex = Regex(BLANK_STR_PATTERN)
 
@@ -177,32 +181,6 @@ class NlpManager(context: Context) {
 
     val debugOverlaySuggestionsInfos = LruCache<Long, Pair<String, SpellingResult>>(10)
     var debugOverlayVersion = MutableStateFlow(0)
-
-    init {
-        clipboardManager.primaryClipFlow.collectLatestIn(scope) {
-            assembleCandidates()
-        }
-        prefs.suggestion.enabled.asFlow().collectLatestIn(scope) {
-            // Cleared, not merely reassembled: the words from before the flip are still sitting in
-            // [internalSuggestions], and reassembling publishes them straight back — the strip would stay
-            // exactly as it was until the next keystroke, which is what made switching this off look like
-            // it did nothing (issue #297). Clearing reassembles by itself.
-            clearSuggestions()
-        }
-        prefs.clipboard.suggestionEnabled.asFlow().collectLatestIn(scope) {
-            assembleCandidates()
-        }
-        prefs.emoji.suggestionEnabled.asFlow().collectLatestIn(scope) {
-            assembleCandidates()
-        }
-        prefs.suggestion.mathSuggestions.asFlow().collectLatestIn(scope) {
-            assembleCandidates()
-        }
-        subtypeManager.activeSubtypeFlow.collectLatestIn(scope) { subtype ->
-            resetDictionaryPrompt() // E8: remembered corrections and a question belong to one language
-            preload(subtype)
-        }
-    }
 
     /**
      * Gets the punctuation rule from the currently active subtype and returns it. Falls back to a default one if the
@@ -380,21 +358,19 @@ class NlpManager(context: Context) {
     @Volatile
     private var suggestionsWord: String? = null
 
-    /**
-     * What a published list was computed for (fabs-pad, R9-S1): the text before the cursor at that time and a
-     * counter that grows with every new list. [tail] is null for a list that belongs to no typed text
-     * (a glide's alternatives, a clear). The space-bar swipe up only takes a list whose tail matches the text now,
-     * and only once per [version].
-     */
-    data class SuggestionStamp(val tail: String?, val version: Int)
-
     private val stampCounter = java.util.concurrent.atomic.AtomicInteger(0)
     private var internalStamp = SuggestionStamp(null, 0)
 
-    /** The stamp of the list in [activeCandidates]; written just before it, read by the swipe. */
-    @Volatile
-    var activeStamp: SuggestionStamp = SuggestionStamp(null, 0)
-        private set
+    private val publication = CandidatePublication()
+
+    /** The list in [activeCandidates] together with its stamp, as one object; read by the swipe (R10-S2). */
+    val activePublished: StampedCandidates get() = publication.current
+
+    /** Publishes list and stamp as a whole first, then the flow the strip reads. */
+    private fun publishCandidates(candidates: List<SuggestionCandidate>, stamp: SuggestionStamp) {
+        publication.publish(candidates, stamp)
+        activeCandidates = candidates
+    }
 
     /**
      * The candidates for a keyboard-internal field (issue #424) — the translate bar or one of the searches —
@@ -605,78 +581,40 @@ class NlpManager(context: Context) {
         dictionaryPromptTracker.onSilentCorrection(replaced, inserted)
     }
 
-    /** Trigger B, the check: should [typedWord] be left alone because it was replaced a moment ago? */
-    fun shouldKeepAsTyped(typedWord: String): Boolean =
-        dictionaryPromptGate().keepAsTyped && dictionaryPromptTracker.shouldKeepAsTyped(typedWord)
+    /**
+     * The E8b steps in the order the keyboard takes them (R8-S1): trigger A and B, backspace into the word,
+     * end of a word. [KeyboardManager] only calls this; see [DictionaryPromptFlow].
+     */
+    val dictionaryPromptFlow = DictionaryPromptFlow(
+        tracker = dictionaryPromptTracker,
+        gate = ::dictionaryPromptGate,
+        effects = object : DictionaryPromptFlow.Effects {
+            override fun openQuestion(word: String, checkAllDictionaries: Boolean) =
+                openDictionaryPrompt(word, checkAllDictionaries)
+
+            override fun hideQuestion() {
+                _dictionaryPrompt.value = null
+            }
+
+            override fun withdrawCount(reworking: DictionaryPromptTracker.Reworking) =
+                withdrawRestoredCount(reworking)
+        },
+    )
 
     /**
      * Trigger A: the correction that replaced [replaced] was taken back, and [learn] is the job that
-     * counted the restored word. The word is remembered whenever the gate lets the word be kept as typed
-     * (so editing it can take the count back, also with the switch off); the question is shown only when
-     * the switch is on too ([DictionaryPromptRework.undoPlan]). Nothing is remembered in a private session.
+     * counted the restored word, kept as the token so editing the word can take the count back.
      */
     fun onCorrectionUndone(replaced: String, learn: Deferred<LearnTrace?>? = null) {
-        val plan = DictionaryPromptRework.undoPlan(dictionaryPromptGate())
-        if (!plan.remember) return
         val token = learn?.let { RestoredCount(replaced.trim(), it) }
-        dictionaryPromptTracker.onCorrectionUndone(replaced, token, plan.ask)?.let { openDictionaryPrompt(it) }
+        dictionaryPromptFlow.onCorrectionUndone(replaced, token)
     }
 
     /** What trigger A counted for [word], handed to the tracker and back with the editing of the word. */
     class RestoredCount(val word: String, val job: Deferred<LearnTrace?>)
 
-    /** Trigger B: [typedWord] was typed again and left uncorrected; asked about only with the switch on. */
-    fun onKeptAsTyped(typedWord: String) {
-        val gate = dictionaryPromptGate()
-        if (!gate.keepAsTyped) return
-        dictionaryPromptTracker.onKeptAsTyped(typedWord, ask = gate.askQuestion)?.let { openDictionaryPrompt(it) }
-    }
-
-    /**
-     * Backspace with [textBeforeCursor] in front of the cursor. When it deletes into the word a standing
-     * question is about, the question goes off the screen at once (the word is being edited) and the next
-     * finished word takes over; see [DictionaryPromptTracker.onDeletedIntoWord].
-     */
-    fun onDeletedIntoDictionaryPromptWord(textBeforeCursor: CharSequence): DictionaryPromptTracker.Reworking? =
-        synchronized(dictionaryPromptTracker) {
-            dictionaryPromptTracker.onDeletedIntoWord(textBeforeCursor)?.also { _dictionaryPrompt.value = null }
-        }
-
-    /**
-     * The first word finished after the user edited the word of a question: true when it must be left as
-     * typed (not auto-corrected). Same gate as for a retyped word, so incognito and password fields keep
-     * their normal behaviour. The state ends here in every case.
-     */
-    fun consumeReworkedWord(word: String): Boolean =
-        DictionaryPromptRework.leavesReworkedWordAlone(
-            consumed = dictionaryPromptTracker.consumeReworking(word),
-            gate = dictionaryPromptGate(),
-        )
-
-    /** True when a backspace may concern the word of a question or of a taken-back correction. */
-    val dictionaryPromptWatchesBackspace: Boolean
-        get() = dictionaryPromptTracker.isWatching
-
-    /** True while the word of a question (or of a taken-back correction) is being edited. */
-    val isReworkingDictionaryPromptWord: Boolean
-        get() = dictionaryPromptTracker.isReworking
-
     /** Whatever else ends the editing of that word: a tapped suggestion, a dictation, a cursor jump. */
     fun endReworkingDictionaryPromptWord() = dictionaryPromptTracker.endReworking()
-
-    /**
-     * The question for the word that came out of editing. Unlike a retyped word it has not necessarily
-     * been replaced before, so the main dictionary is consulted too: a known word is not asked about.
-     */
-    fun onReworkedWordFinished(word: String) {
-        if (!DictionaryPromptRework.asksAboutReworkedWord(dictionaryPromptGate())) return
-        dictionaryPromptTracker.onKeptAsTyped(word)?.let { openDictionaryPrompt(it, checkAllDictionaries = true) }
-    }
-
-    /** A word was finished; a standing question lapses after [DictionaryPromptTracker.QUESTION_LIFETIME_WORDS]. */
-    fun onWordFinishedForDictionaryPrompt(word: String) {
-        if (dictionaryPromptTracker.onWordFinished(word)) _dictionaryPrompt.value = null
-    }
 
     /** A word was finished some way that is not typing (glide, Enter): a standing question lapses. */
     fun expireDictionaryPrompt() {
@@ -824,6 +762,9 @@ class NlpManager(context: Context) {
                 throw e
             } catch (e: Exception) {
                 flogError { "learnFinishedWord failed: $e" }
+                // flogError writes in the debug build only; the release build would lose the failure (R8-S3).
+                // Class name only: no message, no typed word, nothing the user wrote in the system log.
+                android.util.Log.e(LEARN_LOG_TAG, "learnFinishedWord failed: ${e.javaClass.name}")
                 null
             }
         }
@@ -1031,8 +972,7 @@ class NlpManager(context: Context) {
                         isAtWordBoundary = spot.isAtWordBoundary,
                     )
                 }
-                activeStamp = SuggestionStamp(ACCEPT_FIELD_TAIL, stampCounter.incrementAndGet())
-                activeCandidates = shown
+                publishCandidates(shown, SuggestionStamp(ACCEPT_FIELD_TAIL, stampCounter.incrementAndGet()))
                 autoExpandCollapseSmartbarActions(shown, null)
                 return@runBlocking
             }
@@ -1062,8 +1002,7 @@ class NlpManager(context: Context) {
                 }
                 else -> emptyList()
             }
-            activeStamp = stamp
-            activeCandidates = candidates
+            publishCandidates(candidates, stamp)
             autoExpandCollapseSmartbarActions(candidates, NlpInlineAutofill.suggestions.value)
         }
     }
@@ -1279,5 +1218,32 @@ class NlpManager(context: Context) {
                     && !currentItem.text.isNullOrBlank()
                     && !blankStrRegex.matches(currentItem.text)
             }
+    }
+
+    // fabs-pad: init steht am Klassenende, weil die Sammler sofort auf anderen Threads Felder benutzen (Review R11-S3)
+    init {
+        clipboardManager.primaryClipFlow.collectLatestIn(scope) {
+            assembleCandidates()
+        }
+        prefs.suggestion.enabled.asFlow().collectLatestIn(scope) {
+            // Cleared, not merely reassembled: the words from before the flip are still sitting in
+            // [internalSuggestions], and reassembling publishes them straight back — the strip would stay
+            // exactly as it was until the next keystroke, which is what made switching this off look like
+            // it did nothing (issue #297). Clearing reassembles by itself.
+            clearSuggestions()
+        }
+        prefs.clipboard.suggestionEnabled.asFlow().collectLatestIn(scope) {
+            assembleCandidates()
+        }
+        prefs.emoji.suggestionEnabled.asFlow().collectLatestIn(scope) {
+            assembleCandidates()
+        }
+        prefs.suggestion.mathSuggestions.asFlow().collectLatestIn(scope) {
+            assembleCandidates()
+        }
+        subtypeManager.activeSubtypeFlow.collectLatestIn(scope) { subtype ->
+            resetDictionaryPrompt() // E8: remembered corrections and a question belong to one language
+            preload(subtype)
+        }
     }
 }
