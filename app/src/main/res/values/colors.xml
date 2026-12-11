@@ -27,7 +27,7 @@
     <color name="dictate_overlay_recording">#EC6A5E</color>
     <color name="dictate_overlay_icon">#FFFFFF</color>
     <!-- Rewording (AI) ring tint and the brief success-flash green -->
-    <color name="dictate_overlay_rewording">#2B2B2B</color>
+    <color name="dictate_overlay_rewording">#8A8A8A</color>
     <color name="dictate_overlay_success">#43A047</color>
     <!-- Neutral background for the secondary cancel button shown while recording -->
     <color name="dictate_overlay_cancel">#4A4A4A</color>
