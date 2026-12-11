@@ -31,7 +31,7 @@ class ClipboardTextKindTest {
 
     @Test
     fun `anything else is plain text`() {
-        assertEquals(ClipboardTextKind.PLAIN, ClipboardTextKind.of("I love Dictate Keyboard"))
+        assertEquals(ClipboardTextKind.PLAIN, ClipboardTextKind.of("I love Babblesmith"))
         assertEquals(ClipboardTextKind.PLAIN, ClipboardTextKind.of("JM1Y6O2G2IX"))
         assertEquals(ClipboardTextKind.PLAIN, ClipboardTextKind.of(""))
     }

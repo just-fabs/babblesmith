@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FabsCGN (fabs-pad)
+ * Copyright (C) 2026 just-fabs (Babblesmith)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,7 +34,7 @@ fun pickSuggestionToAccept(
 }
 
 /**
- * What a published list was computed for (fabs-pad, R9-S1): the text before the cursor at that time and a
+ * What a published list was computed for (Babblesmith, R9-S1): the text before the cursor at that time and a
  * counter that grows with every new list. [tail] is null for a list that belongs to no typed text
  * (a glide's alternatives, a clear). The space-bar swipe up only takes a list whose tail matches the text now,
  * and only once per [version].

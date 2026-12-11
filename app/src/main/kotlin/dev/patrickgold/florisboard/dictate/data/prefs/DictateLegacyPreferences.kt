@@ -18,7 +18,7 @@ import android.content.SharedPreferences
  *
  * This is the executable form of the data contract in `docs/COMPATIBILITY.md`. In the Play version, which keeps
  * `applicationId = net.devemperor.dictate`, the old prefs file survives the in-place update and
- * can be read here (fabs-pad, `de.fabs.pad`, is a separate install: the file name below is a plain file name
+ * can be read here (Babblesmith, `de.fabs.pad`, is a separate install: the file name below is a plain file name
  * inside its own data dir, so it is simply absent there and the import is skipped) to seed the new settings layer exactly once (see [isPresent] / [readSnapshot]).
  *
  * This class only READS. The one-time import into the new (JetPref) settings store happens in the

@@ -1220,7 +1220,7 @@ class NlpManager(context: Context) {
             }
     }
 
-    // fabs-pad: init steht am Klassenende, weil die Sammler sofort auf anderen Threads Felder benutzen (Review R11-S3)
+    // Babblesmith: init steht am Klassenende, weil die Sammler sofort auf anderen Threads Felder benutzen (Review R11-S3)
     init {
         clipboardManager.primaryClipFlow.collectLatestIn(scope) {
             assembleCandidates()

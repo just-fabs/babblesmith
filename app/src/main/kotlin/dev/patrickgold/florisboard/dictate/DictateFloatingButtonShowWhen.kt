@@ -16,7 +16,7 @@ package dev.patrickgold.florisboard.dictate
  * This used to be two switches that answered the same question from two sides: "Show with Dictate keyboard"
  * and "Only while the keyboard is open". One of their four combinations — waiting for a keyboard, and then
  * also standing over Dictate's own — was never asked for and never existed before either switch, so the
- * choice is three entries (a fourth, [ALWAYS], was added for fabs-pad). [FIELD_SELECTED] is what the button has always done, and the default.
+ * choice is three entries (a fourth, [ALWAYS], was added for Babblesmith). [FIELD_SELECTED] is what the button has always done, and the default.
  */
 enum class DictateFloatingButtonShowWhen {
     /**

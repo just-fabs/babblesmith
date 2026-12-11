@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name">fabs-pad</string>
+    <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Pausa</string>
     <string name="key__phone_wait" comment="Label for the Wait key in the telephone keyboard layout">Attendi</string>
     <string name="key_popup__threedots_alt" comment="Content description for the three-dots icon in a key popup">Icona a tre puntini. Se visibile, indica che è possibile utilizzare più lettere se premuto a lungo.</string>
@@ -123,8 +123,8 @@
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Predefinito</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Predefinito di sistema</string>
     <string name="settings__home__title" comment="Title of the Home screen">Benvenuto in {app_name}</string>
-    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">{app_name} non è abilitato nel sistema e quindi non sarà disponibile come metodo di immissione. Clicca qui per risolvere il problema.</string>
-    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">{app_name} non è la tastiera predefinita. Clicca qui per risolvere il problema.</string>
+    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Babblesmith is not enabled in the system">{app_name} non è abilitato nel sistema e quindi non sarà disponibile come metodo di immissione. Clicca qui per risolvere il problema.</string>
+    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Babblesmith is not selected as the default keyboard">{app_name} non è la tastiera predefinita. Clicca qui per risolvere il problema.</string>
     <string name="dictate__settings_unreadable_card">Non è stato possibile leggere le tue impostazioni, quindi Dictate è partito con i valori predefiniti. Tocca qui per recuperarle.</string>
     <string name="dictate__settings_unreadable_title">Ripristinare?</string>
     <string name="dictate__settings_unreadable_message">All’avvio Dictate non è riuscito a leggere il suo file delle impostazioni. Lo ha conservato intatto ed è partito con i valori predefiniti. «Ripristina» riporta fornitori, chiavi, prompt e impostazioni com’erano. «Elimina» cancella il vecchio file.</string>
@@ -731,7 +731,7 @@
     <string name="ext__export__failure">Impossibile esportare l\'estensione: {error_message}</string>
     <string name="ext__import__success">Estensione importata con successo!</string>
     <string name="ext__import__failure">Impossibile importare l\'estensione: {error_message}</string>
-    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Dictate Keyboard extension">Importa estensione</string>
+    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Babblesmith extension">Importa estensione</string>
     <string name="ext__import__ext_keyboard" comment="Title of Importer screen for keyboard extension import">Importa estensione della tastiera</string>
     <string name="ext__import__ext_theme" comment="Title of Importer screen for theme extension import">Importa estensione del tema</string>
     <string name="ext__import__ext_languagepack" comment="Title of Importer screen for language pack extension import">Importazio estensione del pacchetto linguistico</string>
@@ -2085,7 +2085,7 @@
     <string name="dictate__error_no_rewording_model">Scegli un modello di riformulazione per %1$s</string>
     <string name="dictate__model_placeholder_required">obbligatorio: scegli o digita un modello</string>
     <string name="setup__grant_notification_permission__title">Consenti le notifiche</string>
-    <string name="setup__grant_notification_permission__description">Da Android 13 le app devono chiedere prima di mostrare notifiche. Dictate Keyboard ne mostra una mentre il pulsante flottante registra, mentre si scarica un modello vocale e mentre il tuo orologio detta tramite il telefono, e apre un rapporto di arresto anomalo se l’app si blocca. Puoi cambiarlo in qualsiasi momento nelle impostazioni di sistema.</string>
+    <string name="setup__grant_notification_permission__description">Da Android 13 le app devono chiedere prima di mostrare notifiche. Babblesmith ne mostra una mentre il pulsante flottante registra, mentre si scarica un modello vocale e mentre il tuo orologio detta tramite il telefono, e apre un rapporto di arresto anomalo se l’app si blocca. Puoi cambiarlo in qualsiasi momento nelle impostazioni di sistema.</string>
     <string name="gif__copied_to_clipboard">GIF copiata negli appunti — tieni premuto per incollare</string>
     <string name="gif__insert_failed">Impossibile inserire la GIF</string>
     <string name="quick_action__ime_ui_mode_gif">GIF</string>

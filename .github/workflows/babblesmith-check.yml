@@ -1,6 +1,6 @@
-# Eigener Schnell-Check (FabsCGN): kompiliert und führt Unit-Tests aus, OHNE Bergamot-Build und OHNE Signatur.
+# Eigener Schnell-Check (just-fabs): kompiliert und führt Unit-Tests aus, OHNE Bergamot-Build und OHNE Signatur.
 # Nicht Teil des Originalprojekts (DevEmperor/DictateKeyboard, Apache-2.0).
-# Läuft nur noch manuell (gh workflow run fabs-check.yml --repo FabsCGN/dictate-keyboard --ref <branch>). Standardprüfung ist lokal: fabs-pad-check <worktree>.
+# Läuft nur noch manuell (gh workflow run babblesmith-check.yml --repo just-fabs/babblesmith --ref <branch>). Standardprüfung ist lokal: Babblesmith-check <worktree>.
 name: Fabs Check (Kompilieren und Tests)
 
 on:

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name">fabs-pad</string>
+    <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">إيقاف مؤقت</string>
     <string name="key__phone_wait" comment="Label for the Wait key in the telephone keyboard layout">انتظر</string>
     <string name="key_popup__threedots_alt" comment="Content description for the three-dots icon in a key popup">أيقونة ثلاث نقاط. إذا كانت ظاهرة ، تشير إلى أنه يمكن استخدام المزيد من الأحرف إذا تم الضغط عليها لفترة أطول.</string>
@@ -123,8 +123,8 @@
     <string name="settings__default" comment="General string which is used when a preference has the default value set">الإفتراضي</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">الإعداد الافتراضي</string>
     <string name="settings__home__title" comment="Title of the Home screen">مرحبا بكم في {app_name}</string>
-    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">لم يتم تمكين {app_name} في النظام وبالتالي لن يكون متاحًا كطريقة إدخال في منتقي الإدخال. انقر هنا لحل هذه المشكلة.</string>
-    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">لم يتم تعيين {app_name} كطريقة الإدخال الافتراضية. انقر هنا لحل هذه المشكلة.</string>
+    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Babblesmith is not enabled in the system">لم يتم تمكين {app_name} في النظام وبالتالي لن يكون متاحًا كطريقة إدخال في منتقي الإدخال. انقر هنا لحل هذه المشكلة.</string>
+    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Babblesmith is not selected as the default keyboard">لم يتم تعيين {app_name} كطريقة الإدخال الافتراضية. انقر هنا لحل هذه المشكلة.</string>
     <string name="dictate__settings_unreadable_card">تعذّرت قراءة إعداداتك، لذا بدأ Dictate بالإعدادات الافتراضية. اضغط هنا لاستعادتها.</string>
     <string name="dictate__settings_unreadable_title">استعادة الإعدادات؟</string>
     <string name="dictate__settings_unreadable_message">عند بدء التشغيل لم يتمكن Dictate من قراءة ملف إعداداته، فاحتفظ به دون تغيير وبدأ بالإعدادات الافتراضية. يعيد «إستعادة» مزوّديك ومفاتيحك ومطالباتك وإعداداتك كما كانت. ويزيل «حذف» الملف القديم.</string>
@@ -542,7 +542,7 @@
     <string name="setup__select_ime__description">تم تمكين {app_name} الآن في نظامك. لاستخدامه بشكل دائم ، قم بالتبديل إلى {app_name} عن طريق تحديده في مربع حوار محدد الإدخال!</string>
     <string name="setup__select_ime__switch_keyboard_btn">تبديل لوحة المفاتيح</string>
     <string name="setup__grant_notification_permission__title">السماح بالإشعارات</string>
-    <string name="setup__grant_notification_permission__description">بدءًا من Android 13، يجب أن تطلب التطبيقات الإذن قبل عرض الإشعارات. يعرض Dictate Keyboard إشعارًا أثناء تسجيل الزر العائم، وأثناء تنزيل نموذج كلام، وأثناء إملاء ساعتك عبر الهاتف، ويفتح تقرير عطل إذا تعطل التطبيق. يمكنك تغيير ذلك في أي وقت من إعدادات النظام.</string>
+    <string name="setup__grant_notification_permission__description">بدءًا من Android 13، يجب أن تطلب التطبيقات الإذن قبل عرض الإشعارات. يعرض Babblesmith إشعارًا أثناء تسجيل الزر العائم، وأثناء تنزيل نموذج كلام، وأثناء إملاء ساعتك عبر الهاتف، ويفتح تقرير عطل إذا تعطل التطبيق. يمكنك تغيير ذلك في أي وقت من إعدادات النظام.</string>
     <string name="setup__grant_notification_permission__btn">منح الإذن</string>
     <string name="setup__finish_up__title">تم انهاء الاعداد</string>
     <string name="setup__finish_up__description_p1">تم تمكين{app_name} في النظام وجاهز للتخصيص بأسلوبك.</string>
@@ -738,7 +738,7 @@
     <string name="ext__export__failure">فشل في تصدير ألإضافة: {error_message}</string>
     <string name="ext__import__success">تمّ استيراد الاضافة بنجاح!</string>
     <string name="ext__import__failure">فشل في استيراد الاضافة: {error_message}</string>
-    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Dictate Keyboard extension">إستيراد الملحقات</string>
+    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Babblesmith extension">إستيراد الملحقات</string>
     <string name="ext__import__ext_keyboard" comment="Title of Importer screen for keyboard extension import">استيراد ملحقات لوحة المفاتيح</string>
     <string name="ext__import__ext_theme" comment="Title of Importer screen for theme extension import">استيراد ملحقات الثيم</string>
     <string name="ext__import__ext_languagepack" comment="Title of Importer screen for language pack extension import">استيراد حزم اللغة</string>

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FabsCGN (fabs-pad)
+ * Copyright (C) 2026 just-fabs (Babblesmith)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * fabs-pad (Entscheidung 03.12.2026): the German word-pair and word-triple tables ship in the APK, so
+ * Babblesmith (Entscheidung 03.12.2026): the German word-pair and word-triple tables ship in the APK, so
  * next-word prediction works without a download. Both catalogs must call "de" bundled (which keeps the
  * download and the delete path away from it) and the shipped files must be readable by [NgramIndex].
  */

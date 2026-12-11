@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name">fabs-pad</string>
+    <string name="app_name">Babblesmith</string>
 
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Pause</string>
     <string name="key__phone_wait" comment="Label for the Wait key in the telephone keyboard layout">Wait</string>
@@ -993,7 +993,7 @@
     <string name="apptour51__more_body">Plenty of smaller upgrades too: choose the active transcription language in settings, the stop button now truly cancels a running request, a show/hide toggle for API keys, and multilingual typing without cross-language autocorrect — plus many fixes across the classic layout, the number pad and beyond.</string>
     <string name="apptour51__outro_eyebrow">That’s 5.1</string>
     <string name="apptour51__outro_title">Enjoy the update</string>
-    <string name="apptour51__outro_body">Thanks for using fabs-pad! You can revisit any of these tours anytime under Settings › About.</string>
+    <string name="apptour51__outro_body">Thanks for using Babblesmith! You can revisit any of these tours anytime under Settings › About.</string>
     <!-- What's new tour 5.2 -->
     <string name="apptour52__cta_try" comment="Button on a 5.2 tour page to jump straight to that feature">Try it</string>
     <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
@@ -1075,7 +1075,7 @@
     <string name="apptour60__more_body">Holding stop takes back a transcription that is hanging. The floating button no longer reports a success it could not verify, and goes down with the screen. Glide typing now knows the words you added yourself. And the crash right after updating is fixed.</string>
     <string name="apptour60__outro_eyebrow">That is 6.0</string>
     <string name="apptour60__outro_title">Have fun with it</string>
-    <string name="apptour60__outro_body">Whichever way you use fabs-pad — your own key, your own server, or a model on the device — nothing about the other ways has changed. You can revisit any tour under Settings › About.</string>
+    <string name="apptour60__outro_body">Whichever way you use Babblesmith — your own key, your own server, or a model on the device — nothing about the other ways has changed. You can revisit any tour under Settings › About.</string>
     <string name="apptour61__cta_try" comment="Button on a what\'s-new page that opens the settings screen for the feature just described">Try it</string>
     <string name="apptour61__art_folder" comment="Folder name shown on the sticker-grid illustration; a plausible folder someone would point the keyboard at">Stickers</string>
     <string name="apptour61__art_share" comment="Label on the share-sheet card in the illustration, above the app name">Share with</string>
@@ -1219,7 +1219,7 @@
     <string name="apptour64__outro_eyebrow">That is 6.4</string>
     <string name="apptour64__outro_title">More on the phone, more your own</string>
     <string name="apptour64__outro_body">Translation and the new offline model work without a connection, and everything else still runs the way you set it up — your own key, your own server, or a model on the device. You can revisit any tour under Settings › About.</string>
-    <string name="about__made_by" comment="Authorship of this app, shown under the app name in the About header" translatable="false">fabs-pad — eigene Tastatur-Fassung.\nAutor: Fabian Schmidt (GitHub: FabsCGN).</string>
+    <string name="about__made_by" comment="Authorship of this app, shown under the app name in the About header" translatable="false">Babblesmith — eigene Tastatur-Fassung.\nAutor: Fabian Schmidt (GitHub: just-fabs).</string>
     <string name="about__project_license__title" comment="Preference title">Project license</string>
     <string name="about__project_license__summary" comment="Preference summary">{app_name} is licensed under {license_name}</string>
     <string name="about__project_license__error_license_text_failed" comment="Error text for license text loading failure">Error: Failed to load license text.\n-&gt; Reason: {error_message}</string>
@@ -1244,13 +1244,13 @@
     <string name="setup__select_ime__switch_keyboard_btn">Switch Keyboard</string>
 
     <string name="setup__grant_notification_permission__title">Allow notifications</string>
-    <string name="setup__grant_notification_permission__description">As of Android 13, apps must ask before they show notifications. Dictate Keyboard shows one while the floating button records, while a speech model downloads and while your watch dictates through the phone, and it opens a crash report if the app crashes. You can change this at any time in the system settings.</string>
+    <string name="setup__grant_notification_permission__description">As of Android 13, apps must ask before they show notifications. Babblesmith shows one while the floating button records, while a speech model downloads and while your watch dictates through the phone, and it opens a crash report if the app crashes. You can change this at any time in the system settings.</string>
     <string name="setup__grant_notification_permission__btn">Grant Permission</string>
 
     <!-- Setup: connect an AI provider (Dictate onboarding for non-technical users) -->
     <string name="setup__provider__title">Choose how Dictate transcribes</string>
     <!-- The choice shown first: bring your own provider key, or one of the two ways that need no account. -->
-    <string name="setup__provider__choose_intro">fabs-pad turns your speech into text with an AI service. Bring a key of your own — and if you\'d rather not use a cloud service at all, there are two more ways below.</string>
+    <string name="setup__provider__choose_intro">Babblesmith turns your speech into text with an AI service. Bring a key of your own — and if you\'d rather not use a cloud service at all, there are two more ways below.</string>
     <string name="setup__provider__choice_own_title">Use your own AI provider</string>
     <string name="setup__provider__choice_own_body">Create a key with a provider of your choice — Groq is free for everyday dictation. You keep your own account and pay the provider directly at their prices. Takes about two minutes.</string>
     <string name="setup__provider__choice_own_btn">Set up my own key</string>
@@ -1528,7 +1528,7 @@
     <string name="ext__export__failure">Failed to export extension: {error_message}</string>
     <string name="ext__import__success">Successfully imported extension!</string>
     <string name="ext__import__failure">Failed to import extension: {error_message}</string>
-    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Dictate Keyboard extension">Import extension</string>
+    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Babblesmith extension">Import extension</string>
     <string name="ext__import__ext_keyboard" comment="Title of Importer screen for keyboard extension import">Import keyboard extension</string>
     <string name="ext__import__ext_theme" comment="Title of Importer screen for theme extension import">Import theme extension</string>
     <string name="ext__import__ext_languagepack" comment="Title of Importer screen for language pack extension import">Import language pack extension</string>

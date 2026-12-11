@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name">fabs-pad</string>
+    <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Pause</string>
     <string name="key__phone_wait" comment="Label for the Wait key in the telephone keyboard layout">Vent</string>
     <string name="key_popup__threedots_alt" comment="Content description for the three-dots icon in a key popup">Ikon med tre prikker. Hvis synlig, indikerer det at flere bokstaver kan brukes hvis de trykkes lenger.</string>
@@ -83,8 +83,8 @@
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Standard</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Systemstandard</string>
     <string name="settings__home__title" comment="Title of the Home screen">Velkommen til {app_name}</string>
-    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">{app_name} er ikke aktivert i systemet og vil derfor ikke være tilgjengelig som inndatametode i inndatavelgeren. Klikk her for å løse dette problemet.</string>
-    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">{app_name} er ikke valgt som standard inndatametode. Klikk her for å løse dette problemet.</string>
+    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Babblesmith is not enabled in the system">{app_name} er ikke aktivert i systemet og vil derfor ikke være tilgjengelig som inndatametode i inndatavelgeren. Klikk her for å løse dette problemet.</string>
+    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Babblesmith is not selected as the default keyboard">{app_name} er ikke valgt som standard inndatametode. Klikk her for å løse dette problemet.</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Mål &amp; Oppsett</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Vis målnavn på</string>
     <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">Undertyper</string>
@@ -394,7 +394,7 @@
     <string name="ext__editor__create_component__from_empty_warning">Opprettelse og konfigurering av tomme komponenter kan være vanskelig om du er ny til {app_name} eller ikke kjenner til detaljene. Dersom dette er tilfellet bør du vurdere å kopiere en eksisterende komponent og modifisere denne.</string>
     <string name="ext__export__failure">Eksport av utvidelse feilet: {error_message}</string>
     <string name="ext__import__failure">Import av utvidelse feilet: {error_message}</string>
-    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Dictate Keyboard extension">Importer utvidelse</string>
+    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Babblesmith extension">Importer utvidelse</string>
     <string name="ext__import__ext_keyboard" comment="Title of Importer screen for keyboard extension import">Importer tastaturutvidelse</string>
     <string name="ext__import__ext_theme" comment="Title of Importer screen for theme extension import">Importer temautvidelse</string>
     <string name="ext__import__ext_languagepack" comment="Title of Importer screen for language pack extension import">Importer språkpakkeutvidelse</string>

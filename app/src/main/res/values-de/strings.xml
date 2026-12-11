@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name">fabs-pad</string>
+    <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Pause</string>
     <string name="key__phone_wait" comment="Label for the Wait key in the telephone keyboard layout">Warten</string>
     <string name="key_popup__threedots_alt" comment="Content description for the three-dots icon in a key popup">Drei-Punkte-Symbol. Zeigt an, dass durch langes Drücken mehr Zeichen verwendet werden können.</string>
@@ -122,8 +122,8 @@
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Standard</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Systemstandard</string>
     <string name="settings__home__title" comment="Title of the Home screen">Willkommen bei {app_name}</string>
-    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">{app_name} ist in deinem System nicht aktiviert und kann daher nicht als Eingabemethode ausgewählt werden. Hier klicken, um dieses Problem zu lösen.</string>
-    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">{app_name} ist nicht als Standard-Eingabemethode ausgewählt. Hier klicken, um dieses Problem zu lösen.</string>
+    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Babblesmith is not enabled in the system">{app_name} ist in deinem System nicht aktiviert und kann daher nicht als Eingabemethode ausgewählt werden. Hier klicken, um dieses Problem zu lösen.</string>
+    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Babblesmith is not selected as the default keyboard">{app_name} ist nicht als Standard-Eingabemethode ausgewählt. Hier klicken, um dieses Problem zu lösen.</string>
     <string name="dictate__settings_unreadable_card">Deine Einstellungen ließen sich nicht lesen, deshalb ist Dictate mit den Standardwerten gestartet. Tippe hier, um sie zurückzuholen.</string>
     <string name="dictate__settings_unreadable_title">Wiederherstellen?</string>
     <string name="dictate__settings_unreadable_message">Beim Start konnte Dictate seine Einstellungsdatei nicht lesen. Es hat sie unverändert aufbewahrt und mit den Standardwerten begonnen. „Wiederherstellen“ holt deine Anbieter, Schlüssel, Prompts und Einstellungen so zurück, wie sie waren. „Entfernen“ löscht die alte Datei.</string>
@@ -608,7 +608,7 @@
     <string name="setup__select_ime__description">{app_name} ist nun auf deinem System aktiviert. Um es zu benutzen, wähle bei der Standard-Eingabemethode {app_name} aus!</string>
     <string name="setup__select_ime__switch_keyboard_btn">Tastatur wechseln</string>
     <string name="setup__grant_notification_permission__title">Benachrichtigungen zulassen</string>
-    <string name="setup__grant_notification_permission__description">Ab Android 13 müssen Apps fragen, bevor sie Benachrichtigungen anzeigen. Dictate Keyboard zeigt eine, während der Floating-Button aufnimmt, während ein Sprachmodell heruntergeladen wird und während deine Uhr über das Handy diktiert, und öffnet bei einem Absturz einen Fehlerbericht. Du kannst das jederzeit in den Systemeinstellungen ändern.</string>
+    <string name="setup__grant_notification_permission__description">Ab Android 13 müssen Apps fragen, bevor sie Benachrichtigungen anzeigen. Babblesmith zeigt eine, während der Floating-Button aufnimmt, während ein Sprachmodell heruntergeladen wird und während deine Uhr über das Handy diktiert, und öffnet bei einem Absturz einen Fehlerbericht. Du kannst das jederzeit in den Systemeinstellungen ändern.</string>
     <string name="setup__grant_notification_permission__btn">Berechtigung erteilen</string>
     <string name="setup__finish_up__title">Fertigstellen</string>
     <string name="setup__finish_up__description_p1">{app_name} ist nun im System aktiviert und bereit von dir angepasst zu werden.</string>
@@ -824,7 +824,7 @@
     <string name="ext__export__failure">Erweiterung exportieren fehlgeschlagen: {error_message}</string>
     <string name="ext__import__success">Erweiterung erfolgreich importiert!</string>
     <string name="ext__import__failure">Erweiterung importieren fehlgeschlagen: {error_message}</string>
-    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Dictate Keyboard extension">Importiere Erweiterung</string>
+    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Babblesmith extension">Importiere Erweiterung</string>
     <string name="ext__import__ext_keyboard" comment="Title of Importer screen for keyboard extension import">Importiere Tastatur-Erweiterung</string>
     <string name="ext__import__ext_theme" comment="Title of Importer screen for theme extension import">Importiere Design-Erweiterung</string>
     <string name="ext__import__ext_languagepack" comment="Title of Importer screen for language pack extension import">Importiere Sprachpaket-Erweiterung</string>
@@ -1132,7 +1132,7 @@
     <string name="quick_action__dictate_prompts">KI-Prompts</string>
     <string name="quick_action__dictate_prompts__tooltip">Die KI-Umformulierungs-Prompts öffnen</string>
     <string name="setup__provider__title">Wähle, wie Dictate transkribiert</string>
-    <string name="setup__provider__choose_intro">fabs-pad macht aus deiner Sprache mit einem KI-Dienst Text. Bring einen eigenen Schlüssel mit – und wenn du gar keinen Cloud-Dienst nutzen möchtest, gibt es unten zwei weitere Wege.</string>
+    <string name="setup__provider__choose_intro">Babblesmith macht aus deiner Sprache mit einem KI-Dienst Text. Bring einen eigenen Schlüssel mit – und wenn du gar keinen Cloud-Dienst nutzen möchtest, gibt es unten zwei weitere Wege.</string>
     <string name="setup__provider__choice_own_title">Eigenen KI-Anbieter nutzen</string>
     <string name="setup__provider__choice_own_body">Leg dir bei einem Anbieter deiner Wahl einen Schlüssel an — Groq ist für den Alltag kostenlos. Du behältst dein eigenes Konto und zahlst direkt beim Anbieter zu dessen Preisen. Dauert etwa zwei Minuten.</string>
     <string name="setup__provider__choice_own_btn">Eigenen Schlüssel einrichten</string>
@@ -1987,7 +1987,7 @@
     <string name="apptour51__more_body">Auch viele kleinere Upgrades: wähle die aktive Transkriptionssprache in den Einstellungen, der Stopp-Knopf bricht eine laufende Anfrage jetzt wirklich ab, ein Ein-/Ausblenden-Schalter für API-Schlüssel und mehrsprachiges Tippen ohne sprachübergreifende Autokorrektur — dazu viele Fehlerbehebungen im klassischen Layout, im Ziffernblock und darüber hinaus.</string>
     <string name="apptour51__outro_eyebrow">Das ist 5.1</string>
     <string name="apptour51__outro_title">Viel Freude mit dem Update</string>
-    <string name="apptour51__outro_body">Danke, dass du fabs-pad nutzt! Du kannst jede dieser Touren jederzeit unter Einstellungen › Über besuchen.</string>
+    <string name="apptour51__outro_body">Danke, dass du Babblesmith nutzt! Du kannst jede dieser Touren jederzeit unter Einstellungen › Über besuchen.</string>
     <string name="apptour52__cta_try">Ausprobieren</string>
     <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
     <string name="apptour52__intro_title">Überall diktieren</string>
@@ -2067,7 +2067,7 @@
     <string name="apptour60__more_body">Stopp gedrückt halten bricht eine hängende Transkription ab. Der schwebende Knopf meldet keinen Erfolg mehr, den er nicht prüfen konnte, und geht mit dem Bildschirm aus. Glide-Tippen kennt jetzt deine eigenen Wörter. Und der Absturz direkt nach dem Update ist behoben.</string>
     <string name="apptour60__outro_eyebrow">Das war 6.0</string>
     <string name="apptour60__outro_title">Viel Freude damit</string>
-    <string name="apptour60__outro_body">Egal wie du fabs-pad benutzt — eigener Schlüssel, eigener Server oder ein Modell auf dem Gerät: an den jeweils anderen Wegen hat sich nichts geändert. Alle Touren findest du erneut unter Einstellungen › Über.</string>
+    <string name="apptour60__outro_body">Egal wie du Babblesmith benutzt — eigener Schlüssel, eigener Server oder ein Modell auf dem Gerät: an den jeweils anderen Wegen hat sich nichts geändert. Alle Touren findest du erneut unter Einstellungen › Über.</string>
     <string name="apptour61__cta_try">Ausprobieren</string>
     <string name="apptour61__art_folder">Sticker</string>
     <string name="apptour61__art_share">Teilen mit</string>

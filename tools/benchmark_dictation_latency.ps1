@@ -168,7 +168,7 @@ if (-not (Test-InputMethodShown)) {
     Start-Sleep -Milliseconds 700
 }
 if (-not (Test-InputMethodShown)) {
-    throw 'Dictate Keyboard is not visible on the focused test field'
+    throw 'Babblesmith is not visible on the focused test field'
 }
 
 for ($i = 1; $i -le $WarmupRuns; $i++) {

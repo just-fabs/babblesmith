@@ -16,7 +16,7 @@ package dev.patrickgold.florisboard.ime.nlp.latin
  * removed alongside the glide-typing dictionary (same trigger: adding/removing an input language), so the
  * device never holds bigram data for languages the user doesn't use.
  *
- * fabs-pad: German ships bundled as well since 03.12.2026; read "English" below as "English and German".
+ * Babblesmith: German ships bundled as well since 03.12.2026; read "English" below as "English and German".
  *
  * English ships bundled in the APK ([ime/dict/en_bigrams.txt]); every other language is downloaded on
  * demand. Data is generated from the Leipzig Corpora Collection (wortschatz-leipzig.de, CC BY) by
@@ -56,7 +56,7 @@ object BigramCatalog {
     const val REL = "https://github.com/DevEmperor/DictateKeyboard/releases/download/bigram-dicts-v1"
 
     /** Languages whose bigram file ships in the APK ([ime/dict/<lang>_bigrams.txt]) — never downloaded/deleted. */
-    // fabs-pad: Deutsch fest in der APK (Entscheidung 03.12.2026). Original: setOf("en"); die de-Zeile in `all` fehlt mit Absicht
+    // Babblesmith: Deutsch fest in der APK (Entscheidung 03.12.2026). Original: setOf("en"); die de-Zeile in `all` fehlt mit Absicht
     // (gebündelte Sprachen stehen nicht im Katalog, sonst würde sie trotzdem geladen). Quelle der Datei:
     // de_bigrams_150k.txt, 2479539 Bytes, sha256
     // f86806430c7293d2b7d5fefadeec920d865f74c725b7087c44f6bff01ba22ae3

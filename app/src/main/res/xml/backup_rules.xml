@@ -13,7 +13,7 @@
     <include
         domain="database"
         path="prompts.db"/>
-    <!-- fabs-pad (E4): the sealed API keys, see data_extraction_rules.xml. -->
+    <!-- Babblesmith (E4): the sealed API keys, see data_extraction_rules.xml. -->
     <exclude
         domain="file"
         path="fabs_secrets.bin"/>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name">fabs-pad</string>
+    <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Pausar</string>
     <string name="key__phone_wait" comment="Label for the Wait key in the telephone keyboard layout">Esperar</string>
     <string name="key_popup__threedots_alt" comment="Content description for the three-dots icon in a key popup">Ícone de três pontos. Se mostrado, indica que mais letras podem ser usadas ao pressionar e segurar a tecla.</string>
@@ -121,8 +121,8 @@
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Padrão</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Padrão do sistema</string>
     <string name="settings__home__title" comment="Title of the Home screen">Bem-vindo ao {app_name}</string>
-    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">O {app_name} não está ativado no sistema e, portanto, não estará disponível para ser selecionado no alternador de teclado. Clique aqui para resolver este problema.</string>
-    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">O {app_name} não foi selecionado como o teclado padrão. Clique aqui para resolver este problema.</string>
+    <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Babblesmith is not enabled in the system">O {app_name} não está ativado no sistema e, portanto, não estará disponível para ser selecionado no alternador de teclado. Clique aqui para resolver este problema.</string>
+    <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Babblesmith is not selected as the default keyboard">O {app_name} não foi selecionado como o teclado padrão. Clique aqui para resolver este problema.</string>
     <string name="dictate__settings_unreadable_card">Não foi possível ler suas configurações, então o Dictate iniciou com os valores padrão. Toque aqui para recuperá-las.</string>
     <string name="dictate__settings_unreadable_title">Restaurar?</string>
     <string name="dictate__settings_unreadable_message">Ao iniciar, o Dictate não conseguiu ler seu arquivo de configurações. Ele manteve o arquivo intacto e iniciou com os valores padrão. “Restaurar” traz de volta seus provedores, chaves, prompts e configurações como estavam. “Deletar” remove o arquivo antigo.</string>
@@ -548,7 +548,7 @@
     <string name="setup__select_ime__description">{app_name} agora está ativado em seu sistema. Para usá-lo ativamente, mude para o {app_name} selecionando-o na caixa de diálogo do seletor de entrada!</string>
     <string name="setup__select_ime__switch_keyboard_btn">Mudar Teclado</string>
     <string name="setup__grant_notification_permission__title">Permitir notificações</string>
-    <string name="setup__grant_notification_permission__description">A partir do Android 13, os aplicativos precisam pedir antes de mostrar notificações. O Dictate Keyboard mostra uma enquanto o botão flutuante grava, enquanto um modelo de voz é baixado e enquanto seu relógio dita pelo celular, e abre um relatório de erros se o app travar. Você pode mudar isso a qualquer momento nas configurações do sistema.</string>
+    <string name="setup__grant_notification_permission__description">A partir do Android 13, os aplicativos precisam pedir antes de mostrar notificações. O Babblesmith mostra uma enquanto o botão flutuante grava, enquanto um modelo de voz é baixado e enquanto seu relógio dita pelo celular, e abre um relatório de erros se o app travar. Você pode mudar isso a qualquer momento nas configurações do sistema.</string>
     <string name="setup__grant_notification_permission__btn">Conceder permissão</string>
     <string name="setup__finish_up__title">Finalizar</string>
     <string name="setup__finish_up__description_p1">{app_name} agora está ativado no sistema e pronto para ser personalizado por você.</string>
@@ -741,7 +741,7 @@
     <string name="ext__export__failure">Falha ao exportar extensão: {error_message}</string>
     <string name="ext__import__success">Extensão importada com sucesso!</string>
     <string name="ext__import__failure">Falha ao importar extensão: {error_message}</string>
-    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Dictate Keyboard extension">Importar extensão</string>
+    <string name="ext__import__ext_any" comment="Title of Importer screen for import of any supported Babblesmith extension">Importar extensão</string>
     <string name="ext__import__ext_keyboard" comment="Title of Importer screen for keyboard extension import">Importar extensão de teclado</string>
     <string name="ext__import__ext_theme" comment="Title of Importer screen for theme extension import">Importar extensão de tema</string>
     <string name="ext__import__ext_languagepack" comment="Title of Importer screen for language pack extension import">Importar extensão de pacote de linguagem</string>

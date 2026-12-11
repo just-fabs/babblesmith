@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FabsCGN (fabs-pad)
+ * Copyright (C) 2026 just-fabs (Babblesmith)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.

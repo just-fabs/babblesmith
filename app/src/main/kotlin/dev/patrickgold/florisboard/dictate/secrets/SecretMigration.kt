@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FabsCGN (fabs-pad)
+ * Copyright (C) 2026 just-fabs (Babblesmith)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@ import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 
 /**
  * Moves secrets that earlier versions kept in plain text in the preference file into the sealed
- * [SecretStore] (fabs-pad, E4).
+ * [SecretStore] (Babblesmith, E4).
  *
  * Writing a preference runs its serializer, which seals the value and leaves only an empty one in the file,
  * so "migrate" is "write each secret preference once more". Safe to run at every start: with nothing left in

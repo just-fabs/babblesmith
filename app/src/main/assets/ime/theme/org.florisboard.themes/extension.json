@@ -3,7 +3,7 @@
   "meta": {
     "id": "org.florisboard.themes",
     "version": "0.4.0",
-    "title": "Dictate Keyboard default themes",
+    "title": "Babblesmith default themes",
     "description": "Default themes (both day and night) for the keyboard UI",
     "maintainers": [
       "patrickgold <patrick@patrickgold.dev>",

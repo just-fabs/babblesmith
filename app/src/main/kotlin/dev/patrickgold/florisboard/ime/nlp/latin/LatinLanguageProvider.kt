@@ -443,7 +443,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
      * A bundled language must not be skipped outright: only English ships bigrams as an asset, so German —
      * whose word list is bundled — used to return here and never fetch `de_bigrams.txt` at all. The context
      * model was silently missing for it, and next-word prediction (#245) had nothing to work with.
-     * fabs-pad: German now bundles both tables as assets too (decision 03.12.2026), so "only English" is out of date.
+     * Babblesmith: German now bundles both tables as assets too (decision 03.12.2026), so "only English" is out of date.
      */
     private fun maybeDownloadDict(subtype: Subtype) {
         val lang = normalizeLang(subtype.primaryLocale.language)
@@ -488,7 +488,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     // Context model. Per-language "w1 w2" -> count and "w1 w2 w3" -> count tables, read from a
     // downloaded <lang>_bigrams.txt / <lang>_trigrams.txt or the bundled English bigram asset. A
     // language without a file gets [NgramIndex.EMPTY] and context simply doesn't apply.
-    // fabs-pad: German's tables are bundled assets as well since 03.12.2026.
+    // Babblesmith: German's tables are bundled assets as well since 03.12.2026.
     //
     // The bigram table re-ranks corrections by the previous word AND feeds prediction; the trigram
     // table (issue #334) feeds prediction only — see [nextWordPredictions] for why it goes no further.
@@ -555,7 +555,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
      * The raw text of one context table, or null when the language has none. A downloaded per-language
      * file takes precedence over a bundled asset — mirrors readDict for the unigram dictionaries. Only
      * English bundles one, and only for bigrams.
-     * fabs-pad: German bundles bigrams and trigrams since 03.12.2026.
+     * Babblesmith: German bundles bigrams and trigrams since 03.12.2026.
      */
     private fun tableText(lang: String, kind: String, downloaded: java.io.File): String? = runCatching {
         if (downloaded.isFile && downloaded.length() > 0) {

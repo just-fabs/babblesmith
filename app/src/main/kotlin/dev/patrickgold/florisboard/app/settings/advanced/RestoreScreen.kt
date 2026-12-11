@@ -106,8 +106,8 @@ import dev.patrickgold.florisboard.lib.FlorisLocale
 object Restore {
     const val MIN_VERSION_CODE = 64
     // This app's own application id (base, without the .debug/.beta variant suffixes) and the original
-    // Dictate Keyboard's — a backup whose metadata package starts with either is a genuine Dictate backup,
-    // not a "third-party" one. (fabs-pad uses de.fabs.pad; backups of the Play version stay restorable.)
+    // Babblesmith's — a backup whose metadata package starts with either is a genuine Dictate backup,
+    // not a "third-party" one. (Babblesmith uses de.fabs.pad; backups of the Play version stay restorable.)
     const val PACKAGE_NAME = "de.fabs.pad"
     const val ORIGINAL_PACKAGE_NAME = "net.devemperor.dictate"
     const val BACKUP_ARCHIVE_FILE_NAME = "backup.zip"

@@ -1,4 +1,4 @@
-# Eigener Build (FabsCGN): signierte Release-APK, abgelegt als GitHub-Release-Asset.
+# Eigener Build (just-fabs): signierte Release-APK, abgelegt als GitHub-Release-Asset.
 # Nicht Teil des Originalprojekts (DevEmperor/DictateKeyboard, Apache-2.0).
 name: Fabs Release-APK
 
@@ -94,7 +94,7 @@ jobs:
           SHORT=$(echo "$GITHUB_SHA" | cut -c1-7)
           mkdir -p dist
           ls -la app/build/outputs/apk/release/
-          cp app/build/outputs/apk/release/*.apk "dist/fabs-pad-${VERSION}-${SHORT}.apk"
+          cp app/build/outputs/apk/release/*.apk "dist/babblesmith-${VERSION}-${SHORT}.apk"
           cd dist
           sha256sum *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -122,5 +122,5 @@ jobs:
           TAG="fabs-v${VERSION}-${SHORT}"
           gh release create "$TAG" dist/*.apk dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --prerelease \
-            --title "fabs-pad ${VERSION} (Build ${SHORT})" \
-            --notes "fabs-pad, angepasste Fassung von Dictate Keyboard (Apache-2.0; Autor dieser Fassung: Fabian Schmidt, FabsCGN). Eigener Build aus CI-Lauf ${GITHUB_RUN_ID}."
+            --title "Babblesmith ${VERSION} (Build ${SHORT})" \
+            --notes "Babblesmith, Diktat-Tastatur für Android (Apache-2.0; Autor: Fabian Schmidt, just-fabs). Eigener Build aus CI-Lauf ${GITHUB_RUN_ID}."

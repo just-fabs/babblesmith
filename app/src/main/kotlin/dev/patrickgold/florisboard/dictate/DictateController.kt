@@ -271,7 +271,7 @@ object DictateController {
     /**
      * Which one-time nudge is being shown. CHANGELOG is shown right after an app update (see
      * [maybePromptChangelog]) and opens the in-app "What's new" dialog; MILESTONE is the stats celebration.
-     * fabs-pad: no rate/donate/other-apps nudges (decision E5, nothing points outwards).
+     * Babblesmith: no rate/donate/other-apps nudges (decision E5, nothing points outwards).
      */
     enum class PromoKind { CHANGELOG, MILESTONE }
 
@@ -4404,7 +4404,7 @@ object DictateController {
 
     // --- Rate / Donate nudges (roadmap 9.7/9.8) -------------------------------------------------
 
-    /** fabs-pad: the former rate/donate/SayOVA nudges are gone (decision E5); kept as a no-op for the caller. */
+    /** Babblesmith: the former rate/donate/SayOVA nudges are gone (decision E5); kept as a no-op for the caller. */
     fun maybePromptForReview() = Unit
 
     /**

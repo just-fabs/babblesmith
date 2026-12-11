@@ -73,7 +73,7 @@ class CrashDialogActivity : ComponentActivity() {
         val versionName = BuildConfig.VERSION_NAME
         errorReport.apply {
             appendLine("#### Environment information")
-            appendLine("- fabs-pad $versionName (${BuildConfig.VERSION_CODE})")
+            appendLine("- Babblesmith $versionName (${BuildConfig.VERSION_CODE})")
             appendLine("- Device: ${Devtools.getDeviceName()}")
             appendLine("- Android: ${Devtools.getAndroidVersion()}")
             appendLine()

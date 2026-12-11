@@ -405,7 +405,7 @@ object DictateLegacyMigrator {
     }
 
     /**
-     * Takes the app off the removed "Dictate Cloud" provider (fabs-pad, id `cloud`).
+     * Takes the app off the removed "Dictate Cloud" provider (Babblesmith, id `cloud`).
      *
      * A stored choice of it as active transcription provider falls back to the on-device engine, as the
      * rewording provider to the default one, and as transcription fallback it is switched off. The keyring

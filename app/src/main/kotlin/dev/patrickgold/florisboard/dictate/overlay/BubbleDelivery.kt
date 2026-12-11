@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FabsCGN (fabs-pad), based on Dictate by DevEmperor
+ * Copyright (C) 2026 just-fabs (Babblesmith), based on Dictate by DevEmperor
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.

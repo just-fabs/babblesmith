@@ -329,7 +329,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = "",
         )
 
-        // Wear OS settings sync (fabs-pad, E4): when on AND a watch is connected, the phone's settings
+        // Wear OS settings sync (Babblesmith, E4): when on AND a watch is connected, the phone's settings
         // snapshot (provider, models, prompts, accent) is written to the Wear data layer. API keys are never
         // part of it, so a watch is tether-only: it dictates through the phone. Off by default; the key name
         // is the old standalone switch's, so a stored value carries over.
@@ -378,7 +378,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__proxy_username",
             default = "",
         )
-        // fabs-pad: kept in the sealed secret store, not in the preference file (see SecretStringSerializer).
+        // Babblesmith: kept in the sealed secret store, not in the preference file (see SecretStringSerializer).
         val proxyPassword = custom(
             key = "dictate__proxy_password",
             default = "",
@@ -1205,7 +1205,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = true,
         )
         // Bring-your-own KLIPY API key (see KlipyGifProvider). Empty = GIF search disabled.
-        // fabs-pad: kept in the sealed secret store, not in the preference file (see SecretStringSerializer).
+        // Babblesmith: kept in the sealed secret store, not in the preference file (see SecretStringSerializer).
         val klipyApiKey = custom(
             key = "gif__klipy_api_key",
             default = "",

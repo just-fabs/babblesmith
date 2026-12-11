@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FabsCGN (fabs-pad)
+ * Copyright (C) 2026 just-fabs (Babblesmith)
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ interface WearDataChannel {
 }
 
 /**
- * The rules for the phone-to-watch settings sync (fabs-pad, E4):
+ * The rules for the phone-to-watch settings sync (Babblesmith, E4):
  *  - nothing is written unless the user switched the sync on AND at least one watch is connected;
  *  - API keys never go into the payload, whatever the switch says;
  *  - the old items that carried keys are deleted once, and a failure of that never throws.

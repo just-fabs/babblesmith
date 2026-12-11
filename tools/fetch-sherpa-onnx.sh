@@ -39,7 +39,7 @@ SO_FILES=("libonnxruntime.so" "libsherpa-onnx-jni.so")
 # nothing: Play splits the bundle per architecture, so nobody downloads a library their CPU cannot
 # run. 32-bit x86 is deliberately left out; Play has required 64-bit for years and the emulator
 # images that need it are long obsolete.
-# fabs-pad: nur arm64 (Entscheidung 03.12.2026); Original: arm64-v8a armeabi-v7a x86_64
+# Babblesmith: nur arm64 (Entscheidung 03.12.2026); Original: arm64-v8a armeabi-v7a x86_64
 ABIS=("arm64-v8a")
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

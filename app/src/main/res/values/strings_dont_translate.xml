@@ -1,7 +1,7 @@
 <resources>
     <item name="floris_app_name" translatable="false" type="string">@string/app_name</item>
-    <!-- Full product name for prose/About/Setup; launcher label is app_name ("fabs-pad"). -->
-    <string name="app_name_full" translatable="false">fabs-pad</string>
+    <!-- Full product name for prose/About/Setup; launcher label is app_name ("Babblesmith"). -->
+    <string name="app_name_full" translatable="false">Babblesmith</string>
 
     <string name="general__system_string_placeholder" translatable="false">%s</string>
     <string name="general__empty_string" translatable="false"/>

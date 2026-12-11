@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
  * watch (#106). Mirrors the active-account resolution in `DictateController` (transcriptionProviderId ->
  * keyring account -> registry preset) but only exposes what the watch needs.
  *
- * The watch tethers through the phone. API keys are NOT part of the snapshot (fabs-pad, E4), so a watch
+ * The watch tethers through the phone. API keys are NOT part of the snapshot (Babblesmith, E4), so a watch
  * cannot transcribe on its own. The phone accent color is shipped so the watch UI matches.
  */
 object PhoneWearSettingsResolver {
@@ -75,7 +75,7 @@ object PhoneWearSettingsResolver {
             transcriptionApi = preset.transcriptionApi,
             baseUrl = baseUrl,
             model = model,
-            // Keys never travel to the watch (fabs-pad, E4): it dictates through the phone.
+            // Keys never travel to the watch (Babblesmith, E4): it dictates through the phone.
             apiKey = "",
             keySyncEnabled = false,
             language = language,

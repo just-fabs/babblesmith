@@ -83,7 +83,7 @@ class ProviderListingTest {
         assertTrue(ProviderListing.isPickable(openai, accounts, selectedId = openai.id, nothingInstalled))
     }
 
-    // fabs-pad: the removed "Dictate Cloud" account (id `cloud`) is dropped when a stored keyring is read,
+    // Babblesmith: the removed "Dictate Cloud" account (id `cloud`) is dropped when a stored keyring is read,
     // so its wallet token never resurfaces as a provider.
     @Test
     fun `a stored Dictate Cloud account is dropped on load`() {

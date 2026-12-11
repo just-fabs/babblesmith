@@ -444,7 +444,7 @@ class FlorisImeService : LifecycleInputMethodService() {
         )
         val skipInstantForNumeric = isNumericField && prefs.dictate.instantRecordingSkipNumeric.get()
 
-        // Never in a password field or one that asked for no personalized learning (fabs-pad, E4).
+        // Never in a password field or one that asked for no personalized learning (Babblesmith, E4).
         val blockedField = dev.patrickgold.florisboard.dictate.InstantRecordingPolicy.blockedForField(
             editorInfo.base.inputType, editorInfo.base.imeOptions,
         )

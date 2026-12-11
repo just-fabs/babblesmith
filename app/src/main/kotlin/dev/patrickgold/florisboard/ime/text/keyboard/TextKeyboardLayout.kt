@@ -1116,7 +1116,7 @@ private class TextKeyboardLayoutController(
     private fun glideAcross(event: SwipeGesture.Event, pointer: TouchPointer): Boolean {
         val rel = event.relUnitCountX
         if (rel == 0) return false
-        // fabs-pad (R9-M1): a one-shot on the vertical direction owns a slanted swipe; see SpaceGlide.mayGlideAcross.
+        // Babblesmith (R9-M1): a one-shot on the vertical direction owns a slanted swipe; see SpaceGlide.mayGlideAcross.
         val verticalAction = when {
             event.absUnitCountY < 0 -> prefs.gestures.spaceBarSwipeUp.get()
             event.absUnitCountY > 0 -> prefs.gestures.spaceBarSwipeDown.get()
@@ -1156,7 +1156,7 @@ private class TextKeyboardLayoutController(
         val upAllowed = prefs.gestures.spaceBarSwipeUp.get() == SwipeAction.MOVE_CURSOR_UP
         val downAllowed = prefs.gestures.spaceBarSwipeDown.get() == SwipeAction.MOVE_CURSOR_DOWN
         if (!upAllowed && !downAllowed) return false
-        // fabs-pad (R9-M1): once a one-shot has fired, the rest of this gesture does not move the cursor.
+        // Babblesmith (R9-M1): once a one-shot has fired, the rest of this gesture does not move the cursor.
         if (pointer.hasCommittedSpaceAction) return false
         val steps = SpaceGlide.lineSteps(
             swipeDistanceThresholdDp = prefs.gestures.swipeDistanceThreshold.get(),

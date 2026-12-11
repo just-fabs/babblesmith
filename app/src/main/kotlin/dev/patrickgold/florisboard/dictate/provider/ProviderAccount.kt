@@ -339,7 +339,7 @@ data class ProviderAccounts(
 
         /**
          * The keys do not go into the preference file: they are sealed in the [Secrets] store and the file
-         * gets the keyring with empty keys (fabs-pad, E4). Without an installed store (unit tests, the
+         * gets the keyring with empty keys (Babblesmith, E4). Without an installed store (unit tests, the
          * instant before start) the keys stay inline as before. If the store cannot be written, they stay
          * inline too, so a failure never costs the user a key.
          */
@@ -384,7 +384,7 @@ data class ProviderAccounts(
     companion object {
         val Empty = ProviderAccounts(emptyMap())
 
-        /** Provider ids that existed in earlier versions and were removed in fabs-pad. */
+        /** Provider ids that existed in earlier versions and were removed in Babblesmith. */
         val REMOVED_PROVIDER_IDS = setOf("cloud")
     }
 }

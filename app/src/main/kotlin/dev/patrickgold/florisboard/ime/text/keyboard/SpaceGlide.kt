@@ -175,7 +175,7 @@ object SpaceGlide {
     }
 
     /**
-     * Whether the sideways half of the glide may move the cursor on this report (fabs-pad, R9-M1).
+     * Whether the sideways half of the glide may move the cursor on this report (Babblesmith, R9-M1).
      *
      * A one-shot action on the vertical direction of the swipe (accept the first suggestion, switch the
      * keyboard, ...) must not be broken by the arc of a thumb: 8 dp of sideways drift is one cursor step, and a

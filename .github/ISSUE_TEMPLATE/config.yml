@@ -3,11 +3,11 @@
 blank_issues_enabled: true
 contact_links:
   - name: 🔒 Report a security vulnerability (private)
-    url: https://github.com/FabsCGN/dictate-keyboard/security/advisories/new
+    url: https://github.com/just-fabs/babblesmith/security/advisories/new
     about: >-
       Anything that could be used against someone's device or data — a leaked API key, another app
       reading what you type, a way to get Dictate Cloud credit for free. Reported privately, not in
       a public issue. See SECURITY.md.
   - name: 💬 Questions, ideas and feedback
-    url: https://github.com/FabsCGN/dictate-keyboard/issues
+    url: https://github.com/just-fabs/babblesmith/issues
     about: Not sure it is a bug? Open an issue — feedback and feature ideas are welcome there too.

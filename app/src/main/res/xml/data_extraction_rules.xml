@@ -11,7 +11,7 @@
   came over from FlorisBoard, and the prompt store was added after them. It keeps a rollback journal,
   not a write-ahead log, so the database file alone is complete after every save.
 
-  fabs-pad (E4): the sealed API keys live in files/fabs_secrets.bin. They are opened by a key from the Android
+  Babblesmith (E4): the sealed API keys live in files/fabs_secrets.bin. They are opened by a key from the Android
   Keystore that exists on this device only, so a copy elsewhere would be useless; the file is excluded
   explicitly from the cloud backup and from the device transfer anyway (the include lists above would not
   take it either), and the jetpref_datastore it sits beside holds no keys any more.

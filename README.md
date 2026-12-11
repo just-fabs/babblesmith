@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="img/Icon_512x512_2_round.png" alt="Dictate Keyboard logo" width="120">
+<img src="img/Icon_512x512_2_round.png" alt="Babblesmith logo" width="120">
 
-# Dictate Keyboard
+# Babblesmith
 
 ### Speak instead of type — in any app.
 
@@ -63,7 +63,7 @@ more speech engines, in the cloud or on your phone.
 ## 📲 Installation
 
 Signed APKs land in this repository's
-[Releases](https://github.com/FabsCGN/dictate-keyboard/releases). Alternatively,
+[Releases](https://github.com/just-fabs/babblesmith/releases). Alternatively,
 build the app yourself from source with Android Studio (arm64-v8a devices).
 
 <br>
@@ -240,7 +240,7 @@ keep using it — it is the cheaper way and it is not going to stop working.
 
 ## 🧱 Built on FlorisBoard
 
-fabs-pad builds on the FlorisBoard keyboard base, licensed under the Apache
+Babblesmith builds on the FlorisBoard keyboard base, licensed under the Apache
 License 2.0. Full attribution and third-party notices live in
 [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
 
@@ -248,19 +248,19 @@ License 2.0. Full attribution and third-party notices live in
 
 ## 🤝 Contributing
 
-The best way to help right now is to **[open an issue](https://github.com/FabsCGN/dictate-keyboard/issues)**
+The best way to help right now is to **[open an issue](https://github.com/just-fabs/babblesmith/issues)**
 with bug reports, ideas or feedback. Full contribution and community guidelines will be
 published as the project matures. Thank you! 🙏
 
 **Found a security problem?** Please don't open a public issue for it — use
-[GitHub's private advisory form](https://github.com/FabsCGN/dictate-keyboard/security/advisories/new).
+[GitHub's private advisory form](https://github.com/just-fabs/babblesmith/security/advisories/new).
 [`SECURITY.md`](SECURITY.md) says what is in scope, what isn't, and what to expect.
 
 <br>
 
 ## 📄 License & attribution
 
-Dictate Keyboard is released under the terms of the
+Babblesmith is released under the terms of the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 - This project is a fork of **FlorisBoard** — Copyright © The FlorisBoard Contributors,
