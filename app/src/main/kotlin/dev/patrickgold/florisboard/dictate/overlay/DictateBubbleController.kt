@@ -2111,7 +2111,11 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      */
     private fun contrastForeground(bg: Int): Int {
         val opaque = bg or 0xFF000000.toInt()
-        // Pick whichever of black/white has the higher WCAG contrast (white on Babblesmith orange is only 2.8:1).
+        // Only the accent bubble (Babblesmith orange, white would be 2.8:1) picks black/white by higher WCAG
+        // contrast. State colors (red stop, green check, grey rewording) keep the old "white unless very light" rule.
+        if (opaque != (accentColor or 0xFF000000.toInt())) {
+            return if (ColorUtils.calculateLuminance(opaque) > 0.7) Color.BLACK else Color.WHITE
+        }
         val l = ColorUtils.calculateLuminance(opaque)
         return if ((l + 0.05) / 0.05 >= 1.05 / (l + 0.05)) Color.BLACK else Color.WHITE
     }
