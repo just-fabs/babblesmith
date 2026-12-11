@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <resources>
-    <!-- Adaptive launcher icon background, matched to the phone app's Dictate icon. -->
-    <color name="ic_app_icon_background">#4F576D</color>
+    <!-- Adaptive launcher icon background, matched to the phone app's Babblesmith icon. -->
+    <color name="ic_app_icon_background">#E8E8E8</color>
 </resources>

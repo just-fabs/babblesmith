@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Modified by just-fabs (Babblesmith), 2026
+-->
+<resources>
+    <!-- Beta build: darker grey launcher background to tell it apart from the release icon. -->
+    <color name="ic_app_icon_background">#5F5F5F</color>
+</resources>

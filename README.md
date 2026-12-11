@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="img/Icon_512x512_2_round.png" alt="App icon (inherited from Dictate Keyboard)" width="120">
+<img src="img/babblesmith-header.png" alt="Babblesmith" width="480">
 
 # Babblesmith
 

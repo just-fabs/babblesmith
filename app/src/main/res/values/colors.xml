@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <resources>
     <color name="colorPrimary">#4CAF50</color><!-- Green 500 -->
     <color name="colorPrimaryDark">#388E3C</color><!-- Green 700 -->
@@ -12,7 +13,7 @@
     <color name="colorError">#B00020</color><!-- Red 1000? -->
     <color name="textColorError">#FFFFFF</color><!-- White -->
 
-    <color name="ic_app_icon_background">#4F576D</color><!-- Dictate icon background -->
+    <color name="ic_app_icon_background">#E8E8E8</color><!-- Babblesmith icon background (light grey) -->
 
     <color name="cardViewBackgroundColor">#FFFFFF</color><!-- White -->
     <color name="navigationBarColor">#000000</color><!-- Black -->
@@ -21,12 +22,12 @@
 
     <color name="florisApp_windowBackground">#FFFFFFFF</color>
 
-    <!-- Dictate floating button (issue #88): idle blue (matches the keyboard accent) and recording red -->
-    <color name="dictate_overlay_accent">#30B7E6</color>
+    <!-- Dictate floating button (issue #88): idle orange (Babblesmith) and recording red -->
+    <color name="dictate_overlay_accent">#CC6610</color>
     <color name="dictate_overlay_recording">#EC6A5E</color>
     <color name="dictate_overlay_icon">#FFFFFF</color>
     <!-- Rewording (AI) ring tint and the brief success-flash green -->
-    <color name="dictate_overlay_rewording">#7C4DFF</color>
+    <color name="dictate_overlay_rewording">#2B2B2B</color>
     <color name="dictate_overlay_success">#43A047</color>
     <!-- Neutral background for the secondary cancel button shown while recording -->
     <color name="dictate_overlay_cancel">#4A4A4A</color>
