@@ -1041,7 +1041,7 @@ class DictateAccessibilityService : AccessibilityService() {
     private fun pasteIntoFocused(node: AccessibilityNodeInfo, text: String): Boolean {
         val clipboard = getSystemService(ClipboardManager::class.java) ?: return false
         if (lastClipText != text) {
-            val clip = ClipData.newPlainText("dictate", text)
+            val clip = ClipData.newPlainText("Babblesmith", text)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 clip.description.extras = PersistableBundle().apply {
                     putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)

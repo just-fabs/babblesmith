@@ -7,7 +7,8 @@ cd "$(git rev-parse --show-toplevel)"
 base=${1:-7f0dd8b}
 total=0; missing=0
 while IFS= read -r f; do
-  case "$f" in *.json) continue;; esac
+  # README/NOTICE only describe the note; they are not files that carry it as a change marker.
+  case "$f" in *.json|README.md|NOTICE|*/notice.txt) continue;; esac
   total=$((total + 1))
   if ! grep -q 'Modified by just-fabs' "$f"; then echo "missing: $f"; missing=$((missing + 1)); fi
 done < <(git diff --diff-filter=M --name-only "$base" HEAD)

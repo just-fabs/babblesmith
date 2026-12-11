@@ -2701,7 +2701,7 @@ object DictateController {
         // and then the failure handler goes to copy the very same text as the recovery route.
         if (DictateAccessibilityService.lastClipText == text) return
         val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-        val copied = runCatching { clipboard.setPrimaryClip(ClipData.newPlainText("Dictate", text)) }
+        val copied = runCatching { clipboard.setPrimaryClip(ClipData.newPlainText("Babblesmith", text)) }
         // Tell the overlay what is on the clipboard now, so a paste-based insert moments later does not
         // write the identical text a second time either.
         if (copied.isSuccess) DictateAccessibilityService.lastClipText = text

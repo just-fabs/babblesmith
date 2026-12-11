@@ -1708,7 +1708,7 @@
     <string name="changelog__dialog_title">Yenilikler</string>
     <string name="changelog__intro">Babblesmith güncellendi. İşte yenilikler:</string>
     <string name="changelog__version_header">Sürüm {version}</string>
-    <string name="changelog__current">• Yepyeni bir klavye: Babblesmith artık, ses panelini açan özel bir mikrofon tuşuna sahip, tam donanımlı çok dilli bir düzen klavyesi olarak geliyor.\n• Kendi yapay zekânızı getirin: OpenAI uyumlu herhangi bir sağlayıcı seçin ve API anahtarınızı Ayarlar → Babblesmith altında girin.\n• Seçtiğiniz modelle desteklenen akıllı biçimlendirme ve yeniden ifade etme.\n• Önceki Babblesmith uygulamasındaki ayarlarınız otomatik olarak içe aktarılır.</string>
+    <string name="changelog__current">• Yepyeni bir klavye: Babblesmith artık, ses panelini açan özel bir mikrofon tuşuna sahip, tam donanımlı çok dilli bir düzen klavyesi olarak geliyor.\n• Kendi yapay zekânızı getirin: OpenAI uyumlu herhangi bir sağlayıcı seçin ve API anahtarınızı Ayarlar → Babblesmith altında girin.\n• Seçtiğiniz modelle desteklenen akıllı biçimlendirme ve yeniden ifade etme.\n• Önceki Dictate uygulamasındaki ayarlarınız otomatik olarak içe aktarılır.</string>
     <string name="changelog__v4_1_0">• Yeni: doğrudan klavyeden emoji arayın.\n• Yeni transkripsiyon sağlayıcısı: Soniox.\n• Son dikte ettiğinizi yeniden ekleyin ve klavye kapandığında kesilen kayıtları geri getirin.\n• İstem çubuğu artık canlı olarak yenileniyor: düzenlemek için bir isteme uzun basın.\n• Yapay zekâ sağlayıcıları ekranı artık hem etkin transkripsiyon hem de yeniden ifade sağlayıcınızı gösteriyor.\n• Daha büyük, daha kolay dokunulan kayıt düğmesi.\n• Düzeltmeler: bir destek bildirimi bazı dillerde takılıp çubuğu kapatabiliyordu; istemler, klavye veya tema seçiliyken yedekleme artık başarısız olmuyor; kaydedilen API anahtarları güncellemede korunuyor.</string>
     <string name="changelog__v4_1_1">• Düzeltme: vurgu rengi bazı cihazlarda yeşil görünebiliyordu; tuşlar ve düğmeler yeniden Babblesmith mavisinde.</string>
     <!-- Dictate on-device (offline) models -->
@@ -1967,7 +1967,7 @@
     <string name="apptour__badge_highlight">★ Öne çıkan</string>
     <string name="apptour__intro_eyebrow">Version 5.0</string>
     <string name="apptour__intro_title">Kısa bir tur</string>
-    <string name="apptour__intro_body">İşte Babblesmith’daki yenilikler — öne çıkanlar bir dakikadan kısa sürede. Doğrudan o ayara gitmek için herhangi bir sayfada «Dene»ye dokun.</string>
+    <string name="apptour__intro_body">İşte Babblesmith’teki yenilikler — öne çıkanlar bir dakikadan kısa sürede. Doğrudan o ayara gitmek için herhangi bir sayfada «Dene»ye dokun.</string>
     <string name="apptour__glide_eyebrow">Klavye</string>
     <string name="apptour__glide_title">Kaydırarak yaz</string>
     <string name="apptour__glide_body">Parmağını tuştan tuşa kaydır, Babblesmith bu izi bütün kelimelere dönüştürsün. Her dil, istendiğinde indirilen kendi sözlüğünü getirir — Hareketler altından etkinleştir.</string>
