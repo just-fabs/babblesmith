@@ -2,11 +2,8 @@
 # Nicht Teil des Originalprojekts (DevEmperor/DictateKeyboard, Apache-2.0).
 name: Fabs Release-APK
 
+# Nur auf Knopfdruck (Fabian, 11.12.2026: GitHub-Minuten sparen). Start: gh workflow run <datei> --ref main
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**.md'
   workflow_dispatch:
 
 permissions:
