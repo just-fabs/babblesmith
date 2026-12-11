@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Modified by just-fabs (Babblesmith), 2026
+-->
+<resources>
+    <!-- Beta build: pale mint launcher background to tell it apart from the release icon (orange head 2.44:1, navy handle 12.79:1). -->
+    <color name="ic_app_icon_background">#D6F5E3</color>
+</resources>

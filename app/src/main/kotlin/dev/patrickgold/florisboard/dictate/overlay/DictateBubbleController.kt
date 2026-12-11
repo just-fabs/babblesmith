@@ -167,7 +167,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
 
     private var currentDesign = DictateFloatingButtonDesign.PILL
     private var sizeScale = DictateFloatingButtonSize.MEDIUM.scale
-    private var accentColor = 0xFF30B7E6.toInt()
+    private var accentColor = 0xFFF0780A.toInt()
 
     /**
      * Where the bubble is parked, as an intent rather than as a pixel pair (issue #323): which side, and
@@ -2111,7 +2111,9 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      */
     private fun contrastForeground(bg: Int): Int {
         val opaque = bg or 0xFF000000.toInt()
-        return if (ColorUtils.calculateLuminance(opaque) > 0.7) Color.BLACK else Color.WHITE
+        // Pick whichever of black/white has the higher WCAG contrast (white on Babblesmith orange is only 2.8:1).
+        val l = ColorUtils.calculateLuminance(opaque)
+        return if ((l + 0.05) / 0.05 >= 1.05 / (l + 0.05)) Color.BLACK else Color.WHITE
     }
 
     private fun dp(value: Int): Int =
@@ -3170,7 +3172,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         private val BLOB_RATES = floatArrayOf(1f, -0.62f, 0.41f)
         private val BLOB_TINTS = floatArrayOf(0.45f, 0.18f, 0.68f)
         private const val WAVE_BARS = 7
-        private const val CLOUD_GLYPH_COLOR = 0xFF343B8F.toInt()
+        private const val CLOUD_GLYPH_COLOR = 0xFF2B2B2B.toInt()
 
         /** Lattice (#253): recording runs its idle constellation at the tempo the library ships it at. */
         private const val RECORDING_SPEED_UP = 6f

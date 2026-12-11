@@ -616,7 +616,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         // Accent color of the floating button (idle/transcribing visuals). Defaults to the Dictate light blue.
         val floatingButtonColor = custom(
             key = "dictate__floating_button_color",
-            default = Color(0xFF30B7E6),
+            default = Color(0xFFF0780A),
             serializer = ColorPreferenceSerializer,
         )
         // Fade + shrink the button to a small dot after a few seconds of inactivity; tap to restore.
