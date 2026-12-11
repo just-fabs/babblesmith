@@ -1,5 +1,6 @@
 BABBLESMITH — THIRD-PARTY DATA & MODEL ATTRIBUTIONS
 ==============================================
+Modified by just-fabs (Babblesmith), 2026, based on the Dictate Keyboard attributions.
 
 Babblesmith bundles and/or downloads language data and neural models from the following
 freely licensed sources. Of the language corpora, only aggregate frequency data (word
