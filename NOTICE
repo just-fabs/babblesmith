@@ -3,7 +3,36 @@ Copyright 2024-2026 DevEmperor
 
 This product includes software developed by The FlorisBoard Contributors.
 
-This product (Babblesmith) was modified by Fabian Schmidt in 2026: removed Dictate Cloud, renamed.
+Babblesmith
+Copyright 2026 just-fabs
+
+Babblesmith is a modified version of Dictate Keyboard by DevEmperor
+(https://github.com/DevEmperor/Dictate), which is based on FlorisBoard
+(https://github.com/florisboard/florisboard). It is licensed under the Apache
+License, Version 2.0; see the LICENSE file. Original copyright, license and
+attribution notices are retained in the source files.
+
+Changes made by just-fabs (Babblesmith) in 2026, relative to Dictate Keyboard
+(upstream commit 7f0dd8b4f28e0cb3ab82d48f946a008989c5c2e8):
+  - Removed Dictate Cloud (credit server, Google Play purchase flow and the
+    billing library) as well as donation and rating links of the original.
+  - Renamed the product to Babblesmith (app name, APK name, repository,
+    README, About screen); applicationId de.fabs.pad.
+  - Encrypted storage of API keys (Android Keystore) and migration of existing
+    settings; Wear OS module aligned to the new applicationId.
+  - Dictation: floating bubble delivery, placement and whole-field selection;
+    wear sync channel changes; instant-recording policy.
+  - Suggestions and dictionary: prompt to add a word to the dictionary after
+    an undone autocorrection, withdrawal of learned-word counts, accept-first-
+    suggestion swipe action on the space bar, bundled German bigram and
+    trigram lists, arm64-only release builds.
+  - Changed files carry a "Modified by just-fabs (Babblesmith), 2026" line in
+    their license header where the file format allows a comment; the full list
+    is available from the git history of this repository
+    (git diff --name-only 7f0dd8b HEAD).
+
+This product (Babblesmith) was modified by Fabian Schmidt (just-fabs) in 2026:
+removed Dictate Cloud, renamed.
 
 ================================================================================
 FlorisBoard

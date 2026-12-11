@@ -53,11 +53,18 @@ fun ProjectLicenseScreen() = FlorisScreen {
                     .florisVerticalScroll()
                     .florisHorizontalScroll(),
             ) {
-                val licenseText = FlorisRef.assets("license/project_license.txt").loadTextAsset(
+                // NOTICE (Apache-2.0 §4(d)) first, then the license text itself.
+                val noticeText = FlorisRef.assets("license/notice.txt").loadTextAsset(
                     context
                 ).getOrElse {
                     stringRes(R.string.about__project_license__error_license_text_failed, "error_message" to (it.message ?: ""))
                 }
+                val licenseBody = FlorisRef.assets("license/project_license.txt").loadTextAsset(
+                    context
+                ).getOrElse {
+                    stringRes(R.string.about__project_license__error_license_text_failed, "error_message" to (it.message ?: ""))
+                }
+                val licenseText = noticeText + "\n\n" + "=".repeat(80) + "\n\n" + licenseBody
                 Text(
                     text = licenseText,
                     fontFamily = FontFamily.Monospace,
