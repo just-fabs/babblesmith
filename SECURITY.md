@@ -9,7 +9,7 @@ ask for, so a way to report a problem privately matters more here than it does f
 **Please do not open a public issue for anything that could be used against someone's device or
 data.** Use GitHub's private reporting instead:
 
-> **[→ Report a vulnerability privately](https://github.com/DevEmperor/DictateKeyboard/security/advisories/new)**
+> **[→ Report a vulnerability privately](https://github.com/FabsCGN/dictate-keyboard/security/advisories/new)**
 
 Only you and I can see the report, and it turns into a published advisory once a fix is out —
 with credit, unless you would rather not be named.
@@ -47,8 +47,8 @@ The Android app, the Wear OS app, and the Dictate Cloud backend. In particular:
 
 These are how the app is built, and reporting them will get you this section quoted back:
 
-- **Your audio and text go to the AI provider you configured.** That is what the app is for; the
-  [privacy policy](PRIVACY_POLICY.md) describes exactly what leaves the device and when. Choosing
+- **Your audio and text go to the AI provider you configured.** That is what the app is for; it
+  sends your audio and text to that provider and nothing else. Choosing
   the on-device engine is how you avoid it entirely.
 - **Your API key is stored on the device**, in Dictate's private storage. An attacker who already
   has root, an unlocked bootloader, or physical access to an unlocked phone can read it — that is

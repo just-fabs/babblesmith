@@ -91,12 +91,6 @@ fun AboutScreen() = FlorisScreen {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp),
             )
-            Text(
-                text = stringRes(R.string.about__original_notice),
-                fontSize = 12.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp),
-            )
         }
         Preference(
             icon = Icons.Outlined.Info,

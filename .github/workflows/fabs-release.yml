@@ -123,4 +123,4 @@ jobs:
           gh release create "$TAG" dist/*.apk dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --prerelease \
             --title "fabs-pad ${VERSION} (Build ${SHORT})" \
-            --notes "fabs-pad, angepasste Fassung von Dictate Keyboard (Autor dieser Fassung: Fabian Schmidt, FabsCGN). Eigener Build aus CI-Lauf ${GITHUB_RUN_ID}. Original: https://github.com/DevEmperor/DictateKeyboard (Apache-2.0)."
+            --notes "fabs-pad, angepasste Fassung von Dictate Keyboard (Apache-2.0; Autor dieser Fassung: Fabian Schmidt, FabsCGN). Eigener Build aus CI-Lauf ${GITHUB_RUN_ID}."
