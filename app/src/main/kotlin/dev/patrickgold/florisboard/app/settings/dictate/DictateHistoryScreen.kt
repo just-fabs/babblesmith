@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -943,7 +944,7 @@ private fun historyRowMeta(entry: DictateHistoryEntry): String {
 
 private fun copyToClipboard(context: Context, text: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(ClipData.newPlainText("Dictate", text))
+    cm.setPrimaryClip(ClipData.newPlainText("Babblesmith", text))
 }
 
 private fun shareText(context: Context, text: String) {

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <resources>
     <string name="wear_tab_voice">صوت</string>
     <string name="wear_tab_emoji">إيموجي</string>
@@ -13,7 +14,7 @@
     <string name="wear_cd_resume">استئناف</string>
     <string name="wear_cd_backspace">مسح</string>
     <string name="wear_cd_enter">إدخال</string>
-    <string name="wear_err_mic_grant">امنح الميكروفون في تطبيق Dictate</string>
+    <string name="wear_err_mic_grant">امنح الميكروفون في تطبيق Babblesmith</string>
     <string name="wear_err_mic_unavailable">الميكروفون غير متاح</string>
     <string name="wear_err_transcribe_failed">فشل النسخ</string>
     <string name="wear_err_tap_to_retry">%1$s · انقر لإعادة المحاولة</string>

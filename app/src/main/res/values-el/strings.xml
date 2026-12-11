@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Παύση</string>
@@ -217,16 +218,16 @@
     <string name="backup_and_restore__restore__success">Επιτυχής επαναφορά δεδομένων!</string>
     <string name="backup_and_restore__restore__failure">Αποτυχία επαναφοράς δεδομένων: {error_message}</string>
     <!-- Crash Dialog strings -->
-    <string name="crash_dialog__title" comment="Title of crash dialog">Αναφορά σφάλματος Dictate</string>
-    <string name="crash_dialog__description" comment="Description of crash dialog">Συγγνώμη για την ταλαιπωρία, αλλά το Dictate έχει τερματιστεί απροσδόκητα εξαιτίας ενός απρόσμενου σφάλματος.</string>
+    <string name="crash_dialog__title" comment="Title of crash dialog">Αναφορά σφάλματος Babblesmith</string>
+    <string name="crash_dialog__description" comment="Description of crash dialog">Συγγνώμη για την ταλαιπωρία, αλλά το Babblesmith έχει τερματιστεί απροσδόκητα εξαιτίας ενός απρόσμενου σφάλματος.</string>
     <string name="crash_dialog__copy_to_clipboard" comment="Label of Copy to clipboard button in crash dialog">Αντιγραφή στο πρόχειρο συστήματος</string>
     <string name="crash_dialog__copy_to_clipboard_success" comment="Label of Copy to clipboard success message in crash dialog">Αντιγράφηκε στο πρόχειρο συστήματος</string>
     <string name="crash_dialog__copy_to_clipboard_failure" comment="Label of Copy to clipboard failure message in crash dialog">Αδυναμία αντιγραφής στο πρόχειρο συστήματος: Η πραγμάτωση διαχειριστή προχείρου δε βρέθηκε</string>
     <string name="crash_dialog__close" comment="Label of Close button in crash dialog">Κλείσιμο</string>
-    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Αναφορές σφάλματος Dictate</string>
-    <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Το Dictate έχει σταματήσει να λειτουργεί…</string>
+    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Αναφορές σφάλματος Babblesmith</string>
+    <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Το Babblesmith έχει σταματήσει να λειτουργεί…</string>
     <string name="crash_once_notification__body" comment="Body of the notification for a single crash">Πατήστε για προβολή λεπτομερειών σφάλματος</string>
-    <string name="crash_multiple_notification__title" comment="Title of the notification for consecutive crashes">Φαίνεται πως το Dictate σταματά να λειτουργεί επανειλημμένα…</string>
+    <string name="crash_multiple_notification__title" comment="Title of the notification for consecutive crashes">Φαίνεται πως το Babblesmith σταματά να λειτουργεί επανειλημμένα…</string>
     <string name="crash_multiple_notification__body" comment="Body of the notification for consecutive crashes">Χρήση εναλλακτικά του προηγούμενου πληκτρολογίου για να σταματήσει ο αδιάκοπος κύκλος απροσδόκητων τερματισμών. Πατήστε για να δείτε λεπτομέρειες του σφάλματος</string>
     <!-- Clipboard strings -->
     <string name="clipboard__header_title">Πρόχειρο</string>

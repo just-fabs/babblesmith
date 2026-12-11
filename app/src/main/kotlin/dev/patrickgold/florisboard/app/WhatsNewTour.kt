@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -1814,7 +1815,7 @@ private fun TourShareToText() {
                     )
                     Spacer(modifier = Modifier.width(7.dp))
                     Text(
-                        text = "Dictate",
+                        text = "Babblesmith",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,

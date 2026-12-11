@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Rawestandin</string>
@@ -236,10 +237,10 @@
     <string name="backup_and_restore__restore__title">Daneyan vegerîne</string>
     <string name="backup_and_restore__restore__mode">Moda restorebike</string>
     <!-- Crash Dialog strings -->
-    <string name="crash_dialog__title" comment="Title of crash dialog">Raporta xeletiya Dictate</string>
-    <string name="crash_dialog__description" comment="Description of crash dialog">Ji ber nelirêtîyê xemgîn im, lê Dictate ji ber xeletîyeka nelibendê têk çû.</string>
+    <string name="crash_dialog__title" comment="Title of crash dialog">Raporta xeletiya Babblesmith</string>
+    <string name="crash_dialog__description" comment="Description of crash dialog">Ji ber nelirêtîyê xemgîn im, lê Babblesmith ji ber xeletîyeka nelibendê têk çû.</string>
     <string name="crash_dialog__close" comment="Label of Close button in crash dialog">Bigire</string>
-    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Raportên xeletiya Dictate</string>
+    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Raportên xeletiya Babblesmith</string>
     <string name="crash_once_notification__title" comment="Title of the notification for a single crash">FlorîsBoardê dest ji kar berda…</string>
     <string name="crash_once_notification__body" comment="Body of the notification for a single crash">Ji bo dîtina hûrguliyên çewtiyê destlêdan bike</string>
     <string name="crash_multiple_notification__title" comment="Title of the notification for consecutive crashes">Xuya ye FlorîsBoard bi berdewamî dest ji kar berde…</string>

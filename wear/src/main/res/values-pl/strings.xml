@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <resources>
     <string name="wear_tab_voice">Głos</string>
     <string name="wear_tab_emoji">Emoji</string>
@@ -13,7 +14,7 @@
     <string name="wear_cd_resume">Wznów</string>
     <string name="wear_cd_backspace">Usuń</string>
     <string name="wear_cd_enter">Enter</string>
-    <string name="wear_err_mic_grant">Zezwól na mikrofon w Dictate</string>
+    <string name="wear_err_mic_grant">Zezwól na mikrofon w Babblesmith</string>
     <string name="wear_err_mic_unavailable">Mikrofon niedostępny</string>
     <string name="wear_err_transcribe_failed">Transkrypcja nieudana</string>
     <string name="wear_err_tap_to_retry">%1$s · Dotknij, aby ponowić</string>

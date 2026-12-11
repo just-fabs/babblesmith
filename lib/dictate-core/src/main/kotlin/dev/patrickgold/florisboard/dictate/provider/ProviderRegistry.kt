@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -287,8 +288,8 @@ object ProviderRegistry {
         // Attribution headers recommended by OpenRouter: both are used for app ranking and some routes
         // reject requests without an HTTP-Referer. The value is a stable identifier, not a real URL.
         extraHeaders = mapOf(
-            "HTTP-Referer" to "https://github.com/DevEmperor/Dictate",
-            "X-Title" to "Dictate",
+            "HTTP-Referer" to "https://github.com/just-fabs/babblesmith",
+            "X-Title" to "Babblesmith",
         ),
         // Data residency (#403): the EU entry point decrypts in the EU and routes only to in-region
         // provider endpoints, failing a request outright rather than letting it leave the region. Same
