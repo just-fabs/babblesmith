@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="img/babblesmith-header.png" alt="Babblesmith" width="480">
+<img src="img/babblesmith-icon.png" alt="Babblesmith" width="160">
 
 # Babblesmith
 

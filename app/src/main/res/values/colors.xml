@@ -13,7 +13,7 @@
     <color name="colorError">#B00020</color><!-- Red 1000? -->
     <color name="textColorError">#FFFFFF</color><!-- White -->
 
-    <color name="ic_app_icon_background">#E8E8E8</color><!-- Babblesmith icon background (light grey) -->
+    <color name="ic_app_icon_background">#ECEDF1</color><!-- Babblesmith icon background (Fabian's icon, light grey-blue) -->
 
     <color name="cardViewBackgroundColor">#FFFFFF</color><!-- White -->
     <color name="navigationBarColor">#000000</color><!-- Black -->
@@ -23,7 +23,7 @@
     <color name="florisApp_windowBackground">#FFFFFFFF</color>
 
     <!-- Dictate floating button (issue #88): idle orange (Babblesmith) and recording red -->
-    <color name="dictate_overlay_accent">#CC6610</color>
+    <color name="dictate_overlay_accent">#F0780A</color>
     <color name="dictate_overlay_recording">#EC6A5E</color>
     <color name="dictate_overlay_icon">#FFFFFF</color>
     <!-- Rewording (AI) ring tint and the brief success-flash green -->

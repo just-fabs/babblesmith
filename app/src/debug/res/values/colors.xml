@@ -3,6 +3,6 @@
   Modified by just-fabs (Babblesmith), 2026
 -->
 <resources>
-    <!-- Debug build: darker grey launcher background to tell it apart from the release icon. -->
-    <color name="ic_app_icon_background">#9E9E9E</color>
+    <!-- Debug build: pale yellow launcher background to tell it apart from the release icon (orange head 2.53:1, navy handle 13.26:1). -->
+    <color name="ic_app_icon_background">#FFF3B0</color>
 </resources>

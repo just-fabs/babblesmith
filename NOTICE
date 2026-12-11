@@ -26,10 +26,10 @@ Changes made by just-fabs (Babblesmith) in 2026, relative to Dictate Keyboard
     an undone autocorrection, withdrawal of learned-word counts, accept-first-
     suggestion swipe action on the space bar, bundled German bigram and
     trigram lists, arm64-only release builds.
-  - New app icon (hammer whose head is a speech bubble) as vector drawables for
-    launcher, Wear OS, debug and beta builds, replacing the Dictate/FlorisBoard
-    icons; the Play Store icon (app/src/main/ic_app_icon-playstore.png) is a
-    PNG and cannot carry the note.
+  - New app icon (hammer with an orange head and three dots, designed by Fabian
+    Schmidt) as PNG drawables for launcher, Wear OS, debug and beta builds,
+    replacing the Dictate/FlorisBoard icons; the PNG files (including the Play
+    Store icon app/src/main/ic_app_icon-playstore.png) cannot carry the note.
   - Changed files carry a "Modified by just-fabs (Babblesmith), 2026" line in
     their license header where the file format allows a comment; the full list
     is available from the git history of this repository
