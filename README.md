@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="img/Icon_512x512_2_round.png" alt="Babblesmith logo" width="120">
+<img src="img/Icon_512x512_2_round.png" alt="App icon (inherited from Dictate Keyboard)" width="120">
 
 # Babblesmith
 
@@ -85,13 +85,6 @@ your typos. Need the text more formal, translated, summarised, or fixed-up? Hand
 rewording prompt and let the model do the work. With the floating button you can even
 dictate straight into apps while another keyboard is open.
 
-There are four ways to power it, and you pick one during setup: **your own API key** with the
-provider of your choice, **a server of your own**, **a model on the device** with no network at
-all, or **prepaid credit** if you would rather not deal with any of that. The first three cost
-Babblesmith nothing and are not going anywhere. They also combine: name a second one as the fallback,
-and it takes over whenever the first cannot be reached — a server at home, say, with a cloud
-provider or the phone itself for when you are out.
-
 <br>
 
 ## 🎤 Features
@@ -110,7 +103,7 @@ provider or the phone itself for when you are out.
 - **Wear OS keyboard** — dictate straight from your watch, tethered through your phone or fully standalone.
 - **Floating dictation button** — dictate straight into **any** app, even when another keyboard is active. Pick from six styles (Pill, Ring, Orb, the audio-reactive Cloud and the new Aurora and Lattice orbs), watch a live waveform while you speak, drag it anywhere with edge-snapping, set its color and size, and long-press for rewording — or for a **freeform voice command**: just say what you want and the AI does it, using any selected text as context.
 - **AI rewording & rewriting** — turn a selection into something more formal, casual, translated, summarised, or anything you define with custom prompts, with adjustable reasoning effort. Give it a command word and you stop reaching for a button at all: a dictation that opens with it — “Jarvis, make this more formal” — is the instruction, not the text.
-- **Community prompt library** — browse rewording prompts shared by others and install them in a tap, or publish your own.
+- **Community prompt library** — browse rewording prompts shared by others and install them in a tap.
 - **Dictation statistics** — track how much you've dictated and typed, with milestones and a home-screen overview.
 - **Cleaner transcripts, cheaper uploads** — long silences are trimmed out of a recording before it is sent, and it can be sped up without your voice going higher: providers bill by audio length, so a recording a third shorter costs a third less. Long dictations are packed rather than refused, and can be split into paragraphs automatically at sentence boundaries.
 - **Contact names, without the address book** — put your contacts' names into the personal dictionary so the keyboard stops underlining them and starts suggesting them. Babblesmith never asks for contacts permission: you pick the names through a picker, or import a vCard. Nothing is read that you did not hand over.

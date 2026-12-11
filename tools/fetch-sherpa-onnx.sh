@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by just-fabs (Babblesmith), 2026
 #
 # Fetches the vendored sherpa-onnx native libraries and ONNX Runtime Java bridge used by
 # on-device STT (issue #104) and Smart Turn v3 (issue #170).

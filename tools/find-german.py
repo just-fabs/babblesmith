@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by just-fabs (Babblesmith), 2026
 """
 Find German text where the repository is meant to be English.
 

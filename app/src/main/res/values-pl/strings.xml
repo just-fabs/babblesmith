@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Pauza</string>
@@ -132,9 +133,9 @@
     <string name="settings__home__title" comment="Title of the Home screen">Witaj w {app_name}</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Babblesmith is not enabled in the system">{app_name} nie jest włączony w systemie i dlatego nie będzie dostępny jako metoda wprowadzania danych w oknie wyboru. Kliknij tutaj, aby rozwiązać ten problem.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Babblesmith is not selected as the default keyboard">{app_name} nie jest wybrany jako domyślna metoda wprowadzania danych. Kliknij tutaj, aby rozwiązać ten problem.</string>
-    <string name="dictate__settings_unreadable_card">Nie udało się odczytać Twoich ustawień, więc Dictate uruchomił się z wartościami domyślnymi. Dotknij tutaj, aby je przywrócić.</string>
+    <string name="dictate__settings_unreadable_card">Nie udało się odczytać Twoich ustawień, więc Babblesmith uruchomił się z wartościami domyślnymi. Dotknij tutaj, aby je przywrócić.</string>
     <string name="dictate__settings_unreadable_title">Przywrócić?</string>
-    <string name="dictate__settings_unreadable_message">Przy uruchomieniu Dictate nie mógł odczytać swojego pliku ustawień. Zachował go nienaruszony i uruchomił się z wartościami domyślnymi. „Przywracanie” przywraca Twoich dostawców, klucze, prompty i ustawienia w dawnej postaci. „Usuń” kasuje stary plik.</string>
+    <string name="dictate__settings_unreadable_message">Przy uruchomieniu Babblesmith nie mógł odczytać swojego pliku ustawień. Zachował go nienaruszony i uruchomił się z wartościami domyślnymi. „Przywracanie” przywraca Twoich dostawców, klucze, prompty i ustawienia w dawnej postaci. „Usuń” kasuje stary plik.</string>
     <string name="dictate__settings_restore_failed">Starych ustawień nadal nie da się odczytać.</string>
     <string name="settings__search__title" comment="Title of the settings search screen">Przeszukaj ustawienia</string>
     <string name="settings__search__placeholder" comment="Placeholder in the settings search field">Przeszukaj ustawienia…</string>
@@ -695,7 +696,7 @@
     <string name="backup_and_restore__restore__encrypted">To archiwum kopii zapasowej jest chronione hasłem. Wpisz je, aby zobaczyć, co zawiera.</string>
     <string name="backup_and_restore__restore__unlock">Odblokuj</string>
     <string name="backup_and_restore__restore__wrong_password">Nieprawidłowe hasło</string>
-    <string name="backup_and_restore__restore__encrypted_unreadable">Nie można otworzyć tego archiwum. Jest uszkodzone albo zostało utworzone w nowszej wersji Dictate.</string>
+    <string name="backup_and_restore__restore__encrypted_unreadable">Nie można otworzyć tego archiwum. Jest uszkodzone albo zostało utworzone w nowszej wersji Babblesmith.</string>
     <string name="backup_and_restore__back_up__files_ime_keyboard">Rozszerzenia klawiatury</string>
     <string name="backup_and_restore__back_up__files_ime_spelling">Rozszerzenia pisowni / słowniki</string>
     <string name="backup_and_restore__back_up__files_ime_theme">Rozszerzenia motywów</string>
@@ -720,15 +721,15 @@
     <string name="backup_and_restore__restore__failure">Nie udało się przywrócić danych: {error_message}</string>
     <!-- Crash Dialog strings -->
     <string name="crash_dialog__title" comment="Title of crash dialog">Pobierz raport o błędach</string>
-    <string name="crash_dialog__description" comment="Description of crash dialog">Przepraszamy za niedogodności, ale Dictate uległ awarii z powodu nieoczekiwanego błędu.</string>
+    <string name="crash_dialog__description" comment="Description of crash dialog">Przepraszamy za niedogodności, ale Babblesmith uległ awarii z powodu nieoczekiwanego błędu.</string>
     <string name="crash_dialog__copy_to_clipboard" comment="Label of Copy to clipboard button in crash dialog">Skopiuj do schowka systemowego</string>
     <string name="crash_dialog__copy_to_clipboard_success" comment="Label of Copy to clipboard success message in crash dialog">Skopiowano do schowka systemowego</string>
     <string name="crash_dialog__copy_to_clipboard_failure" comment="Label of Copy to clipboard failure message in crash dialog">Nie można skopiować do schowka systemowego: Nie znaleziono instancji menedżera schowka</string>
     <string name="crash_dialog__close" comment="Label of Close button in crash dialog">Zamknij</string>
-    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Raporty o błędach Dictate</string>
-    <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Dictate przestał działać…</string>
+    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Raporty o błędach Babblesmith</string>
+    <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Babblesmith przestał działać…</string>
     <string name="crash_once_notification__body" comment="Body of the notification for a single crash">Kliknij, by zobaczyć szczegóły</string>
-    <string name="crash_multiple_notification__title" comment="Title of the notification for consecutive crashes">Dictate wydaje się wielokrotnie przerywać pracę…</string>
+    <string name="crash_multiple_notification__title" comment="Title of the notification for consecutive crashes">Babblesmith wydaje się wielokrotnie przerywać pracę…</string>
     <string name="crash_multiple_notification__body" comment="Body of the notification for consecutive crashes">Powracanie do poprzedniej klawiatury w celu zatrzymania nieskończonej pętli awarii. Stuknij, aby wyświetlić szczegóły błędu</string>
     <!-- Clipboard strings -->
     <string name="editing__back_to_keyboard">Powrót do klawiatury</string>
@@ -1199,7 +1200,7 @@
     <string name="quick_action__dictate_live_prompt__tooltip">Nagraj wypowiedziane polecenie i wyślij je do AI</string>
     <string name="quick_action__dictate_prompts">Prompty AI</string>
     <string name="quick_action__dictate_prompts__tooltip">Otwórz prompty przeformułowania AI</string>
-    <string name="setup__provider__title">Wybierz, jak Dictate ma transkrybować</string>
+    <string name="setup__provider__title">Wybierz, jak Babblesmith ma transkrybować</string>
     <string name="setup__provider__choice_own_title">Użyj własnego dostawcy AI</string>
     <string name="setup__provider__choice_own_body">Załóż klucz u wybranego dostawcy — Groq jest bezpłatny do codziennego dyktowania. Zachowujesz własne konto i płacisz dostawcy bezpośrednio, według jego cen. Zajmuje około dwóch minut.</string>
     <string name="setup__provider__choice_own_btn">Skonfiguruj własny klucz</string>
@@ -1208,15 +1209,15 @@
     <string name="setup__provider__choice_local_title">Na twoim urządzeniu, offline</string>
     <string name="setup__provider__choice_local_body">Pobierz raz model mowy. Bez konta, bez kosztów i żadne nagranie nie opuszcza telefonu.</string>
     <string name="setup__provider__choice_server_title">Własny serwer</string>
-    <string name="setup__provider__choice_server_body">Skieruj Dictate na serwer mowy, który prowadzisz sam, albo na dowolny punkt końcowy zgodny z OpenAI.</string>
+    <string name="setup__provider__choice_server_body">Skieruj Babblesmith na serwer mowy, który prowadzisz sam, albo na dowolny punkt końcowy zgodny z OpenAI.</string>
     <string name="setup__provider__local_intro">Rozpoznawanie mowy działa wtedy na twoim telefonie: nic nigdzie nie jest wysyłane i działa bez połączenia. Wybierz teraz jeden model do pobrania — kolejne możesz dodać lub zmienić później.</string>
     <string name="setup__provider__local_recommended">Zalecane dla twojego języka</string>
     <string name="setup__provider__local_bigger">Dokładniejszy, ale dużo większy do pobrania</string>
     <string name="setup__provider__local_download_btn">Pobierz model</string>
     <string name="setup__provider__local_use_btn">Użyj tego modelu</string>
     <string name="setup__provider__local_all_models">Pokaż wszystkie modele</string>
-    <string name="setup__provider__intro">Dictate zamienia Twój głos w tekst za pomocą internetowej usługi AI. Aby z niej korzystać, potrzebujesz własnego, osobistego klucza do takiej usługi.</string>
-    <string name="setup__provider__what_is_key">Klucz API jest jak osobiste hasło, które pozwala aplikacji Dictate korzystać z usługi w Twoim imieniu. Utworzenie go jest darmowe i zajmuje około dwóch minut.</string>
+    <string name="setup__provider__intro">Babblesmith zamienia Twój głos w tekst za pomocą internetowej usługi AI. Aby z niej korzystać, potrzebujesz własnego, osobistego klucza do takiej usługi.</string>
+    <string name="setup__provider__what_is_key">Klucz API jest jak osobiste hasło, które pozwala aplikacji Babblesmith korzystać z usługi w Twoim imieniu. Utworzenie go jest darmowe i zajmuje około dwóch minut.</string>
     <string name="setup__provider__recommended">Polecamy <b>Groq</b> – jest szybki i darmowy do codziennego dyktowania.</string>
     <string name="setup__provider__steps_groq">1. Dotknij przycisku poniżej, aby otworzyć Groq.\n2. Zaloguj się za pomocą Google lub adresu e-mail.\n3. Dotknij „Create API Key\", nadaj mu dowolną nazwę i potwierdź.\n4. Skopiuj klucz (zaczyna się od „gsk_\").\n5. Wróć tutaj i dotknij „Wklej klucz API\" poniżej.</string>
     <string name="setup__provider__steps_generic">1. Dotknij przycisku poniżej, aby otworzyć {provider}.\n2. Utwórz konto, jeśli jeszcze go nie masz.\n3. Utwórz nowy klucz API i skopiuj go.\n4. Wróć tutaj i dotknij „Wklej klucz API\" poniżej.</string>
@@ -1230,7 +1231,7 @@
     <string name="setup__provider__skip_btn">Skonfiguruj później</string>
     <string name="setup__provider__other_provider">Użyj innego dostawcy AI</string>
     <string name="setup__provider__other_provider_hint">Zaawansowane: wybierz inną usługę niż Groq. Będziesz potrzebować klucza API od tego dostawcy.</string>
-    <string name="setup__finish_up__add_key_hint">Wskazówka: nie dodano jeszcze klucza AI. Dodaj go w dowolnej chwili w Ustawienia → Dictate → Dostawcy AI, aby zacząć dyktować.</string>
+    <string name="setup__finish_up__add_key_hint">Wskazówka: nie dodano jeszcze klucza AI. Dodaj go w dowolnej chwili w Ustawienia → Babblesmith → Dostawcy AI, aby zacząć dyktować.</string>
     <string name="enum__swipe_action__toggle_compact_layout">Przełącz układ kompaktowy</string>
     <string name="unit__hours__symbol">{v} godz.</string>
     <string name="unit__minutes__symbol">{v} min</string>
@@ -1239,9 +1240,9 @@
     <string name="unit__percent__symbol">{v} %</string>
     <string name="unit__display_pixel__symbol">{v} dp</string>
     <string name="unit__display_pixel_per_seconds__symbol">{v} dp/s</string>
-    <string name="dictate__accessibility_service_label">Pływający przycisk Dictate</string>
+    <string name="dictate__accessibility_service_label">Pływający przycisk Babblesmith</string>
     <string name="dictate__accessibility_service_summary">Pokazuj pływający przycisk do dyktowania w dowolnym polu tekstowym.</string>
-    <string name="dictate__accessibility_service_description">Dictate używa tej usługi do obsługi pływającego przycisku dyktowania. Gdy jest włączona, wykrywa, kiedy pole tekstowe ma fokus w dowolnej aplikacji — aby przycisk mógł się pojawić — i wstawia rozpoznaną mowę do tego pola. Dictate odczytuje tylko pole z fokusem, aby umieścić tekst w miejscu kursora; nie zbiera, nie przechowuje ani nie udostępnia innej zawartości ekranu.</string>
+    <string name="dictate__accessibility_service_description">Babblesmith używa tej usługi do obsługi pływającego przycisku dyktowania. Gdy jest włączona, wykrywa, kiedy pole tekstowe ma fokus w dowolnej aplikacji — aby przycisk mógł się pojawić — i wstawia rozpoznaną mowę do tego pola. Babblesmith odczytuje tylko pole z fokusem, aby umieścić tekst w miejscu kursora; nie zbiera, nie przechowuje ani nie udostępnia innej zawartości ekranu.</string>
     <string name="dictate__overlay_notification_channel">Pływający przycisk dyktowania</string>
     <string name="dictate__overlay_notification_recording">Nagrywanie — dotknij pływającego przycisku, aby przepisać</string>
     <string name="dictate__overlay_notification_working">Przepisywanie…</string>
@@ -1253,14 +1254,14 @@
     <string name="dictate__floating_button_service_enabled">Włączona · dotknij, aby otworzyć ustawienia systemowe</string>
     <string name="dictate__floating_button_service_disabled">Jeszcze nie włączona · dotknij, aby skonfigurować</string>
     <string name="dictate__floating_button_disclosure_title">Włącz pływający przycisk</string>
-    <string name="dictate__floating_button_disclosure_message">Aby pokazać pływający przycisk, Dictate potrzebuje usługi ułatwień dostępu. Wykrywa, kiedy pole tekstowe ma fokus w dowolnej aplikacji — aby przycisk mógł się pojawić — i wstawia rozpoznaną mowę do tego pola. Dictate odczytuje tylko pole z fokusem, aby umieścić tekst; nie zbiera, nie przechowuje ani nie udostępnia innej zawartości ekranu.\n\nNa następnym ekranie znajdź „Pływający przycisk Dictate” i włącz go.</string>
+    <string name="dictate__floating_button_disclosure_message">Aby pokazać pływający przycisk, Babblesmith potrzebuje usługi ułatwień dostępu. Wykrywa, kiedy pole tekstowe ma fokus w dowolnej aplikacji — aby przycisk mógł się pojawić — i wstawia rozpoznaną mowę do tego pola. Babblesmith odczytuje tylko pole z fokusem, aby umieścić tekst; nie zbiera, nie przechowuje ani nie udostępnia innej zawartości ekranu.\n\nNa następnym ekranie znajdź „Pływający przycisk Babblesmith” i włącz go.</string>
     <string name="dictate__floating_button_disclosure_continue">Otwórz ustawienia</string>
     <string name="dictate__floating_button_mic_title">Dostęp do mikrofonu</string>
     <string name="dictate__floating_button_mic_summary">Wymagany do nagrywania głosu · dotknij, aby przyznać</string>
     <string name="dictate__floating_button_show_when_title">Kiedy pokazywać</string>
     <string name="dictate__floating_button_show_when_field">Gdy tylko wybrane zostanie pole tekstowe</string>
     <string name="dictate__floating_button_show_when_keyboard">Tylko przy otwartej klawiaturze</string>
-    <string name="dictate__floating_button_show_when_dictate_keyboard">Także z klawiaturą Dictate</string>
+    <string name="dictate__floating_button_show_when_dictate_keyboard">Także z klawiaturą Babblesmith</string>
     <string name="dictate__action_continue_recording">Kontynuuj nagrywanie</string>
     <string name="dictate__a11y_mic_hold_local">Transkrybuj na urządzeniu</string>
     <string name="smartbar__a11y_show_actions">Pokaż akcje</string>
@@ -1290,12 +1291,12 @@
     <string name="dictate__floating_button_apps_scope_all">Wszystkie aplikacje</string>
     <string name="dictate__floating_button_apps_scope_only">Tylko aplikacje poniżej</string>
     <string name="dictate__floating_button_apps_scope_except">Wszystkie poza aplikacjami poniżej</string>
-    <string name="dictate__floating_button_apps_note">Nad pominiętą aplikacją przycisk nigdy się nie pojawi, a Dictate nie czyta w niej pól tekstowych. Aplikacja, która z zasady nie akceptuje usług ułatwień dostępu, i tak zobaczy, że usługa jest włączona.</string>
+    <string name="dictate__floating_button_apps_note">Nad pominiętą aplikacją przycisk nigdy się nie pojawi, a Babblesmith nie czyta w niej pól tekstowych. Aplikacja, która z zasady nie akceptuje usług ułatwień dostępu, i tak zobaczy, że usługa jest włączona.</string>
     <string name="dictate__floating_button_apps_list_title">Aplikacje</string>
     <string name="dictate__floating_button_apps_search">Szukaj aplikacji</string>
     <string name="dictate__floating_button_apps_none">Nie znaleziono aplikacji dla „{search_term}”</string>
     <string name="dictate__floating_button_design_title">Styl przycisku</string>
-    <string name="dictate__floating_button_no_prompts">Brak jeszcze monitów do przeredagowania — dodaj je w ustawieniach Dictate.</string>
+    <string name="dictate__floating_button_no_prompts">Brak jeszcze monitów do przeredagowania — dodaj je w ustawieniach Babblesmith.</string>
     <string name="dictate__floating_button_remember_position_summary_off">Jedna wspólna pozycja dla wszystkich aplikacji.</string>
     <string name="dictate__floating_button_remember_position_summary_on">Każda aplikacja zachowuje własną pozycję przycisku.</string>
     <string name="dictate__floating_button_remember_position_title">Zapamiętuj pozycję dla każdej aplikacji</string>
@@ -1312,7 +1313,7 @@
     <string name="dictate__providers_summary_both">Transkrypcja: {transcription} · Przeredagowanie: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Zachowuje ostatnie dyktowanie, aby pływający przycisk mógł je cofnąć, a klasyczny układ wstawić ponownie.</string>
     <string name="dictate__remember_last_dictation_title">Zapamiętaj ostatnie dyktowanie</string>
-    <string name="changelog__v4_2_0">• NOWOŚĆ: pływający przycisk dyktowania — dyktuj bezpośrednio w dowolnej aplikacji, nawet gdy aktywna jest inna klawiatura. Wybierz spośród trzech stylów (Pigułka, Pierścień, Kula), patrz na wykres dźwięku na żywo, gdy mówisz, przeciągaj go gdziekolwiek z przyciąganiem do krawędzi, ustaw kolor i rozmiar oraz przytrzymaj, aby przeredagować. Włącz go w Ustawieniach ▸ Dictate ▸ Pływający przycisk.\n• NOWOŚĆ: Google Gemini — użyj własnego klucza API AI Studio do transkrypcji i przeredagowania.\n• Podpowiedzi pojawiają się teraz domyślnie w stałym rzędzie nad klawiszami.\n• Bardziej niezawodne wstawianie tekstu w aplikacjach, w tym w przeglądarkach i innych klawiaturach.</string>
+    <string name="changelog__v4_2_0">• NOWOŚĆ: pływający przycisk dyktowania — dyktuj bezpośrednio w dowolnej aplikacji, nawet gdy aktywna jest inna klawiatura. Wybierz spośród trzech stylów (Pigułka, Pierścień, Kula), patrz na wykres dźwięku na żywo, gdy mówisz, przeciągaj go gdziekolwiek z przyciąganiem do krawędzi, ustaw kolor i rozmiar oraz przytrzymaj, aby przeredagować. Włącz go w Ustawieniach ▸ Babblesmith ▸ Pływający przycisk.\n• NOWOŚĆ: Google Gemini — użyj własnego klucza API AI Studio do transkrypcji i przeredagowania.\n• Podpowiedzi pojawiają się teraz domyślnie w stałym rzędzie nad klawiszami.\n• Bardziej niezawodne wstawianie tekstu w aplikacjach, w tym w przeglądarkach i innych klawiaturach.</string>
     <string name="setup__floating_button__btn">Skonfiguruj pływający przycisk</string>
     <string name="setup__nav_back">Wstecz</string>
     <string name="setup__nav_next">Dalej</string>
@@ -1323,7 +1324,7 @@
     <string name="setup__floating_button__skip_btn">Pomiń — będę używać klawiatury</string>
     <string name="dictate__floating_button_badge_new">Nowość</string>
     <string name="dictate__panel_title">Prompty AI</string>
-    <string name="dictate__panel_no_prompts">Brak promptów. Dodaj je w ustawieniach Dictate w sekcji „Przeformułowanie\".</string>
+    <string name="dictate__panel_no_prompts">Brak promptów. Dodaj je w ustawieniach Babblesmith w sekcji „Przeformułowanie\".</string>
     <string name="dictate__prompts_layout_title">Układ promptów</string>
     <string name="dictate__prompts_layout_panel_label">Osobny panel</string>
     <string name="dictate__prompts_layout_panel_description">Otwieraj prompty w osobnym panelu za pomocą przycisku różdżki.</string>
@@ -1341,8 +1342,8 @@
     <string name="dictate__voice_input_transcribing">Transkrypcja…</string>
     <string name="dictate__voice_input_stop">Gotowe</string>
     <string name="dictate__voice_input_hint">Dotknij, aby wysłać</string>
-    <string name="dictate__voice_ime_label">Wprowadzanie głosowe Dictate</string>
-    <string name="dictate__error_no_api_key">Nie ustawiono klucza API – skonfiguruj go w ustawieniach Dictate.</string>
+    <string name="dictate__voice_ime_label">Wprowadzanie głosowe Babblesmith</string>
+    <string name="dictate__error_no_api_key">Nie ustawiono klucza API – skonfiguruj go w ustawieniach Babblesmith.</string>
     <string name="dictate__error_transcription_failed">Transkrypcja nie powiodła się.</string>
     <string name="dictate__error_unknown">Nieznany błąd podczas transkrypcji.</string>
     <string name="dictate__error_rewording_failed">Przeformułowanie nie powiodło się.</string>
@@ -1375,9 +1376,9 @@
     <string name="dictate__action_dismiss">Odrzuć</string>
     <string name="dictate__action_yes">Tak</string>
     <string name="dictate__action_no">Nie, dziękuję</string>
-    <string name="dictate__promo_changelog_message">Dictate został zaktualizowany</string>
+    <string name="dictate__promo_changelog_message">Babblesmith został zaktualizowany</string>
     <string name="dictate__promo_changelog_action">Szczegóły</string>
-    <string name="dictate__title">Dictate</string>
+    <string name="dictate__title">Babblesmith</string>
     <string name="dictate__provider_title">Dostawca transkrypcji</string>
     <string name="dictate__provider__openai">OpenAI</string>
     <string name="dictate__provider__groq">Groq</string>
@@ -1634,7 +1635,7 @@
     <string name="dictate__command_word_summary">Dyktowania zaczynające się od „{word}” są wykonywane jako polecenie na żywo</string>
     <string name="dictate__command_word_placeholder">Jarvis</string>
     <string name="dictate__command_word_info_title">O słowie polecenia</string>
-    <string name="dictate__command_word_info_description">Zwykle Dictate zapisuje to, co mówisz. Gdy ustawisz słowo polecenia, dyktowanie zaczynające się od niego staje się poleceniem: słowo jest usuwane, a reszta trafia do AI wraz z zaznaczonym tekstem, jeśli jakiś jest.\n\n„Jarvis, sformułuj to bardziej oficjalnie” przepisuje zaznaczenie. „Jarvis, jaka jest stolica Japonii” wpisuje odpowiedź do pola. To ten sam przycisk polecenia na żywo, tylko wywoływany słowem zamiast dotknięciem.\n\nSłowo liczy się wyłącznie na samym początku dyktowania i tylko jako całe słowo — wybierz więc coś, od czego rzadko zaczynasz zdanie.</string>
+    <string name="dictate__command_word_info_description">Zwykle Babblesmith zapisuje to, co mówisz. Gdy ustawisz słowo polecenia, dyktowanie zaczynające się od niego staje się poleceniem: słowo jest usuwane, a reszta trafia do AI wraz z zaznaczonym tekstem, jeśli jakiś jest.\n\n„Jarvis, sformułuj to bardziej oficjalnie” przepisuje zaznaczenie. „Jarvis, jaka jest stolica Japonii” wpisuje odpowiedź do pola. To ten sam przycisk polecenia na żywo, tylko wywoływany słowem zamiast dotknięciem.\n\nSłowo liczy się wyłącznie na samym początku dyktowania i tylko jako całe słowo — wybierz więc coś, od czego rzadko zaczynasz zdanie.</string>
     <string name="dictate__auto_formatting_title">Automatyczne formatowanie</string>
     <string name="dictate__auto_formatting_summary">Zamieniaj podyktowane wskazówki formatowania na Markdown (nagłówki, listy, …)</string>
     <string name="dictate__system_prompt_title">Instrukcja przeformułowania</string>
@@ -1741,16 +1742,16 @@
     <string name="dictate__import_not_audio">Ten plik nie zawiera dźwięku.</string>
     <string name="dictate__import_only_first">Transkrybowany jest tylko pierwszy plik – pominięto kolejne: {count}.</string>
     <string name="dictate__setup_description">Skonfiguruj dostawcę AI i klucz API, aby zacząć dyktować za pomocą mikrofonu.</string>
-    <string name="dictate__setup_configure_btn">Skonfiguruj Dictate</string>
+    <string name="dictate__setup_configure_btn">Skonfiguruj Babblesmith</string>
     <string name="setup__grant_mic_permission__title">Dostęp do mikrofonu</string>
-    <string name="setup__grant_mic_permission__description">Dictate potrzebuje dostępu do mikrofonu, aby nagrywać Twój głos do transkrypcji.</string>
+    <string name="setup__grant_mic_permission__description">Babblesmith potrzebuje dostępu do mikrofonu, aby nagrywać Twój głos do transkrypcji.</string>
     <string name="setup__grant_mic_permission__btn">Przyznaj uprawnienie do mikrofonu</string>
     <string name="changelog__dialog_title">Co nowego</string>
-    <string name="changelog__intro">Dictate został zaktualizowany. Oto nowości:</string>
+    <string name="changelog__intro">Babblesmith został zaktualizowany. Oto nowości:</string>
     <string name="changelog__version_header">Wersja {version}</string>
-    <string name="changelog__current">• Zupełnie nowa klawiatura: Dictate jest teraz pełnoprawną, wielojęzyczną klawiaturą z dedykowanym klawiszem mikrofonu, który otwiera panel głosowy.\n• Własne AI: wybierz dowolnego dostawcę zgodnego z OpenAI i wprowadź klucz API w Ustawienia → Dictate.\n• Inteligentne formatowanie i przeformułowanie dzięki wybranemu modelowi.\n• Ustawienia z poprzedniej aplikacji Dictate są importowane automatycznie.</string>
+    <string name="changelog__current">• Zupełnie nowa klawiatura: Babblesmith jest teraz pełnoprawną, wielojęzyczną klawiaturą z dedykowanym klawiszem mikrofonu, który otwiera panel głosowy.\n• Własne AI: wybierz dowolnego dostawcę zgodnego z OpenAI i wprowadź klucz API w Ustawienia → Babblesmith.\n• Inteligentne formatowanie i przeformułowanie dzięki wybranemu modelowi.\n• Ustawienia z poprzedniej aplikacji Babblesmith są importowane automatycznie.</string>
     <string name="changelog__v4_1_0">• Nowość: wyszukuj emoji bezpośrednio z klawiatury.\n• Nowy dostawca transkrypcji: Soniox.\n• Ponownie wstawiaj ostatnie dyktowanie i odzyskuj nagrania przerwane po zamknięciu klawiatury.\n• Pasek promptów odświeża się teraz na żywo: przytrzymaj prompt, aby go edytować.\n• Ekran dostawców AI pokazuje teraz zarówno aktywnego dostawcę transkrypcji, jak i przeredagowywania.\n• Większy przycisk nagrywania, w który łatwiej trafić.\n• Poprawki: komunikat o wsparciu mógł się zaciąć i zasłonić pasek w niektórych językach; kopia zapasowa nie kończy się już błędem przy wybranych promptach, klawiaturze lub motywie; zapisane klucze API są zachowywane przy aktualizacji.</string>
-    <string name="changelog__v4_1_1">• Poprawka: kolor akcentu mógł wyglądać na zielony na niektórych urządzeniach; klawisze i przyciski znów mają niebieski kolor Dictate.</string>
+    <string name="changelog__v4_1_1">• Poprawka: kolor akcentu mógł wyglądać na zielony na niektórych urządzeniach; klawisze i przyciski znów mają niebieski kolor Babblesmith.</string>
     <!-- Dictate on-device (offline) models -->
     <string name="dictate__local_models_header">Działa na Twoim urządzeniu — żaden dźwięk nie jest wysyłany. Pobierz model, aby zacząć.</string>
     <string name="dictate__local_models_live_header">Na żywo (strumieniowo)</string>
@@ -1791,7 +1792,7 @@
     <string name="dictate__floating_button_copy_to_clipboard_summary_on">Każde dyktowanie jest też kopiowane do schowka, więc możesz wkleić je ręcznie, jeśli wstawianie się nie powiedzie. Na niektórych telefonach może pokazać powiadomienie schowka.</string>
     <string name="dictate__floating_button_copy_to_clipboard_summary_off">Dyktowania są tylko wstawiane, nie kopiowane do schowka.</string>
     <string name="dictate__floating_button_menu_group">Menu po przytrzymaniu</string>
-    <string name="dictate__floating_button_menu_settings_title">Ustawienia Dictate</string>
+    <string name="dictate__floating_button_menu_settings_title">Ustawienia Babblesmith</string>
     <string name="dictate__floating_button_side_buttons_title">Dodatkowe przyciski</string>
     <string name="dictate__mappings_add">Dodaj mapowanie</string>
     <string name="dictate__mappings_editor_title">Mapowanie</string>
@@ -1846,7 +1847,7 @@
     <string name="quick_action__system_prev_input_method__tooltip">Wróć do poprzedniej klawiatury</string>
     <string name="quick_action__system_input_method_picker">Wybierz klawiaturę</string>
     <string name="quick_action__system_input_method_picker__tooltip">Otwórz systemowy wybór klawiatury</string>
-    <string name="changelog__v4_3_0">• NOWOŚĆ: Transkrypcja na urządzeniu — dyktuj całkowicie offline. Bez internetu i nic nie opuszcza Twojego telefonu. Pobierz raz model mowy w Ustawienia ▸ Dictate ▸ Dostawcy. 📴\n• NOWOŚĆ: Klawiatura Wear OS — dyktuj bezpośrednio z zegarka, przez telefon lub samodzielnie. ⌚\n• NOWOŚĆ: Reguły znajdź i zamień — automatycznie poprawiaj powtarzające się słowa, nazwy lub frazy w każdej transkrypcji. Skonfiguruj je w Ustawienia ▸ Dictate ▸ Własne mapowania. 🔁\n• NOWOŚĆ: Tryb pojedynczego wywołania — jeden zdolny model AI transkrybuje i formatuje w jednym żądaniu, szybciej i często taniej. Włącz dla każdego dostawcy. ⚡\n• NOWOŚĆ: Akcje Smartbara, aby wrócić do poprzedniej klawiatury lub otworzyć systemowy wybór klawiatury. ⌨️\n• Kolor akcentu klawiatury podąża teraz za kolorem wybranym w Ustawienia ▸ Motyw. 🎨\n• Dodano opcjonalny przycisk cofania do pływającego przycisku dyktowania. ↩️\n• Różne poprawki i ulepszenia stabilności. 🛠️</string>
+    <string name="changelog__v4_3_0">• NOWOŚĆ: Transkrypcja na urządzeniu — dyktuj całkowicie offline. Bez internetu i nic nie opuszcza Twojego telefonu. Pobierz raz model mowy w Ustawienia ▸ Babblesmith ▸ Dostawcy. 📴\n• NOWOŚĆ: Klawiatura Wear OS — dyktuj bezpośrednio z zegarka, przez telefon lub samodzielnie. ⌚\n• NOWOŚĆ: Reguły znajdź i zamień — automatycznie poprawiaj powtarzające się słowa, nazwy lub frazy w każdej transkrypcji. Skonfiguruj je w Ustawienia ▸ Babblesmith ▸ Własne mapowania. 🔁\n• NOWOŚĆ: Tryb pojedynczego wywołania — jeden zdolny model AI transkrybuje i formatuje w jednym żądaniu, szybciej i często taniej. Włącz dla każdego dostawcy. ⚡\n• NOWOŚĆ: Akcje Smartbara, aby wrócić do poprzedniej klawiatury lub otworzyć systemowy wybór klawiatury. ⌨️\n• Kolor akcentu klawiatury podąża teraz za kolorem wybranym w Ustawienia ▸ Motyw. 🎨\n• Dodano opcjonalny przycisk cofania do pływającego przycisku dyktowania. ↩️\n• Różne poprawki i ulepszenia stabilności. 🛠️</string>
     <string name="dictate__audio_source_title">Źródło wejścia audio</string>
     <string name="dictate__audio_source_default">Domyślny mikrofon</string>
     <string name="dictate__audio_source_default_summary">Standardowy mikrofon z wbudowanym przetwarzaniem dźwięku telefonu</string>
@@ -1901,7 +1902,7 @@
     <string name="dictate__history_export_all_result">Zapisano: {written}, już były: {skipped}, niepowodzenia: {failed}</string>
     <string name="dictate__history_export_last_failure">Zapis nie powiódł się {when}. „Eksportuj teraz wszystko” uzupełni brakujące pliki.</string>
     <string name="dictate__history_export_warning_title">Co tam trafia</string>
-    <string name="dictate__history_export_warning_message">Folder będzie zawierał tekst każdego dyktowania od teraz, a także nagrania, jeśli to włączysz. Wszystko, co go synchronizuje — klient chmury, narzędzie kopii zapasowych, inna aplikacja — wynosi te transkrypcje poza to urządzenie.\n\nDictate zapisuje, dopóki nie odłączysz folderu, i nigdy niczego z niego nie usuwa: wpisy, które wypadną z historii, zostają w folderze. Pola haseł i trybu incognito nigdy nie są zapisywane, więc nigdy nie są eksportowane.</string>
+    <string name="dictate__history_export_warning_message">Folder będzie zawierał tekst każdego dyktowania od teraz, a także nagrania, jeśli to włączysz. Wszystko, co go synchronizuje — klient chmury, narzędzie kopii zapasowych, inna aplikacja — wynosi te transkrypcje poza to urządzenie.\n\nBabblesmith zapisuje, dopóki nie odłączysz folderu, i nigdy niczego z niego nie usuwa: wpisy, które wypadną z historii, zostają w folderze. Pola haseł i trybu incognito nigdy nie są zapisywane, więc nigdy nie są eksportowane.</string>
     <string name="dictate__history_export_needs_history">Eksport do folderu zapisuje to, co rejestruje historia, więc historia musi być włączona.</string>
     <string name="dictate__history_export_enable_history">Włącz historię</string>
     <string name="dictate__history_export_pick_failed">Nie udało się uzyskać dostępu do zapisu w tym folderze</string>
@@ -1927,10 +1928,10 @@
     <string name="dictate__stats_milestones_title">Świętowanie kamieni milowych</string>
     <string name="dictate__stats_milestones_summary">Świętuj raz po osiągnięciu kamienia milowego czasu lub dyktowań</string>
     <string name="dictate__stats_milestone_title">Osiągnięto kamień milowy 🎉</string>
-    <string name="dictate__stats_milestone_time">Zaoszczędziłeś %s z Dictate — świetnie!</string>
-    <string name="dictate__stats_milestone_count">Osiągnąłeś %s dyktowań z Dictate!</string>
-    <string name="dictate__promo_milestone_time">Zaoszczędzono %s z Dictate! 🎉</string>
-    <string name="dictate__promo_milestone_count">%s dyktowań z Dictate! 🎉</string>
+    <string name="dictate__stats_milestone_time">Zaoszczędziłeś %s z Babblesmith — świetnie!</string>
+    <string name="dictate__stats_milestone_count">Osiągnąłeś %s dyktowań z Babblesmith!</string>
+    <string name="dictate__promo_milestone_time">Zaoszczędzono %s z Babblesmith! 🎉</string>
+    <string name="dictate__promo_milestone_count">%s dyktowań z Babblesmith! 🎉</string>
     <string name="dictate__promo_milestone_action">Statystyki</string>
     <string name="dictate__reasoning_effort_title">Wysiłek rozumowania</string>
     <string name="dictate__reasoning_effort_off">Domyślny dostawcy</string>
@@ -2009,14 +2010,14 @@
     <string name="apptour__badge_highlight">★ Wyróżnione</string>
     <string name="apptour__intro_eyebrow">Version 5.0</string>
     <string name="apptour__intro_title">Szybki przewodnik</string>
-    <string name="apptour__intro_body">Oto nowości w Dictate 5.0 — najważniejsze punkty w mniej niż minutę. Dotknij „Wypróbuj” na dowolnej stronie, aby przejść prosto do danego ustawienia.</string>
+    <string name="apptour__intro_body">Oto nowości w Babblesmith — najważniejsze punkty w mniej niż minutę. Dotknij „Wypróbuj” na dowolnej stronie, aby przejść prosto do danego ustawienia.</string>
     <string name="apptour__glide_eyebrow">Klawiatura</string>
     <string name="apptour__glide_title">Przesuwaj, aby pisać</string>
-    <string name="apptour__glide_body">Przesuwaj palcem od klawisza do klawisza, a Dictate zamieni tę ścieżkę w całe słowa. Każdy język ma własny słownik pobierany na żądanie — włącz go w sekcji Gesty.</string>
+    <string name="apptour__glide_body">Przesuwaj palcem od klawisza do klawisza, a Babblesmith zamieni tę ścieżkę w całe słowa. Każdy język ma własny słownik pobierany na żądanie — włącz go w sekcji Gesty.</string>
     <string name="apptour__glide_cta">Skonfiguruj pisanie gestami</string>
     <string name="apptour__suggestions_eyebrow">Klawiatura</string>
     <string name="apptour__suggestions_title">Autokorekta i podpowiedzi</string>
-    <string name="apptour__suggestions_body">Podczas pisania Dictate proponuje pasujące słowa i po cichu poprawia literówki. Słowo, które faktycznie wpisałeś, zostaje na pasku podpowiedzi, więc jedno dotknięcie cofa każdą poprawkę.</string>
+    <string name="apptour__suggestions_body">Podczas pisania Babblesmith proponuje pasujące słowa i po cichu poprawia literówki. Słowo, które faktycznie wpisałeś, zostaje na pasku podpowiedzi, więc jedno dotknięcie cofa każdą poprawkę.</string>
     <string name="apptour__suggestions_cta">Dostosuj podpowiedzi</string>
     <string name="apptour__realtime_eyebrow">Transkrypcja</string>
     <string name="apptour__realtime_title">Transkrypcja na żywo</string>
@@ -2049,16 +2050,16 @@
     <string name="apptour51__continue_to">Przejdź do {version}</string>
     <string name="apptour51__intro_eyebrow">Version 5.1</string>
     <string name="apptour51__intro_title">Nowości w 5.1</string>
-    <string name="apptour51__intro_body">Dictate mocno się rozwinął od wersji 5.0. Oto najważniejsze nowości 5.1 — dotknij „Wypróbuj” na dowolnej stronie, aby przejść prosto do danej funkcji.</string>
+    <string name="apptour51__intro_body">Babblesmith mocno się rozwinął od wersji 5.0. Oto najważniejsze nowości 5.1 — dotknij „Wypróbuj” na dowolnej stronie, aby przejść prosto do danej funkcji.</string>
     <string name="apptour51__history_eyebrow">Transkrypcja</string>
     <string name="apptour51__history_title">Historia transkrypcji</string>
     <string name="apptour51__history_body">Każde dyktowanie jest teraz zapisywane w przeszukiwanej historii. Wstaw ponownie dowolną wcześniejszą transkrypcję jednym dotknięciem, odtwórz oryginalne audio, transkrybuj je ponownie lub przypnij te, których używasz najczęściej. Osobny ekran pozwala zarządzać wszystkim, w tym tym, jak długo przechowywane są nagrania audio.</string>
     <string name="apptour51__longform_eyebrow">Transkrypcja</string>
     <string name="apptour51__longform_title">Długie dyktowanie</string>
-    <string name="apptour51__longform_body">Mów tak długo, jak chcesz. Długie nagrania są automatycznie dzielone na segmenty i transkrybowane w tle, gdy mówisz dalej, więc otrzymujesz tekst szybciej i nigdy nie napotkasz limitu długości. Przetnij segment samodzielnie albo pozwól, by Dictate wykrył naturalne pauzy.</string>
+    <string name="apptour51__longform_body">Mów tak długo, jak chcesz. Długie nagrania są automatycznie dzielone na segmenty i transkrybowane w tle, gdy mówisz dalej, więc otrzymujesz tekst szybciej i nigdy nie napotkasz limitu długości. Przetnij segment samodzielnie albo pozwól, by Babblesmith wykrył naturalne pauzy.</string>
     <string name="apptour51__gif_eyebrow">Klawiatura</string>
     <string name="apptour51__gif_title">Wyszukiwanie GIF</string>
-    <string name="apptour51__gif_body">Znajduj i wysyłaj GIF-y bez opuszczania Dictate. Otwórz panel GIF, wyszukaj cokolwiek i wrzuć to prosto do czatu — szybki selektor w stylu Gboard, wbudowany na miejscu.</string>
+    <string name="apptour51__gif_body">Znajduj i wysyłaj GIF-y bez opuszczania Babblesmith. Otwórz panel GIF, wyszukaj cokolwiek i wrzuć to prosto do czatu — szybki selektor w stylu Gboard, wbudowany na miejscu.</string>
     <string name="apptour51__classic_eyebrow">Klasyczny układ</string>
     <string name="apptour51__classic_title">Klasyczny układ, przeprojektowany</string>
     <string name="apptour51__classic_body">Ekran dyktowania bez klawiatury zyskał dużą aktualizację: dowolnie układany pasek akcji budowany metodą przeciągnij i upuść, sterowanie długimi nagraniami, jeden lub dwa wiersze promptów, zawsze dostępny backspace, wyskakujące znaki na klawiszu Enter oraz opcjonalny drugi przycisk „zmień klawiaturę” dla wygodniejszej obsługi jedną ręką.</string>
@@ -2074,12 +2075,12 @@
     <string name="apptour51__outro_eyebrow">Oto 5.1</string>
     <string name="apptour51__outro_title">Miłego korzystania z aktualizacji</string>
     <string name="apptour52__cta_try">Wypróbuj</string>
-    <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
+    <string name="apptour52__intro_eyebrow">Version 5.2</string>
     <string name="apptour52__intro_title">Dyktuj wszędzie</string>
-    <string name="apptour52__intro_body">Ta wersja wyprowadza Dictate poza własną klawiaturę: jako wprowadzanie głosowe telefonu, do wypowiadanych poleceń z dowolnego miejsca i do porządkowania długich dyktand. Oto nowości.</string>
+    <string name="apptour52__intro_body">Ta wersja wyprowadza Babblesmith poza własną klawiaturę: jako wprowadzanie głosowe telefonu, do wypowiadanych poleceń z dowolnego miejsca i do porządkowania długich dyktand. Oto nowości.</string>
     <string name="apptour52__voiceinput_eyebrow">Systemowe wprowadzanie głosowe</string>
-    <string name="apptour52__voiceinput_title">Dictate z dowolnej klawiatury</string>
-    <string name="apptour52__voiceinput_body">Dictate rejestruje się teraz jako systemowe wprowadzanie głosowe: przycisk mikrofonu w innych klawiaturach i aplikacjach transkrybuje przez Dictate — z Twoim dostawcą, Twoimi promptami i Twoimi modelami lokalnymi. Włącz „Wprowadzanie głosowe Dictate” na liście klawiatur i wybierz je jako metodę wprowadzania głosowego. (Gboard wiąże mikrofon z Google — użyj klawiatury, która respektuje ustawienie systemowe.)</string>
+    <string name="apptour52__voiceinput_title">Babblesmith z dowolnej klawiatury</string>
+    <string name="apptour52__voiceinput_body">Babblesmith rejestruje się teraz jako systemowe wprowadzanie głosowe: przycisk mikrofonu w innych klawiaturach i aplikacjach transkrybuje przez Babblesmith — z Twoim dostawcą, Twoimi promptami i Twoimi modelami lokalnymi. Włącz „Wprowadzanie głosowe Babblesmith” na liście klawiatur i wybierz je jako metodę wprowadzania głosowego. (Gboard wiąże mikrofon z Google — użyj klawiatury, która respektuje ustawienie systemowe.)</string>
     <string name="apptour52__liveprompt_eyebrow">Swobodne polecenie głosowe</string>
     <string name="apptour52__liveprompt_title">Powiedz SI, co ma zrobić — wszędzie</string>
     <string name="apptour52__liveprompt_body">Przytrzymaj pływający przycisk, aby otworzyć menu, dotknij „Live prompt” i po prostu powiedz, czego chcesz: „napisz uprzejmą odmowę na jutrzejsze spotkanie”, „przetłumacz powyższy tekst na hiszpański”. Zaznaczony tekst służy jako kontekst; bez zaznaczenia SI pisze od zera.</string>
@@ -2091,7 +2092,7 @@
     <string name="apptour52__trim_body">Zamyśliłeś się w połowie zdania? Ciszę dłuższą niż kilka sekund wycinamy przed wysłaniem — każde wypowiedziane słowo zostaje, znika tylko martwy czas. Krótsze przesyłanie to mniej czekania i niższy koszt.</string>
     <string name="apptour52__paragraphs_eyebrow">Czytelne długie dyktanda</string>
     <string name="apptour52__paragraphs_title">Automatyczne akapity</string>
-    <string name="apptour52__paragraphs_body">Długie dyktanda nie przychodzą już jako ściana tekstu. Ustaw liczbę słów, a Dictate rozpocznie nowy akapit na następnym końcu zdania — deterministycznie i tylko dla czystych transkrypcji, nigdy dla tekstu sformatowanego przez SI.</string>
+    <string name="apptour52__paragraphs_body">Długie dyktanda nie przychodzą już jako ściana tekstu. Ustaw liczbę słów, a Babblesmith rozpocznie nowy akapit na następnym końcu zdania — deterministycznie i tylko dla czystych transkrypcji, nigdy dla tekstu sformatowanego przez SI.</string>
     <string name="apptour52__smartturn_eyebrow">Mądrzejszy tryb długi</string>
     <string name="apptour52__smartturn_title">Tnie na zakończonych myślach</string>
     <string name="apptour52__smartturn_body">Dyktowanie długich tekstów może teraz używać lokalnego modelu Smart Turn v3, aby rozpoznać, kiedy naprawdę skończyłeś myśl, zamiast ciąć przy każdej pauzie. Opcjonalne i pobierane na żądanie.</string>
@@ -2102,12 +2103,12 @@
     <string name="apptour52__outro_title">Udanego dyktowania</string>
     <string name="apptour52__outro_body">Do tego sporo pod maską: ekran pozostaje włączony przez całe dyktowanie, modele lokalne zwalniają pamięć w bezczynności, dyktanda z zegarka przetrwają zerwanie połączenia, a niemiecka autokorekta radzi sobie z umlautami. Każdy przewodnik obejrzysz ponownie w Ustawieniach › Informacje.</string>
     <string name="apptour53__cta_try">Wypróbuj</string>
-    <string name="apptour53__intro_eyebrow">Dictate 5.3</string>
+    <string name="apptour53__intro_eyebrow">Version 5.3</string>
     <string name="apptour53__intro_title">Przytrzymaj, mów, gotowe</string>
     <string name="apptour53__intro_body">Ta wersja dotyczy dwóch rzeczy, które robisz najczęściej: mówienia do telefonu i pisania na nim. Obie są szybsze i obie lepiej schodzą ci z drogi.</string>
     <string name="apptour53__pushtotalk_eyebrow">Naciśnij i mów</string>
     <string name="apptour53__pushtotalk_title">Przytrzymaj mikrofon, puść, by wysłać</string>
-    <string name="apptour53__pushtotalk_body">Jak wiadomość głosowa: przytrzymaj klawisz mikrofonu i mów, puść i leci. Przesuń w lewo, by wyrzucić nagranie, albo przeciągnij w górę, by je zablokować i uwolnić rękę. Krótkie dotknięcie działa jak dotąd. Włączysz to w ustawieniach Dictate.</string>
+    <string name="apptour53__pushtotalk_body">Jak wiadomość głosowa: przytrzymaj klawisz mikrofonu i mów, puść i leci. Przesuń w lewo, by wyrzucić nagranie, albo przeciągnij w górę, by je zablokować i uwolnić rękę. Krótkie dotknięcie działa jak dotąd. Włączysz to w ustawieniach Babblesmith.</string>
     <string name="apptour53__autocorrect_eyebrow">Autokorekta zbudowana od nowa</string>
     <string name="apptour53__autocorrect_title">Czyta twoje palce, nie twoje literówki</string>
     <string name="apptour53__autocorrect_body">Poprawki powstają teraz z tego, gdzie naprawdę dotknąłeś klawiszy — z przeszukiwaniem prawdopodobnych słów na bieżąco, zamiast zgadywania z gotowego wyrazu. Na naszym zestawie testowym skuteczność wzrosła z 88 % do 98 %. Różnicę widać zwłaszcza przy szybkim, niechlujnym pisaniu.</string>
@@ -2125,14 +2126,14 @@
     <string name="apptour53__prediction_body">Pasek podpowiedzi proponuje teraz to, co zwykle następuje dalej — nauczone z twojego sposobu pisania. A każde słowo dodasz do słownika długim przytrzymaniem, żeby nazwy i żargon przestały być poprawiane.</string>
     <string name="apptour53__ownserver_eyebrow">Twój własny serwer</string>
     <string name="apptour53__ownserver_title">Self-hosted, teraz także na żywo</string>
-    <string name="apptour53__ownserver_body">Twój własny serwer może teraz obsłużyć również transkrypcję na żywo, o ile mówi protokołem realtime OpenAI. A jeśli stoi przed maszyną, która śpi, Dictate potrafi obudzić ją wcześniej, by pierwsze żądanie nie czekało na rozruch.</string>
+    <string name="apptour53__ownserver_body">Twój własny serwer może teraz obsłużyć również transkrypcję na żywo, o ile mówi protokołem realtime OpenAI. A jeśli stoi przed maszyną, która śpi, Babblesmith potrafi obudzić ją wcześniej, by pierwsze żądanie nie czekało na rozruch.</string>
     <string name="apptour53__outro_eyebrow">Oto 5.3</string>
     <string name="apptour53__outro_title">Udanego dyktowania</string>
     <string name="apptour53__outro_body">Do tego wiele drobiazgów: każdy dostawca ma własne logo, wskaźnik nagrywania może być nieruchomy, pulsujący albo reagujący na głos, wynik promptu może zachować obok oryginalną transkrypcję, a akapity nie łamią się już po skrótach. Każdy przewodnik obejrzysz ponownie w Ustawieniach › Informacje.</string>
 
     <string name="apptour60__cta_try">Wypróbuj</string>
     <string name="apptour60__art_speed">1,5×</string>
-    <string name="apptour60__intro_eyebrow">Dictate 6.0</string>
+    <string name="apptour60__intro_eyebrow">Version 6.0</string>
     <string name="apptour60__speedup_eyebrow">Mniejsze koszty API</string>
     <string name="apptour60__speedup_title">Te same słowa, mniej minut</string>
     <string name="apptour60__speedup_body">Nagrania można przyspieszyć przed wysłaniem, bez podnoszenia tonu głosu. Większość dostawców liczy według długości nagrania: krótsze o jedną trzecią kosztuje o jedną trzecią mniej. Długie dyktanda są ponadto pakowane, zamiast być odrzucane.</string>
@@ -2155,15 +2156,15 @@
     <string name="apptour61__art_share">Udostępnij przez</string>
     <string name="apptour61__art_typed">nei</string>
     <string name="apptour61__art_fixed">nie</string>
-    <string name="apptour61__intro_eyebrow">Dictate 6.1</string>
+    <string name="apptour61__intro_eyebrow">Version 6.1</string>
     <string name="apptour61__intro_title">Naklejki, wiadomości głosowe i autokorekta, która wreszcie widzi literówkę</string>
-    <string name="apptour61__intro_body">Wskaż klawiaturze folder z własnymi naklejkami, udostępnij wiadomość głosową prosto do Dictate, żeby dowiedzieć się, co w niej jest, i korzystaj z autokorekty, która wreszcie zauważa błąd, którego z założenia nie widziała.</string>
+    <string name="apptour61__intro_body">Wskaż klawiaturze folder z własnymi naklejkami, udostępnij wiadomość głosową prosto do Babblesmith, żeby dowiedzieć się, co w niej jest, i korzystaj z autokorekty, która wreszcie zauważa błąd, którego z założenia nie widziała.</string>
     <string name="apptour61__stickers_eyebrow">Nowość: własne naklejki</string>
     <string name="apptour61__stickers_title">Folder w telefonie, na klawiaturze</string>
-    <string name="apptour61__stickers_body">Wskaż Dictate dowolny folder, a jego obrazy staną się naklejkami — podfoldery zamieniają się w zakładki, z własnymi ulubionymi i ostatnio używanymi. Dodawaj z każdej aplikacji przez menu udostępniania, usuwaj bez opuszczania klawiatury. To, co komunikator naprawdę przyjmuje, nie jest tym, co deklaruje: dlatego każda naklejka jest raz doprowadzana do właściwej postaci przy dodawaniu i stamtąd po prostu wysyłana.</string>
-    <string name="apptour61__share_eyebrow">Nowość: udostępnij do Dictate</string>
+    <string name="apptour61__stickers_body">Wskaż Babblesmith dowolny folder, a jego obrazy staną się naklejkami — podfoldery zamieniają się w zakładki, z własnymi ulubionymi i ostatnio używanymi. Dodawaj z każdej aplikacji przez menu udostępniania, usuwaj bez opuszczania klawiatury. To, co komunikator naprawdę przyjmuje, nie jest tym, co deklaruje: dlatego każda naklejka jest raz doprowadzana do właściwej postaci przy dodawaniu i stamtąd po prostu wysyłana.</string>
+    <string name="apptour61__share_eyebrow">Nowość: udostępnij do Babblesmith</string>
     <string name="apptour61__share_title">Dowiedz się, co mówi ta wiadomość głosowa</string>
-    <string name="apptour61__share_body">Dictate pojawia się teraz w menu udostępniania dla dźwięku i wideo. Udostępnij tam wiadomość głosową, a otworzy się ekran, który sam zaczyna transkrypcję — nie trzeba szukać pola ani naciskać przycisku. Transkrypcję można przeszukiwać, a długie nagrania są dzielone na części zamiast odrzucane.</string>
+    <string name="apptour61__share_body">Babblesmith pojawia się teraz w menu udostępniania dla dźwięku i wideo. Udostępnij tam wiadomość głosową, a otworzy się ekran, który sam zaczyna transkrypcję — nie trzeba szukać pola ani naciskać przycisku. Transkrypcję można przeszukiwać, a długie nagrania są dzielone na części zamiast odrzucane.</string>
     <string name="apptour61__autocorrect_eyebrow">Autokorekta</string>
     <string name="apptour61__autocorrect_title">Literówka, której nie mogła zobaczyć</string>
     <string name="apptour61__autocorrect_body">Reguła decydująca, czy słowo można poprawić, przepuszczała palec, który zsunął się prawie do sąsiedniego klawisza, ale nigdy takiego, który trafił w niego czysto — a to właśnie zwykła literówka. To zostało naprawione, a stanowczość poprawiania ustawiasz teraz sam. Słowo, które weźmie spacja, jest oznaczone twoim kolorem akcentu, a Backspace zaraz potem zwraca dokładnie to, co napisałeś.</string>
@@ -2184,7 +2185,7 @@
     <string name="apptour62__art_word">Zoya</string>
     <string name="apptour62__art_emoji_word">ciasto</string>
     <string name="apptour62__art_emoji">🍰</string>
-    <string name="apptour62__intro_eyebrow">Dictate 6.2</string>
+    <string name="apptour62__intro_eyebrow">Version 6.2</string>
     <string name="apptour62__intro_title">Uczy się twoich słów i ma pięć nowych wyglądów</string>
     <string name="apptour62__intro_body">Klawiatura potrafi teraz zapamiętywać słowa, których nie zna żaden słownik, klawisze mogą przepuszczać widok aplikacji pod spodem, a każdy kciuk może dostać własną połowę. Do tego garść drobnych pomocników do tego, co robisz codziennie.</string>
     <string name="apptour62__learning_eyebrow">Nowość: uczy się, gdy piszesz</string>
@@ -2192,7 +2193,7 @@
     <string name="apptour62__learning_body">Napisz imię albo termin wystarczająco często, a klawiatura je zachowa: przestanie oznaczać je jako błąd i zacznie je podpowiadać. Ta aktualizacja włącza to u wszystkich, także u tych, którzy wcześniej ją wyłączyli. W trybie incognito, w polach haseł i z niczego, czego nie napisałeś klawisz po klawiszu, nie zapamiętuje się nic; wszystko zostaje na tym urządzeniu, a przycisk poniżej otwiera listę — i przełącznik.</string>
     <string name="apptour62__themes_eyebrow">Pięć nowych wyglądów</string>
     <string name="apptour62__themes_title">Glass, Sand, Deep i ciemny E-Ink</string>
-    <string name="apptour62__themes_body">Dictate Glass pozwala aplikacji prześwitywać przez szczeliny między klawiszami, a same klawisze pozostają na tyle kryjące, by dało się na nich czytać; Glass Clear idzie dalej i wygląda lepiej — kosztem tego, że w aplikacjach rysujących za klawiaturą prześwituje ich tekst. Sand to ciepły jasny motyw, Deep — spokojny ciemny, a E-Ink ma wreszcie wersję nocną, więc automatyczne przełączanie nie podaje ci już po zmroku białej klawiatury.</string>
+    <string name="apptour62__themes_body">Babblesmith Glass pozwala aplikacji prześwitywać przez szczeliny między klawiszami, a same klawisze pozostają na tyle kryjące, by dało się na nich czytać; Glass Clear idzie dalej i wygląda lepiej — kosztem tego, że w aplikacjach rysujących za klawiaturą prześwituje ich tekst. Sand to ciepły jasny motyw, Deep — spokojny ciemny, a E-Ink ma wreszcie wersję nocną, więc automatyczne przełączanie nie podaje ci już po zmroku białej klawiatury.</string>
     <string name="apptour62__split_eyebrow">Nowość: podzielona klawiatura</string>
     <string name="apptour62__split_title">Oba kciuki, bez sięgania</string>
     <string name="apptour62__split_body">Nowa szybka akcja, obok trybu jednoręcznego i pływającego, rozsuwa rzędy, żeby każdy kciuk został przy swojej połowie. Dzieli się każdy układ, nie tylko QWERTY, bo miejsce podziału wylicza się z szerokości klawiszy, zamiast być wpisane w każdy układ. A w poziomie aplikacja pozostaje teraz widoczna, gdy tylko starcza miejsca dla obu.</string>
@@ -2213,7 +2214,7 @@
     <string name="apptour62__gestures_body">Przytrzymaj klawisz symboli, przesuń na wybrany znak i puść: zostaje wstawiony, a litery już wróciły, bez przełączania tam i z powrotem. Przesunięcie w górę po spacji sięga teraz wiersza wyżej, nie tylko poprzedniego słowa. A odstęp między klawiszami można ustawić w zakresie, który naprawdę widać.</string>
     <string name="apptour62__export_eyebrow">Nowość: dyktanda jako pliki</string>
     <string name="apptour62__export_title">Każde dyktowanie do wybranego folderu</string>
-    <string name="apptour62__export_body">Wybierz raz folder, a każde ukończone dyktowanie zostanie w nim dodatkowo zapisane jako zwykły plik tekstowy, w chwili gdy będzie gotowe. Cokolwiek pilnuje tego folderu — aplikacja do notatek, narzędzie do synchronizacji, twoja kopia zapasowa — dostaje twoje teksty bez tego, by Dictate musiał uczyć się jego języka.</string>
+    <string name="apptour62__export_body">Wybierz raz folder, a każde ukończone dyktowanie zostanie w nim dodatkowo zapisane jako zwykły plik tekstowy, w chwili gdy będzie gotowe. Cokolwiek pilnuje tego folderu — aplikacja do notatek, narzędzie do synchronizacji, twoja kopia zapasowa — dostaje twoje teksty bez tego, by Babblesmith musiał uczyć się jego języka.</string>
     <string name="apptour62__more_eyebrow">Poza tym</string>
     <string name="apptour62__more_title">Mnóstwo drobiazgów</string>
     <string name="apptour62__more_body">Podpowiedzi patrzą teraz w każdym języku na dwa słowa przed kursorem, nie tylko po angielsku. Kopię zapasową można zrobić bez twoich kluczy API, więc da się ją bezpiecznie przekazać. Własne modele transkrypcji Azure są dostępne, wybór modelu do pracy offline przełącza teraz również na silnik offline, a każde żądanie ma termin dopasowany do czekania. Dyktowania pojawiają się w historii w chwili wysłania, import mówi, na którym jest kroku, i da się go przerwać, a tekst pewniej trafia do aplikacji, które robiły z tym trudności.</string>
@@ -2221,12 +2222,12 @@
     <string name="apptour62__outro_title">Ta sama klawiatura, więcej z niej twoje</string>
     <string name="apptour62__outro_body">Nic się nie zmienia w tym, jak dyktujesz — własny klucz, własny serwer albo model na urządzeniu. Wszystkie przewodniki znajdziesz ponownie w Ustawienia › O aplikacji.</string>
     <string name="apptour63__cta_try">Wypróbuj</string>
-    <string name="apptour63__intro_eyebrow">Dictate 6.3</string>
+    <string name="apptour63__intro_eyebrow">Version 6.3</string>
     <string name="apptour63__intro_title">Więcej klawiatury, bez wychodzenia z niej</string>
     <string name="apptour63__intro_body">Skieruj aparat na drukowany tekst, a trafi on do pola. Kursor, zaznaczenie i schowek wreszcie dzielą jeden panel. Każdy przycisk Smartbara może nieść drugą akcję pod długim naciśnięciem. A dyktowanie offline ma wreszcie modele, które naprawdę mieszczą się w telefonie.</string>
     <string name="apptour63__scan_eyebrow">Nowość: skanowanie tekstu</string>
     <string name="apptour63__scan_title">Druk prosto do pola</string>
-    <string name="apptour63__scan_body">IBAN z listu, numer seryjny z pudełka, adres z paczki: skieruj aparat, a tekst pojawi się tam, gdzie właśnie pisałeś, zamiast być przepisywany. Rozpoznawanie odbywa się na tym urządzeniu — nic nie jest wysyłane i żaden dostawca nie bierze w tym udziału. Dictate nigdy nie prosi też o uprawnienie do aparatu: zdjęcie robi aparat systemowy i oddaje tylko ten jeden obraz, który jest usuwany, gdy tylko zostanie odczytany.</string>
+    <string name="apptour63__scan_body">IBAN z listu, numer seryjny z pudełka, adres z paczki: skieruj aparat, a tekst pojawi się tam, gdzie właśnie pisałeś, zamiast być przepisywany. Rozpoznawanie odbywa się na tym urządzeniu — nic nie jest wysyłane i żaden dostawca nie bierze w tym udziału. Babblesmith nigdy nie prosi też o uprawnienie do aparatu: zdjęcie robi aparat systemowy i oddaje tylko ten jeden obraz, który jest usuwany, gdy tylko zostanie odczytany.</string>
     <string name="apptour63__editing_eyebrow">Nowość: panel edycji</string>
     <string name="apptour63__editing_title">Kursor, zaznaczenie i schowek w jednym miejscu</string>
     <string name="apptour63__editing_body">To wszystko już istniało, rozrzucone po jedenastu klawiszach, o których trzeba było wiedzieć. Teraz jest jeden panel: ruch o znak, słowo lub wiersz, zaznaczanie, kopiowanie, wklejanie, cofanie. Przytrzymany klawisz powtarza się zamiast wymagać jedenastu stuknięć. A klawiatura numeryczna daje się wreszcie wywołać wprost, zamiast być dostępna tylko przez gest, którego nikt nie przypisał.</string>
@@ -2247,7 +2248,7 @@
     <string name="apptour63__outro_body">Nic się nie zmienia w tym, jak dyktujesz — własny klucz, własny serwer albo model na urządzeniu. Wszystkie przewodniki znajdziesz ponownie w Ustawienia › O aplikacji.</string>
     <string name="apptour64__cta_languages">Wybierz języki</string>
     <string name="apptour64__cta_providers">Pokaż dostawców</string>
-    <string name="apptour64__intro_eyebrow">Dictate 6.4</string>
+    <string name="apptour64__intro_eyebrow">Version 6.4</string>
     <string name="apptour64__intro_title">Tłumaczenie w telefonie, symbole po twojemu</string>
     <string name="apptour64__intro_body">Piszesz w jednym języku, a pole wypełnia się w innym — tłumaczenie powstaje na tym urządzeniu. Obie strony symboli mogą mieć klawisze, które wybierzesz. Do tego nowi dostawcy i dużo lepszy model offline, słowo, które wypowiadasz, by zamienić dyktowanie w polecenie, oraz przegląd całej aplikacji pod kątem prywatności i bezpieczeństwa.</string>
     <string name="apptour64__translate_eyebrow">Nowość: tłumaczenie</string>
@@ -2264,7 +2265,7 @@
     <string name="apptour64__command_body">Wybierz słowo w sekcji Przeformułowanie — na przykład „Jarvis”. Dyktowanie, które się od niego zaczyna, działa jako polecenie na żywo: na zaznaczonym tekście albo jako pytanie, gdy nic nie jest zaznaczone. Liczy się tylko pierwsze słowo, więc zdanie, które tylko o nim wspomina, zostanie zapisane jak zwykle. Automatyczne prompty też działają teraz tak, jak powinny: zawsze dostają dyktowanie, do którego się odnoszą, a prompt zawierający tylko [tekst w nawiasach kwadratowych] zostaje dopisany na końcu bez zmian, zamiast trafiać do modelu.</string>
     <string name="apptour64__privacy_eyebrow">Prywatność i bezpieczeństwo</string>
     <string name="apptour64__privacy_title">Cała aplikacja, sprawdzona</string>
-    <string name="apptour64__privacy_body">Każda część Dictate została sprawdzona pod kątem prywatności i bezpieczeństwa, a wszystko, co przy tym wyszło na jaw, zostało naprawione. Dyktowanie do pola hasła lub PIN-u nie trafia do historii, teraz także przez pływający przycisk. Kopia zapasowa Androida w chmurze zabiera twoje klucze API tylko zaszyfrowane end-to-end. A „Ufaj certyfikatom użytkownika” ustawiasz teraz osobno dla każdego konta dostawcy, a nie dla wszystkich naraz.</string>
+    <string name="apptour64__privacy_body">Każda część Babblesmith została sprawdzona pod kątem prywatności i bezpieczeństwa, a wszystko, co przy tym wyszło na jaw, zostało naprawione. Dyktowanie do pola hasła lub PIN-u nie trafia do historii, teraz także przez pływający przycisk. Kopia zapasowa Androida w chmurze zabiera twoje klucze API tylko zaszyfrowane end-to-end. A „Ufaj certyfikatom użytkownika” ustawiasz teraz osobno dla każdego konta dostawcy, a nie dla wszystkich naraz.</string>
     <string name="apptour64__more_eyebrow">Poza tym</string>
     <string name="apptour64__more_title">Wszystko inne w 6.4</string>
     <string name="apptour64__more_body">Mniejsze zmiany, dla tych, którzy chcą znać szczegóły. Jeśli nie chcesz, po prostu przejdź dalej.</string>
@@ -2391,9 +2392,9 @@
     <string name="quick_action__ime_ui_mode_sticker">Naklejka</string>
     <string name="quick_action__ime_ui_mode_sticker__tooltip">Wstaw własne naklejki</string>
     <string name="prefs__media__sticker_add">Dodaj naklejki</string>
-    <string name="prefs__media__sticker_add__summary">Skopiuj obrazy do folderu. Możesz też udostępnić obraz do Dictate z dowolnej aplikacji.</string>
+    <string name="prefs__media__sticker_add__summary">Skopiuj obrazy do folderu. Możesz też udostępnić obraz do Babblesmith z dowolnej aplikacji.</string>
     <string name="prefs__media__sticker_import_whatsapp">Pobierz z WhatsAppa</string>
-    <string name="prefs__media__sticker_import_whatsapp__summary">Otwiera wybór plików w folderze naklejek WhatsAppa. Klawiatury takie jak Samsunga trzymają swoje naklejki tam, gdzie żadna inna aplikacja nie może czytać — te udostępnij do Dictate.</string>
+    <string name="prefs__media__sticker_import_whatsapp__summary">Otwiera wybór plików w folderze naklejek WhatsAppa. Klawiatury takie jak Samsunga trzymają swoje naklejki tam, gdzie żadna inna aplikacja nie może czytać — te udostępnij do Babblesmith.</string>
     <string name="sticker__import_share_label">Zapisz jako naklejkę</string>
     <string name="sticker__import_added">Dodano: {n}</string>
     <string name="sticker__import_duplicate">{n} już było</string>
@@ -2417,7 +2418,7 @@
     <string name="sticker__source_downloads">Pobrane</string>
     <string name="sticker__source_pictures">Obrazy</string>
     <string name="sticker__source_dcim">Aparat</string>
-    <string name="sticker__source_hint">To punkty wyjścia, nie gwarancje — jeśli folderu nie ma, wybór otworzy się jak zwykle. Aplikacje, które trzymają naklejki dla siebie, jak klawiatura Samsunga, można tylko udostępnić do Dictate.</string>
+    <string name="sticker__source_hint">To punkty wyjścia, nie gwarancje — jeśli folderu nie ma, wybór otworzy się jak zwykle. Aplikacje, które trzymają naklejki dla siebie, jak klawiatura Samsunga, można tylko udostępnić do Babblesmith.</string>
     <string name="sticker__import_progress">Kopiowanie {done} z {total}</string>
     <string name="sticker__import_cancel">Dotknij, aby zatrzymać. To, co skopiowane, zostaje.</string>
     <string name="sticker__refused_declares_nothing">Ta aplikacja nie przyjmuje obrazów z klawiatury — skopiowano do schowka, przytrzymaj, aby wkleić</string>

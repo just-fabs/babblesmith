@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Jeda</string>
@@ -128,9 +129,9 @@
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Babblesmith is not enabled in the system">{app_name} tidak diaktifkan di sistem dan tidak akan tersedia sebagai metode input di pilihan input.
 Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Babblesmith is not selected as the default keyboard">{app_name} tidak dipilih sebagai metode masukan bawaan. Klik di sini untuk menyelesaikan masalah ini.</string>
-    <string name="dictate__settings_unreadable_card">Setelan Anda tidak dapat dibaca, jadi Dictate dimulai dengan setelan bawaan. Ketuk di sini untuk memulihkannya.</string>
+    <string name="dictate__settings_unreadable_card">Setelan Anda tidak dapat dibaca, jadi Babblesmith dimulai dengan setelan bawaan. Ketuk di sini untuk memulihkannya.</string>
     <string name="dictate__settings_unreadable_title">Pulihkan setelan?</string>
-    <string name="dictate__settings_unreadable_message">Saat dimulai, Dictate tidak dapat membaca file setelannya. File itu disimpan tanpa diubah dan Dictate dimulai dengan setelan bawaan. “Pulihkan” mengembalikan penyedia, kunci, perintah, dan setelan Anda seperti semula. “Hapus” menghapus file lama.</string>
+    <string name="dictate__settings_unreadable_message">Saat dimulai, Babblesmith tidak dapat membaca file setelannya. File itu disimpan tanpa diubah dan Babblesmith dimulai dengan setelan bawaan. “Pulihkan” mengembalikan penyedia, kunci, perintah, dan setelan Anda seperti semula. “Hapus” menghapus file lama.</string>
     <string name="dictate__settings_restore_failed">Setelan lama masih tidak dapat dibaca.</string>
     <string name="settings__search__title" comment="Title of the settings search screen">Cari pengaturan</string>
     <string name="settings__search__placeholder" comment="Placeholder in the settings search field">Cari pengaturan…</string>
@@ -679,7 +680,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="backup_and_restore__restore__encrypted">Arsip cadangan ini dilindungi kata sandi. Masukkan kata sandi untuk melihat isinya.</string>
     <string name="backup_and_restore__restore__unlock">Buka kunci</string>
     <string name="backup_and_restore__restore__wrong_password">Kata sandi salah</string>
-    <string name="backup_and_restore__restore__encrypted_unreadable">Arsip ini tidak dapat dibuka. Arsip rusak, atau dibuat dengan versi Dictate yang lebih baru.</string>
+    <string name="backup_and_restore__restore__encrypted_unreadable">Arsip ini tidak dapat dibuka. Arsip rusak, atau dibuat dengan versi Babblesmith yang lebih baru.</string>
     <string name="backup_and_restore__back_up__files_ime_keyboard">Ekstensi papan ketik</string>
     <string name="backup_and_restore__back_up__files_ime_spelling">Ekstensi / kamus ejaan</string>
     <string name="backup_and_restore__back_up__files_ime_theme">Ekstensi tema</string>
@@ -703,16 +704,16 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="backup_and_restore__restore__success">Berhasil memulihkan data!</string>
     <string name="backup_and_restore__restore__failure">Gagal untuk memulihkan data: {error_message}</string>
     <!-- Crash Dialog strings -->
-    <string name="crash_dialog__title" comment="Title of crash dialog">Laporan kesalahan Dictate</string>
-    <string name="crash_dialog__description" comment="Description of crash dialog">Maaf atas ketidaknyamanan ini, tetapi Dictate mogok karena kesalahan yang tidak terduga.</string>
+    <string name="crash_dialog__title" comment="Title of crash dialog">Laporan kesalahan Babblesmith</string>
+    <string name="crash_dialog__description" comment="Description of crash dialog">Maaf atas ketidaknyamanan ini, tetapi Babblesmith mogok karena kesalahan yang tidak terduga.</string>
     <string name="crash_dialog__copy_to_clipboard" comment="Label of Copy to clipboard button in crash dialog">Salin ke papan klip sistem</string>
     <string name="crash_dialog__copy_to_clipboard_success" comment="Label of Copy to clipboard success message in crash dialog">Disalin ke papan klip sistem</string>
     <string name="crash_dialog__copy_to_clipboard_failure" comment="Label of Copy to clipboard failure message in crash dialog">Tidak bisa salin ke papan klip sistem: Instansi pengelola papan klip tidak ditemukan</string>
     <string name="crash_dialog__close" comment="Label of Close button in crash dialog">Tutup</string>
-    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Laporan kesalahan Dictate</string>
-    <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Dictate berhenti bekerja…</string>
+    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Laporan kesalahan Babblesmith</string>
+    <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Babblesmith berhenti bekerja…</string>
     <string name="crash_once_notification__body" comment="Body of the notification for a single crash">Ketuk untuk melihat keterangan kesalahan</string>
-    <string name="crash_multiple_notification__title" comment="Title of the notification for consecutive crashes">Dictate kelihatannya berhenti bekerja berulang kali…</string>
+    <string name="crash_multiple_notification__title" comment="Title of the notification for consecutive crashes">Babblesmith kelihatannya berhenti bekerja berulang kali…</string>
     <string name="crash_multiple_notification__body" comment="Body of the notification for consecutive crashes">Mengembalikan ke papan ketik sebelumnya untuk menghentikan pengulangan kesalahan tidak terbatas. Ketuk untuk melihat detail kesalahan</string>
     <!-- Clipboard strings -->
     <string name="editing__back_to_keyboard">Kembali ke papan ketik</string>
@@ -1137,7 +1138,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="quick_action__dictate_live_prompt__tooltip">Rekam instruksi lisan dan kirim ke AI</string>
     <string name="quick_action__dictate_prompts">Perintah AI</string>
     <string name="quick_action__dictate_prompts__tooltip">Buka perintah penyusunan ulang AI</string>
-    <string name="setup__provider__title">Pilih cara Dictate menyalin suara</string>
+    <string name="setup__provider__title">Pilih cara Babblesmith menyalin suara</string>
     <string name="setup__provider__choice_own_title">Pakai penyedia AI sendiri</string>
     <string name="setup__provider__choice_own_body">Buat kunci di penyedia pilihanmu — Groq gratis untuk pendiktean sehari-hari. Kamu tetap memegang akunmu sendiri dan membayar langsung ke penyedia dengan harganya. Perlu sekitar dua menit.</string>
     <string name="setup__provider__choice_own_btn">Siapkan kunci saya sendiri</string>
@@ -1146,15 +1147,15 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="setup__provider__choice_local_title">Di perangkatmu, luring</string>
     <string name="setup__provider__choice_local_body">Unduh satu model suara sekali saja. Tanpa akun, tanpa biaya, dan tidak ada audio yang meninggalkan ponselmu.</string>
     <string name="setup__provider__choice_server_title">Server milikmu sendiri</string>
-    <string name="setup__provider__choice_server_body">Arahkan Dictate ke server suara yang kamu jalankan sendiri, atau ke endpoint apa pun yang kompatibel dengan OpenAI.</string>
+    <string name="setup__provider__choice_server_body">Arahkan Babblesmith ke server suara yang kamu jalankan sendiri, atau ke endpoint apa pun yang kompatibel dengan OpenAI.</string>
     <string name="setup__provider__local_intro">Pengenalan suara lalu berjalan di ponselmu: tidak ada yang dikirim ke mana pun, dan tetap bekerja tanpa koneksi. Pilih satu model untuk diunduh sekarang — kamu bisa menambah atau mengganti model nanti.</string>
     <string name="setup__provider__local_recommended">Disarankan untuk bahasamu</string>
     <string name="setup__provider__local_bigger">Lebih akurat, tetapi unduhannya jauh lebih besar</string>
     <string name="setup__provider__local_download_btn">Unduh model</string>
     <string name="setup__provider__local_use_btn">Gunakan model ini</string>
     <string name="setup__provider__local_all_models">Tampilkan semua model</string>
-    <string name="setup__provider__intro">Dictate mengubah ucapan Anda menjadi teks dengan bantuan layanan AI online. Untuk menggunakannya, Anda memerlukan kunci pribadi Anda sendiri untuk layanan tersebut.</string>
-    <string name="setup__provider__what_is_key">Kunci API seperti kata sandi pribadi yang memungkinkan Dictate menggunakan layanan untuk Anda. Membuatnya gratis dan memakan waktu sekitar dua menit.</string>
+    <string name="setup__provider__intro">Babblesmith mengubah ucapan Anda menjadi teks dengan bantuan layanan AI online. Untuk menggunakannya, Anda memerlukan kunci pribadi Anda sendiri untuk layanan tersebut.</string>
+    <string name="setup__provider__what_is_key">Kunci API seperti kata sandi pribadi yang memungkinkan Babblesmith menggunakan layanan untuk Anda. Membuatnya gratis dan memakan waktu sekitar dua menit.</string>
     <string name="setup__provider__recommended">Kami merekomendasikan <b>Groq</b> — cepat dan gratis untuk dikte sehari-hari.</string>
     <string name="setup__provider__steps_groq">1. Ketuk tombol di bawah untuk membuka Groq.\n2. Masuk dengan Google atau alamat email Anda.\n3. Ketuk “Create API Key”, beri nama apa saja, lalu konfirmasi.\n4. Salin kuncinya (diawali dengan “gsk_”).\n5. Kembali ke sini dan ketuk “Tempel kunci API” di bawah.</string>
     <string name="setup__provider__steps_generic">1. Ketuk tombol di bawah untuk membuka {provider}.\n2. Buat akun jika Anda belum punya.\n3. Buat kunci API baru dan salin.\n4. Kembali ke sini dan ketuk “Tempel kunci API” di bawah.</string>
@@ -1168,7 +1169,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="setup__provider__skip_btn">Atur nanti</string>
     <string name="setup__provider__other_provider">Gunakan penyedia AI lain</string>
     <string name="setup__provider__other_provider_hint">Lanjutan: pilih layanan lain daripada Groq. Anda memerlukan kunci API dari penyedia tersebut.</string>
-    <string name="setup__finish_up__add_key_hint">Tips: Anda belum menambahkan kunci AI. Tambahkan kapan saja di Pengaturan → Dictate → Penyedia AI untuk mulai mendikte.</string>
+    <string name="setup__finish_up__add_key_hint">Tips: Anda belum menambahkan kunci AI. Tambahkan kapan saja di Pengaturan → Babblesmith → Penyedia AI untuk mulai mendikte.</string>
     <string name="enum__swipe_action__toggle_compact_layout">Alihkan tata letak ringkas</string>
     <string name="unit__hours__symbol">{v} j</string>
     <string name="unit__minutes__symbol">{v} mnt</string>
@@ -1177,9 +1178,9 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="unit__percent__symbol">{v}%</string>
     <string name="unit__display_pixel__symbol">{v} dp</string>
     <string name="unit__display_pixel_per_seconds__symbol">{v} dp/dtk</string>
-    <string name="dictate__accessibility_service_label">Tombol mengambang Dictate</string>
+    <string name="dictate__accessibility_service_label">Tombol mengambang Babblesmith</string>
     <string name="dictate__accessibility_service_summary">Tampilkan tombol mengambang untuk mendikte ke kolom teks mana pun.</string>
-    <string name="dictate__accessibility_service_description">Dictate menggunakan layanan ini untuk tombol dikte mengambang. Saat diaktifkan, layanan ini mendeteksi ketika kolom teks mendapat fokus di aplikasi mana pun — agar tombol dapat muncul — dan menyisipkan ucapan Anda yang ditranskripsikan ke kolom tersebut. Dictate hanya membaca kolom yang difokuskan untuk menempatkan teks pada kursor; layanan ini tidak mengumpulkan, menyimpan, atau membagikan konten layar lainnya.</string>
+    <string name="dictate__accessibility_service_description">Babblesmith menggunakan layanan ini untuk tombol dikte mengambang. Saat diaktifkan, layanan ini mendeteksi ketika kolom teks mendapat fokus di aplikasi mana pun — agar tombol dapat muncul — dan menyisipkan ucapan Anda yang ditranskripsikan ke kolom tersebut. Babblesmith hanya membaca kolom yang difokuskan untuk menempatkan teks pada kursor; layanan ini tidak mengumpulkan, menyimpan, atau membagikan konten layar lainnya.</string>
     <string name="dictate__overlay_notification_channel">Tombol dikte mengambang</string>
     <string name="dictate__overlay_notification_recording">Merekam — ketuk tombol mengambang untuk mentranskripsi</string>
     <string name="dictate__overlay_notification_working">Mentranskripsi…</string>
@@ -1191,14 +1192,14 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__floating_button_service_enabled">Aktif · ketuk untuk membuka pengaturan sistem</string>
     <string name="dictate__floating_button_service_disabled">Belum aktif · ketuk untuk menyiapkan</string>
     <string name="dictate__floating_button_disclosure_title">Aktifkan tombol mengambang</string>
-    <string name="dictate__floating_button_disclosure_message">Untuk menampilkan tombol mengambang, Dictate memerlukan layanan aksesibilitas. Layanan ini mendeteksi ketika kolom teks mendapat fokus di aplikasi mana pun — agar tombol dapat muncul — dan menyisipkan ucapan Anda yang ditranskripsikan ke kolom tersebut. Dictate hanya membaca kolom yang difokuskan untuk menempatkan teks Anda; layanan ini tidak mengumpulkan, menyimpan, atau membagikan konten layar lainnya.\n\nDi layar berikutnya, temukan “Tombol mengambang Dictate” dan aktifkan.</string>
+    <string name="dictate__floating_button_disclosure_message">Untuk menampilkan tombol mengambang, Babblesmith memerlukan layanan aksesibilitas. Layanan ini mendeteksi ketika kolom teks mendapat fokus di aplikasi mana pun — agar tombol dapat muncul — dan menyisipkan ucapan Anda yang ditranskripsikan ke kolom tersebut. Babblesmith hanya membaca kolom yang difokuskan untuk menempatkan teks Anda; layanan ini tidak mengumpulkan, menyimpan, atau membagikan konten layar lainnya.\n\nDi layar berikutnya, temukan “Tombol mengambang Babblesmith” dan aktifkan.</string>
     <string name="dictate__floating_button_disclosure_continue">Buka pengaturan</string>
     <string name="dictate__floating_button_mic_title">Akses mikrofon</string>
     <string name="dictate__floating_button_mic_summary">Diperlukan untuk merekam suara Anda · ketuk untuk memberikan</string>
     <string name="dictate__floating_button_show_when_title">Kapan ditampilkan</string>
     <string name="dictate__floating_button_show_when_field">Segera setelah kolom teks dipilih</string>
     <string name="dictate__floating_button_show_when_keyboard">Hanya saat keyboard terbuka</string>
-    <string name="dictate__floating_button_show_when_dictate_keyboard">Juga dengan keyboard Dictate</string>
+    <string name="dictate__floating_button_show_when_dictate_keyboard">Juga dengan keyboard Babblesmith</string>
     <string name="dictate__action_continue_recording">Lanjutkan rekaman</string>
     <string name="dictate__a11y_mic_hold_local">Transkripsikan di perangkat</string>
     <string name="smartbar__a11y_show_actions">Tampilkan tindakan</string>
@@ -1228,12 +1229,12 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__floating_button_apps_scope_all">Semua aplikasi</string>
     <string name="dictate__floating_button_apps_scope_only">Hanya aplikasi di bawah</string>
     <string name="dictate__floating_button_apps_scope_except">Semua kecuali aplikasi di bawah</string>
-    <string name="dictate__floating_button_apps_note">Tombol tidak pernah digambar di atas aplikasi yang Anda kecualikan, dan Dictate tidak membaca kolom teks di dalamnya. Aplikasi yang memang menolak layanan aksesibilitas tetap akan melihat bahwa layanan ini aktif.</string>
+    <string name="dictate__floating_button_apps_note">Tombol tidak pernah digambar di atas aplikasi yang Anda kecualikan, dan Babblesmith tidak membaca kolom teks di dalamnya. Aplikasi yang memang menolak layanan aksesibilitas tetap akan melihat bahwa layanan ini aktif.</string>
     <string name="dictate__floating_button_apps_list_title">Aplikasi</string>
     <string name="dictate__floating_button_apps_search">Cari aplikasi</string>
     <string name="dictate__floating_button_apps_none">Tidak ada aplikasi untuk “{search_term}”</string>
     <string name="dictate__floating_button_design_title">Gaya tombol</string>
-    <string name="dictate__floating_button_no_prompts">Belum ada prompt penyusunan ulang — tambahkan di pengaturan Dictate.</string>
+    <string name="dictate__floating_button_no_prompts">Belum ada prompt penyusunan ulang — tambahkan di pengaturan Babblesmith.</string>
     <string name="dictate__floating_button_remember_position_summary_off">Satu posisi bersama untuk semua aplikasi.</string>
     <string name="dictate__floating_button_remember_position_summary_on">Setiap aplikasi menyimpan posisi tombolnya sendiri.</string>
     <string name="dictate__floating_button_remember_position_title">Ingat posisi per aplikasi</string>
@@ -1250,7 +1251,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__providers_summary_both">Transkripsi: {transcription} · Penyusunan ulang: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Menyimpan dikte terakhir Anda agar tombol mengambang dapat membatalkannya dan tata letak klasik dapat menyisipkannya kembali.</string>
     <string name="dictate__remember_last_dictation_title">Ingat dikte terakhir</string>
-    <string name="changelog__v4_2_0">• BARU: tombol dikte mengambang — dikte langsung ke aplikasi apa pun, bahkan saat keyboard lain aktif. Pilih dari tiga gaya (Pil, Cincin, Bola), lihat gelombang langsung saat Anda berbicara, seret ke mana saja dengan pengancingan tepi, atur warna dan ukurannya, dan tekan lama untuk menyusun ulang. Aktifkan di Setelan ▸ Dictate ▸ Tombol mengambang.\n• BARU: Google Gemini — gunakan kunci API AI Studio Anda sendiri untuk transkripsi dan penulisan ulang.\n• Prompt kini muncul secara bawaan dalam baris tetap di atas tombol.\n• Penyisipan teks yang lebih andal di seluruh aplikasi, termasuk peramban dan keyboard lain.</string>
+    <string name="changelog__v4_2_0">• BARU: tombol dikte mengambang — dikte langsung ke aplikasi apa pun, bahkan saat keyboard lain aktif. Pilih dari tiga gaya (Pil, Cincin, Bola), lihat gelombang langsung saat Anda berbicara, seret ke mana saja dengan pengancingan tepi, atur warna dan ukurannya, dan tekan lama untuk menyusun ulang. Aktifkan di Setelan ▸ Babblesmith ▸ Tombol mengambang.\n• BARU: Google Gemini — gunakan kunci API AI Studio Anda sendiri untuk transkripsi dan penulisan ulang.\n• Prompt kini muncul secara bawaan dalam baris tetap di atas tombol.\n• Penyisipan teks yang lebih andal di seluruh aplikasi, termasuk peramban dan keyboard lain.</string>
     <string name="setup__floating_button__btn">Siapkan tombol mengambang</string>
     <string name="setup__nav_back">Kembali</string>
     <string name="setup__nav_next">Berikutnya</string>
@@ -1261,7 +1262,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="setup__floating_button__skip_btn">Lewati — saya akan pakai keyboard</string>
     <string name="dictate__floating_button_badge_new">Baru</string>
     <string name="dictate__panel_title">Perintah AI</string>
-    <string name="dictate__panel_no_prompts">Belum ada perintah. Tambahkan beberapa di pengaturan Dictate pada bagian Penyusunan ulang.</string>
+    <string name="dictate__panel_no_prompts">Belum ada perintah. Tambahkan beberapa di pengaturan Babblesmith pada bagian Penyusunan ulang.</string>
     <string name="dictate__prompts_layout_title">Tata letak perintah</string>
     <string name="dictate__prompts_layout_panel_label">Panel terpisah</string>
     <string name="dictate__prompts_layout_panel_description">Buka perintah di panelnya sendiri melalui tombol tongkat ajaib.</string>
@@ -1279,8 +1280,8 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__voice_input_transcribing">Mentranskripsi…</string>
     <string name="dictate__voice_input_stop">Selesai</string>
     <string name="dictate__voice_input_hint">Ketuk untuk kirim</string>
-    <string name="dictate__voice_ime_label">Input suara Dictate</string>
-    <string name="dictate__error_no_api_key">Kunci API belum diatur – konfigurasikan di pengaturan Dictate.</string>
+    <string name="dictate__voice_ime_label">Input suara Babblesmith</string>
+    <string name="dictate__error_no_api_key">Kunci API belum diatur – konfigurasikan di pengaturan Babblesmith.</string>
     <string name="dictate__error_transcription_failed">Transkripsi gagal.</string>
     <string name="dictate__error_unknown">Kesalahan tidak diketahui saat transkripsi.</string>
     <string name="dictate__error_rewording_failed">Penyusunan ulang gagal.</string>
@@ -1313,9 +1314,9 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__action_dismiss">Tutup</string>
     <string name="dictate__action_yes">Ya</string>
     <string name="dictate__action_no">Tidak, terima kasih</string>
-    <string name="dictate__promo_changelog_message">Dictate telah diperbarui</string>
+    <string name="dictate__promo_changelog_message">Babblesmith telah diperbarui</string>
     <string name="dictate__promo_changelog_action">Detail</string>
-    <string name="dictate__title">Dictate</string>
+    <string name="dictate__title">Babblesmith</string>
     <string name="dictate__provider_title">Penyedia transkripsi</string>
     <string name="dictate__provider__openai">OpenAI</string>
     <string name="dictate__provider__groq">Groq</string>
@@ -1563,7 +1564,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__command_word_summary">Dikte yang diawali “{word}” dijalankan sebagai perintah suara</string>
     <string name="dictate__command_word_placeholder">Jarvis</string>
     <string name="dictate__command_word_info_title">Tentang kata perintah</string>
-    <string name="dictate__command_word_info_description">Biasanya Dictate menuliskan apa yang Anda ucapkan. Jika kata perintah diatur, dikte yang diawali kata itu justru menjadi sebuah instruksi: katanya dihapus dan sisanya dikirim ke AI, beserta teks yang dipilih jika ada.\n\n“Jarvis, buat ini lebih formal” menulis ulang teks terpilih. “Jarvis, apa ibu kota Jepang” menuliskan jawabannya ke kolom. Ini tombol perintah suara yang sama, hanya dipanggil dengan menyebut namanya alih-alih mengetuknya.\n\nKata itu hanya berlaku di awal dikte dan hanya sebagai kata utuh, jadi pilih sesuatu yang jarang Anda pakai untuk memulai kalimat.</string>
+    <string name="dictate__command_word_info_description">Biasanya Babblesmith menuliskan apa yang Anda ucapkan. Jika kata perintah diatur, dikte yang diawali kata itu justru menjadi sebuah instruksi: katanya dihapus dan sisanya dikirim ke AI, beserta teks yang dipilih jika ada.\n\n“Jarvis, buat ini lebih formal” menulis ulang teks terpilih. “Jarvis, apa ibu kota Jepang” menuliskan jawabannya ke kolom. Ini tombol perintah suara yang sama, hanya dipanggil dengan menyebut namanya alih-alih mengetuknya.\n\nKata itu hanya berlaku di awal dikte dan hanya sebagai kata utuh, jadi pilih sesuatu yang jarang Anda pakai untuk memulai kalimat.</string>
     <string name="dictate__auto_formatting_title">Pemformatan otomatis</string>
     <string name="dictate__auto_formatting_summary">Ubah isyarat pemformatan lisan menjadi Markdown (judul, daftar, …)</string>
     <string name="dictate__system_prompt_title">Instruksi penyusunan ulang</string>
@@ -1670,16 +1671,16 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__import_not_audio">Berkas ini tidak berisi audio.</string>
     <string name="dictate__import_only_first">Hanya berkas pertama yang ditranskripsikan – {count} lainnya dilewati.</string>
     <string name="dictate__setup_description">Atur penyedia AI dan kunci API Anda agar dapat mulai mendikte dengan mikrofon.</string>
-    <string name="dictate__setup_configure_btn">Konfigurasikan Dictate</string>
+    <string name="dictate__setup_configure_btn">Konfigurasikan Babblesmith</string>
     <string name="setup__grant_mic_permission__title">Akses mikrofon</string>
-    <string name="setup__grant_mic_permission__description">Dictate memerlukan akses mikrofon untuk merekam suara Anda guna transkripsi.</string>
+    <string name="setup__grant_mic_permission__description">Babblesmith memerlukan akses mikrofon untuk merekam suara Anda guna transkripsi.</string>
     <string name="setup__grant_mic_permission__btn">Berikan izin mikrofon</string>
     <string name="changelog__dialog_title">Yang baru</string>
-    <string name="changelog__intro">Dictate telah diperbarui. Inilah yang baru:</string>
+    <string name="changelog__intro">Babblesmith telah diperbarui. Inilah yang baru:</string>
     <string name="changelog__version_header">Versi {version}</string>
-    <string name="changelog__current">• Papan ketik yang sama sekali baru: Dictate kini hadir sebagai papan ketik tata letak multibahasa lengkap dengan tombol mikrofon khusus yang membuka panel suara.\n• Bawa AI Anda sendiri: pilih penyedia apa pun yang kompatibel dengan OpenAI dan masukkan kunci API Anda di Pengaturan → Dictate.\n• Pemformatan dan penyusunan ulang cerdas yang didukung oleh model pilihan Anda.\n• Pengaturan Anda dari aplikasi Dictate sebelumnya diimpor secara otomatis.</string>
+    <string name="changelog__current">• Papan ketik yang sama sekali baru: Babblesmith kini hadir sebagai papan ketik tata letak multibahasa lengkap dengan tombol mikrofon khusus yang membuka panel suara.\n• Bawa AI Anda sendiri: pilih penyedia apa pun yang kompatibel dengan OpenAI dan masukkan kunci API Anda di Pengaturan → Babblesmith.\n• Pemformatan dan penyusunan ulang cerdas yang didukung oleh model pilihan Anda.\n• Pengaturan Anda dari aplikasi Babblesmith sebelumnya diimpor secara otomatis.</string>
     <string name="changelog__v4_1_0">• Baru: cari emoji langsung dari keyboard.\n• Penyedia transkripsi baru: Soniox.\n• Sisipkan kembali dikte terakhir Anda, dan pulihkan rekaman yang terputus saat keyboard ditutup.\n• Bilah prompt kini diperbarui secara langsung: tekan lama sebuah prompt untuk mengeditnya.\n• Layar penyedia AI kini menampilkan penyedia transkripsi dan pengubahan kata yang aktif.\n• Tombol rekam lebih besar dan lebih mudah ditekan.\n• Perbaikan: pesan dukungan bisa macet dan menutupi bilah dalam beberapa bahasa; pencadangan tidak lagi gagal saat prompt, keyboard, atau tema dipilih; kunci API yang tersimpan dipertahankan saat memperbarui.</string>
-    <string name="changelog__v4_1_1">• Perbaikan: warna aksen bisa tampak hijau di beberapa perangkat; tombol dan tuts kembali ke biru Dictate.</string>
+    <string name="changelog__v4_1_1">• Perbaikan: warna aksen bisa tampak hijau di beberapa perangkat; tombol dan tuts kembali ke biru Babblesmith.</string>
     <!-- Dictate on-device (offline) models -->
     <string name="dictate__local_models_header">Berjalan di perangkat Anda — tidak ada audio yang dikirim. Unduh model untuk memulai.</string>
     <string name="dictate__local_models_live_header">Langsung (streaming)</string>
@@ -1717,7 +1718,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__floating_button_copy_to_clipboard_summary_on">Setiap dikte juga disalin ke papan klip, sehingga kamu bisa menempelkannya secara manual jika penyisipan gagal. Dapat menampilkan pemberitahuan papan klip di beberapa ponsel.</string>
     <string name="dictate__floating_button_copy_to_clipboard_summary_off">Dikte hanya disisipkan, tidak disalin ke papan klip.</string>
     <string name="dictate__floating_button_menu_group">Menu saat ditahan</string>
-    <string name="dictate__floating_button_menu_settings_title">Pengaturan Dictate</string>
+    <string name="dictate__floating_button_menu_settings_title">Pengaturan Babblesmith</string>
     <string name="dictate__floating_button_side_buttons_title">Tombol tambahan</string>
     <string name="dictate__mappings_add">Tambah pemetaan</string>
     <string name="dictate__mappings_editor_title">Pemetaan</string>
@@ -1772,7 +1773,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="quick_action__system_prev_input_method__tooltip">Kembali ke keyboard sebelumnya</string>
     <string name="quick_action__system_input_method_picker">Pilih keyboard</string>
     <string name="quick_action__system_input_method_picker__tooltip">Buka pemilih keyboard sistem</string>
-    <string name="changelog__v4_3_0">• BARU: Transkripsi di perangkat — mendikte sepenuhnya offline. Tanpa internet dan tidak ada yang keluar dari ponsel Anda. Unduh model suara sekali di Pengaturan ▸ Dictate ▸ Penyedia. 📴\n• BARU: Keyboard Wear OS — mendikte langsung dari jam tangan Anda, melalui ponsel atau secara mandiri. ⌚\n• BARU: Aturan cari dan ganti — perbaiki otomatis kata, nama, atau frasa yang berulang di setiap transkrip. Atur di Pengaturan ▸ Dictate ▸ Pemetaan khusus. 🔁\n• BARU: Mode panggilan tunggal — satu model AI yang mumpuni mentranskripsi dan memformat dalam satu permintaan, lebih cepat dan sering lebih murah. Aktifkan per penyedia. ⚡\n• BARU: Tindakan Smartbar untuk kembali ke keyboard sebelumnya atau membuka pemilih keyboard sistem. ⌨️\n• Warna aksen keyboard kini mengikuti warna yang Anda pilih di Pengaturan ▸ Tema. 🎨\n• Menambahkan tombol urungkan opsional ke tombol dikte mengambang. ↩️\n• Berbagai perbaikan dan peningkatan stabilitas. 🛠️</string>
+    <string name="changelog__v4_3_0">• BARU: Transkripsi di perangkat — mendikte sepenuhnya offline. Tanpa internet dan tidak ada yang keluar dari ponsel Anda. Unduh model suara sekali di Pengaturan ▸ Babblesmith ▸ Penyedia. 📴\n• BARU: Keyboard Wear OS — mendikte langsung dari jam tangan Anda, melalui ponsel atau secara mandiri. ⌚\n• BARU: Aturan cari dan ganti — perbaiki otomatis kata, nama, atau frasa yang berulang di setiap transkrip. Atur di Pengaturan ▸ Babblesmith ▸ Pemetaan khusus. 🔁\n• BARU: Mode panggilan tunggal — satu model AI yang mumpuni mentranskripsi dan memformat dalam satu permintaan, lebih cepat dan sering lebih murah. Aktifkan per penyedia. ⚡\n• BARU: Tindakan Smartbar untuk kembali ke keyboard sebelumnya atau membuka pemilih keyboard sistem. ⌨️\n• Warna aksen keyboard kini mengikuti warna yang Anda pilih di Pengaturan ▸ Tema. 🎨\n• Menambahkan tombol urungkan opsional ke tombol dikte mengambang. ↩️\n• Berbagai perbaikan dan peningkatan stabilitas. 🛠️</string>
     <string name="dictate__audio_source_title">Sumber input audio</string>
     <string name="dictate__audio_source_default">Mikrofon default</string>
     <string name="dictate__audio_source_default_summary">Mikrofon standar dengan pemrosesan audio bawaan ponsel</string>
@@ -1827,7 +1828,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__history_export_all_result">{written} ditulis, {skipped} sudah ada, {failed} gagal</string>
     <string name="dictate__history_export_last_failure">Sebuah penulisan gagal {when}. “Ekspor semua sekarang” melengkapi yang hilang.</string>
     <string name="dictate__history_export_warning_title">Apa yang masuk</string>
-    <string name="dictate__history_export_warning_message">Folder ini akan berisi teks dari setiap dikte yang kamu buat mulai sekarang, dan juga rekamannya jika kamu mengaktifkannya. Apa pun yang menyinkronkannya — klien cloud, alat pencadangan, aplikasi lain — membawa transkrip itu keluar dari perangkat ini.\n\nDictate terus menulis sampai kamu memutuskan folder itu, dan tidak pernah menghapus isinya: entri yang keluar dari riwayat tetap ada di folder. Kolom sandi dan mode samaran tidak pernah direkam, jadi tidak pernah diekspor.</string>
+    <string name="dictate__history_export_warning_message">Folder ini akan berisi teks dari setiap dikte yang kamu buat mulai sekarang, dan juga rekamannya jika kamu mengaktifkannya. Apa pun yang menyinkronkannya — klien cloud, alat pencadangan, aplikasi lain — membawa transkrip itu keluar dari perangkat ini.\n\nBabblesmith terus menulis sampai kamu memutuskan folder itu, dan tidak pernah menghapus isinya: entri yang keluar dari riwayat tetap ada di folder. Kolom sandi dan mode samaran tidak pernah direkam, jadi tidak pernah diekspor.</string>
     <string name="dictate__history_export_needs_history">Ekspor folder menulis apa yang dicatat riwayat, jadi riwayat harus aktif.</string>
     <string name="dictate__history_export_enable_history">Aktifkan riwayat</string>
     <string name="dictate__history_export_pick_failed">Tidak bisa mendapatkan akses tulis ke folder itu</string>
@@ -1853,10 +1854,10 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__stats_milestones_title">Perayaan tonggak</string>
     <string name="dictate__stats_milestones_summary">Rayakan sekali saat mencapai tonggak waktu hemat atau dikte</string>
     <string name="dictate__stats_milestone_title">Tonggak tercapai 🎉</string>
-    <string name="dictate__stats_milestone_time">Kamu menghemat %s dengan Dictate — kerja bagus!</string>
-    <string name="dictate__stats_milestone_count">Kamu mencapai %s dikte dengan Dictate!</string>
-    <string name="dictate__promo_milestone_time">Hemat %s dengan Dictate! 🎉</string>
-    <string name="dictate__promo_milestone_count">%s dikte dengan Dictate! 🎉</string>
+    <string name="dictate__stats_milestone_time">Kamu menghemat %s dengan Babblesmith — kerja bagus!</string>
+    <string name="dictate__stats_milestone_count">Kamu mencapai %s dikte dengan Babblesmith!</string>
+    <string name="dictate__promo_milestone_time">Hemat %s dengan Babblesmith! 🎉</string>
+    <string name="dictate__promo_milestone_count">%s dikte dengan Babblesmith! 🎉</string>
     <string name="dictate__promo_milestone_action">Statistik</string>
     <string name="dictate__reasoning_effort_title">Upaya penalaran</string>
     <string name="dictate__reasoning_effort_off">Bawaan penyedia</string>
@@ -1935,14 +1936,14 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour__badge_highlight">★ Sorotan</string>
     <string name="apptour__intro_eyebrow">Version 5.0</string>
     <string name="apptour__intro_title">Tur singkat</string>
-    <string name="apptour__intro_body">Inilah yang baru di Dictate 5.0 — sorotannya dalam waktu kurang dari semenit. Ketuk «Coba» di halaman mana pun untuk langsung menuju pengaturan tersebut.</string>
+    <string name="apptour__intro_body">Inilah yang baru di Babblesmith — sorotannya dalam waktu kurang dari semenit. Ketuk «Coba» di halaman mana pun untuk langsung menuju pengaturan tersebut.</string>
     <string name="apptour__glide_eyebrow">Keyboard</string>
     <string name="apptour__glide_title">Geser untuk mengetik</string>
-    <string name="apptour__glide_body">Geser jarimu dari tombol ke tombol dan Dictate mengubah jejaknya menjadi kata-kata utuh. Setiap bahasa membawa kamusnya sendiri yang diunduh sesuai kebutuhan — aktifkan di Gerakan.</string>
+    <string name="apptour__glide_body">Geser jarimu dari tombol ke tombol dan Babblesmith mengubah jejaknya menjadi kata-kata utuh. Setiap bahasa membawa kamusnya sendiri yang diunduh sesuai kebutuhan — aktifkan di Gerakan.</string>
     <string name="apptour__glide_cta">Siapkan ketik geser</string>
     <string name="apptour__suggestions_eyebrow">Keyboard</string>
     <string name="apptour__suggestions_title">Koreksi otomatis &amp; saran</string>
-    <string name="apptour__suggestions_body">Saat kamu mengetik, Dictate menyarankan kata yang pas dan diam-diam memperbaiki salah ketik. Kata yang benar-benar kamu ketik tetap ada di bilah saran, jadi satu ketukan membatalkan koreksi apa pun.</string>
+    <string name="apptour__suggestions_body">Saat kamu mengetik, Babblesmith menyarankan kata yang pas dan diam-diam memperbaiki salah ketik. Kata yang benar-benar kamu ketik tetap ada di bilah saran, jadi satu ketukan membatalkan koreksi apa pun.</string>
     <string name="apptour__suggestions_cta">Sesuaikan saran</string>
     <string name="apptour__realtime_eyebrow">Transkripsi</string>
     <string name="apptour__realtime_title">Transkripsi waktu nyata</string>
@@ -1975,16 +1976,16 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour51__continue_to">Lanjut ke {version}</string>
     <string name="apptour51__intro_eyebrow">Versi 5.1</string>
     <string name="apptour51__intro_title">Yang baru di 5.1</string>
-    <string name="apptour51__intro_body">Dictate telah berkembang pesat sejak 5.0. Inilah sorotan 5.1 — ketuk «Coba» di halaman mana pun untuk langsung menuju fitur tersebut.</string>
+    <string name="apptour51__intro_body">Babblesmith telah berkembang pesat sejak 5.0. Inilah sorotan 5.1 — ketuk «Coba» di halaman mana pun untuk langsung menuju fitur tersebut.</string>
     <string name="apptour51__history_eyebrow">Transkripsi</string>
     <string name="apptour51__history_title">Riwayat transkripsi</string>
     <string name="apptour51__history_body">Setiap dikte kini disimpan dalam riwayat yang dapat dicari. Sisipkan kembali transkrip lama dengan satu ketukan, putar ulang audio aslinya, transkripsikan ulang, atau sematkan yang paling sering kamu pakai. Layar khusus memungkinkanmu mengelola semuanya, termasuk berapa lama rekaman audio disimpan.</string>
     <string name="apptour51__longform_eyebrow">Transkripsi</string>
     <string name="apptour51__longform_title">Dikte bentuk panjang</string>
-    <string name="apptour51__longform_body">Bicaralah selama yang kamu mau. Rekaman panjang otomatis dipecah menjadi segmen dan ditranskripsikan di latar belakang selagi kamu terus berbicara, jadi teksmu datang lebih cepat dan tidak pernah terbentur batas durasi. Potong segmen sendiri, atau biarkan Dictate mendeteksi jeda alami.</string>
+    <string name="apptour51__longform_body">Bicaralah selama yang kamu mau. Rekaman panjang otomatis dipecah menjadi segmen dan ditranskripsikan di latar belakang selagi kamu terus berbicara, jadi teksmu datang lebih cepat dan tidak pernah terbentur batas durasi. Potong segmen sendiri, atau biarkan Babblesmith mendeteksi jeda alami.</string>
     <string name="apptour51__gif_eyebrow">Keyboard</string>
     <string name="apptour51__gif_title">Pencarian GIF</string>
-    <string name="apptour51__gif_body">Temukan dan kirim GIF tanpa pernah keluar dari Dictate. Buka panel GIF, cari apa saja, dan langsung jatuhkan ke obrolanmu — pemilih cepat bergaya Gboard yang sudah terpasang di dalamnya.</string>
+    <string name="apptour51__gif_body">Temukan dan kirim GIF tanpa pernah keluar dari Babblesmith. Buka panel GIF, cari apa saja, dan langsung jatuhkan ke obrolanmu — pemilih cepat bergaya Gboard yang sudah terpasang di dalamnya.</string>
     <string name="apptour51__classic_eyebrow">Tata letak klasik</string>
     <string name="apptour51__classic_title">Tata letak klasik, dirombak</string>
     <string name="apptour51__classic_body">Layar dikte tanpa keyboard mendapat peningkatan besar: baris tindakan yang dapat kamu susun bebas dengan seret &amp; lepas, kontrol rekaman bentuk panjang, satu atau dua baris prompt, tombol hapus yang selalu tersedia, popup karakter pada tombol Enter, dan tombol «ganti keyboard» kedua opsional agar lebih mudah dipakai dengan satu tangan.</string>
@@ -2000,12 +2001,12 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour51__outro_eyebrow">Itulah 5.1</string>
     <string name="apptour51__outro_title">Selamat menikmati pembaruan</string>
     <string name="apptour52__cta_try">Coba</string>
-    <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
+    <string name="apptour52__intro_eyebrow">Version 5.2</string>
     <string name="apptour52__intro_title">Dikte di mana saja</string>
-    <string name="apptour52__intro_body">Rilis ini membawa Dictate melampaui papan ketiknya sendiri: sebagai input suara ponsel, untuk perintah lisan dari mana pun, dan untuk merapikan dikte panjang. Ini yang baru.</string>
+    <string name="apptour52__intro_body">Rilis ini membawa Babblesmith melampaui papan ketiknya sendiri: sebagai input suara ponsel, untuk perintah lisan dari mana pun, dan untuk merapikan dikte panjang. Ini yang baru.</string>
     <string name="apptour52__voiceinput_eyebrow">Input suara sistem</string>
-    <string name="apptour52__voiceinput_title">Dictate dari papan ketik mana pun</string>
-    <string name="apptour52__voiceinput_body">Dictate kini terdaftar sebagai input suara sistem: tombol mikrofon di papan ketik dan aplikasi lain akan mentranskripsi lewat Dictate — dengan penyedia, prompt, dan model lokalmu. Aktifkan „Input suara Dictate“ di daftar papan ketik dan pilih sebagai metode input suara. (Gboard mengunci mikrofonnya ke Google — gunakan papan ketik yang menghormati pengaturan sistem.)</string>
+    <string name="apptour52__voiceinput_title">Babblesmith dari papan ketik mana pun</string>
+    <string name="apptour52__voiceinput_body">Babblesmith kini terdaftar sebagai input suara sistem: tombol mikrofon di papan ketik dan aplikasi lain akan mentranskripsi lewat Babblesmith — dengan penyedia, prompt, dan model lokalmu. Aktifkan „Input suara Babblesmith“ di daftar papan ketik dan pilih sebagai metode input suara. (Gboard mengunci mikrofonnya ke Google — gunakan papan ketik yang menghormati pengaturan sistem.)</string>
     <string name="apptour52__liveprompt_eyebrow">Perintah suara bebas</string>
     <string name="apptour52__liveprompt_title">Katakan pada AI apa yang harus dilakukan — di mana saja</string>
     <string name="apptour52__liveprompt_body">Tahan tombol mengambang untuk membuka menunya, ketuk „Live prompt“, lalu katakan saja maumu: „tulis penolakan sopan untuk rapat besok“, „terjemahkan teks di atas ke bahasa Spanyol“. Teks yang dipilih menjadi konteks; tanpa pilihan, AI menulis dari nol.</string>
@@ -2017,7 +2018,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour52__trim_body">Berpikir di tengah kalimat? Keheningan lebih dari beberapa detik kini dipotong sebelum dikirim — setiap kata yang diucapkan tetap ada, hanya waktu kosong yang hilang. Unggahan lebih pendek berarti menunggu lebih sedikit dan biaya lebih rendah.</string>
     <string name="apptour52__paragraphs_eyebrow">Dikte panjang yang terbaca</string>
     <string name="apptour52__paragraphs_title">Paragraf otomatis</string>
-    <string name="apptour52__paragraphs_body">Dikte panjang tak lagi datang sebagai dinding teks. Tetapkan jumlah kata dan Dictate akan memulai paragraf baru di akhir kalimat berikutnya — deterministik dan hanya untuk transkrip murni, tak pernah untuk teks yang diformat AI.</string>
+    <string name="apptour52__paragraphs_body">Dikte panjang tak lagi datang sebagai dinding teks. Tetapkan jumlah kata dan Babblesmith akan memulai paragraf baru di akhir kalimat berikutnya — deterministik dan hanya untuk transkrip murni, tak pernah untuk teks yang diformat AI.</string>
     <string name="apptour52__smartturn_eyebrow">Mode panjang lebih cerdas</string>
     <string name="apptour52__smartturn_title">Memotong saat pikiran selesai</string>
     <string name="apptour52__smartturn_body">Dikte format panjang kini dapat memakai model lokal Smart Turn v3 untuk mengenali kapan kamu benar-benar menyelesaikan sebuah gagasan, alih-alih memotong di setiap jeda. Opsional dan diunduh saat dibutuhkan.</string>
@@ -2028,12 +2029,12 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour52__outro_title">Selamat mendikte</string>
     <string name="apptour52__outro_body">Ditambah banyak hal di balik layar: layar tetap menyala sepanjang dikte, model lokal melepas memori saat menganggur, dikte dari jam tangan bertahan dari putusnya koneksi, dan koreksi otomatis bahasa Jerman kini paham umlaut. Semua tur bisa dilihat lagi di Pengaturan › Tentang.</string>
     <string name="apptour53__cta_try">Coba</string>
-    <string name="apptour53__intro_eyebrow">Dictate 5.3</string>
+    <string name="apptour53__intro_eyebrow">Version 5.3</string>
     <string name="apptour53__intro_title">Tahan, bicara, selesai</string>
     <string name="apptour53__intro_body">Versi ini tentang dua hal yang paling sering kamu lakukan: berbicara ke ponsel dan mengetik di atasnya. Keduanya jadi lebih cepat, dan keduanya lebih pandai menyingkir.</string>
     <string name="apptour53__pushtotalk_eyebrow">Tekan lalu bicara</string>
     <string name="apptour53__pushtotalk_title">Tahan mikrofon, lepas untuk mengirim</string>
-    <string name="apptour53__pushtotalk_body">Seperti pesan suara: tahan tombol mikrofon lalu bicara, lepaskan dan terkirim. Geser ke kiri untuk membuang rekaman, atau tarik ke atas untuk menguncinya agar tanganmu bebas. Ketukan singkat tetap bekerja seperti biasa. Aktifkan di pengaturan Dictate.</string>
+    <string name="apptour53__pushtotalk_body">Seperti pesan suara: tahan tombol mikrofon lalu bicara, lepaskan dan terkirim. Geser ke kiri untuk membuang rekaman, atau tarik ke atas untuk menguncinya agar tanganmu bebas. Ketukan singkat tetap bekerja seperti biasa. Aktifkan di pengaturan Babblesmith.</string>
     <string name="apptour53__autocorrect_eyebrow">Koreksi otomatis dibangun ulang</string>
     <string name="apptour53__autocorrect_title">Ia membaca jarimu, bukan salah ketikmu</string>
     <string name="apptour53__autocorrect_body">Koreksi kini berangkat dari titik yang benar-benar kamu sentuh pada tombol, menelusuri kata-kata yang mungkin sambil kamu mengetik, bukan menebak dari kata yang sudah jadi. Pada set uji kami, ketepatannya naik dari 88 % ke 98 % — bedanya paling terasa saat mengetik cepat dan asal.</string>
@@ -2051,14 +2052,14 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour53__prediction_body">Bilah saran kini menawarkan apa yang biasanya menyusul, dipelajari dari cara kamu menulis. Dan kata apa pun bisa masuk ke kamusmu dengan tekan lama, agar nama dan istilahmu berhenti dikoreksi.</string>
     <string name="apptour53__ownserver_eyebrow">Server milikmu sendiri</string>
     <string name="apptour53__ownserver_title">Swa-inang, kini juga langsung</string>
-    <string name="apptour53__ownserver_body">Server milikmu juga bisa menangani transkripsi langsung, asalkan berbicara protokol realtime OpenAI. Dan bila di depannya ada mesin yang tidur, Dictate bisa membangunkannya lebih awal agar permintaan pertama tak menunggu proses boot.</string>
+    <string name="apptour53__ownserver_body">Server milikmu juga bisa menangani transkripsi langsung, asalkan berbicara protokol realtime OpenAI. Dan bila di depannya ada mesin yang tidur, Babblesmith bisa membangunkannya lebih awal agar permintaan pertama tak menunggu proses boot.</string>
     <string name="apptour53__outro_eyebrow">Itulah 5.3</string>
     <string name="apptour53__outro_title">Selamat mendikte</string>
     <string name="apptour53__outro_body">Ditambah banyak hal kecil: setiap penyedia membawa logonya sendiri, indikator rekaman bisa diam, berdenyut, atau bereaksi pada suara, keluaran prompt bisa menyimpan transkrip aslinya di samping, dan paragraf tak lagi terpotong setelah singkatan. Semua tur bisa dilihat lagi di Pengaturan › Tentang.</string>
 
     <string name="apptour60__cta_try">Coba</string>
     <string name="apptour60__art_speed">1,5×</string>
-    <string name="apptour60__intro_eyebrow">Dictate 6.0</string>
+    <string name="apptour60__intro_eyebrow">Version 6.0</string>
     <string name="apptour60__speedup_eyebrow">Hemat biaya API</string>
     <string name="apptour60__speedup_title">Kata yang sama, menit lebih sedikit</string>
     <string name="apptour60__speedup_body">Rekaman dapat dipercepat sebelum diunggah, tanpa membuat suara Anda meninggi. Sebagian besar penyedia menagih berdasarkan durasi: rekaman yang sepertiga lebih pendek berbiaya sepertiga lebih murah. Dikte panjang juga dikemas alih-alih ditolak.</string>
@@ -2081,15 +2082,15 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour61__art_share">Bagikan dengan</string>
     <string name="apptour61__art_typed">yagn</string>
     <string name="apptour61__art_fixed">yang</string>
-    <string name="apptour61__intro_eyebrow">Dictate 6.1</string>
+    <string name="apptour61__intro_eyebrow">Version 6.1</string>
     <string name="apptour61__intro_title">Stiker, pesan suara, dan koreksi otomatis yang akhirnya melihat salah ketik</string>
-    <string name="apptour61__intro_body">Tunjukkan kepada papan ketik sebuah folder berisi stiker milikmu sendiri, bagikan pesan suara langsung ke Dictate untuk tahu isinya, dan gunakan koreksi otomatis yang akhirnya menyadari kesalahan yang dulu memang dibangun untuk tidak dilihat.</string>
+    <string name="apptour61__intro_body">Tunjukkan kepada papan ketik sebuah folder berisi stiker milikmu sendiri, bagikan pesan suara langsung ke Babblesmith untuk tahu isinya, dan gunakan koreksi otomatis yang akhirnya menyadari kesalahan yang dulu memang dibangun untuk tidak dilihat.</string>
     <string name="apptour61__stickers_eyebrow">Baru: stiker milikmu sendiri</string>
     <string name="apptour61__stickers_title">Sebuah folder di ponsel, di papan ketik</string>
-    <string name="apptour61__stickers_body">Tunjukkan folder mana pun kepada Dictate dan gambar di dalamnya menjadi stiker — subfolder berubah menjadi tab, lengkap dengan favorit dan riwayatnya sendiri. Tambahkan dari aplikasi mana pun lewat menu berbagi, hapus tanpa meninggalkan papan ketik. Apa yang sebenarnya diterima aplikasi obrolan bukanlah apa yang ia klaim diterima: karena itu setiap stiker dibentuk sekali saja saat masuk, lalu tinggal dikirim dari sana.</string>
-    <string name="apptour61__share_eyebrow">Baru: bagikan ke Dictate</string>
+    <string name="apptour61__stickers_body">Tunjukkan folder mana pun kepada Babblesmith dan gambar di dalamnya menjadi stiker — subfolder berubah menjadi tab, lengkap dengan favorit dan riwayatnya sendiri. Tambahkan dari aplikasi mana pun lewat menu berbagi, hapus tanpa meninggalkan papan ketik. Apa yang sebenarnya diterima aplikasi obrolan bukanlah apa yang ia klaim diterima: karena itu setiap stiker dibentuk sekali saja saat masuk, lalu tinggal dikirim dari sana.</string>
+    <string name="apptour61__share_eyebrow">Baru: bagikan ke Babblesmith</string>
     <string name="apptour61__share_title">Cari tahu apa isi pesan suara itu</string>
-    <string name="apptour61__share_body">Dictate kini muncul di menu berbagi untuk audio dan video. Bagikan pesan suara ke sana dan sebuah layar terbuka yang mulai menuliskan sendiri — tak perlu mencari kolom, tak perlu menekan tombol. Hasilnya dapat dicari, dan rekaman panjang diproses per bagian alih-alih ditolak.</string>
+    <string name="apptour61__share_body">Babblesmith kini muncul di menu berbagi untuk audio dan video. Bagikan pesan suara ke sana dan sebuah layar terbuka yang mulai menuliskan sendiri — tak perlu mencari kolom, tak perlu menekan tombol. Hasilnya dapat dicari, dan rekaman panjang diproses per bagian alih-alih ditolak.</string>
     <string name="apptour61__autocorrect_eyebrow">Koreksi otomatis</string>
     <string name="apptour61__autocorrect_title">Salah ketik yang tak bisa ia lihat</string>
     <string name="apptour61__autocorrect_body">Aturan yang menentukan boleh tidaknya sebuah kata dikoreksi meloloskan jari yang tergelincir hampir sampai tombol sebelah, tetapi tidak pernah jari yang mendarat tepat di atasnya — padahal justru itulah salah ketik yang biasa. Itu sudah diperbaiki, dan seberapa tegas koreksinya kini kamu sendiri yang mengatur. Kata yang akan diambil spasi ditandai dengan warna aksenmu, dan tombol hapus tepat sesudahnya mengembalikan persis apa yang kamu ketik.</string>
@@ -2110,7 +2111,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour62__art_word">Zoya</string>
     <string name="apptour62__art_emoji_word">kue</string>
     <string name="apptour62__art_emoji">🍰</string>
-    <string name="apptour62__intro_eyebrow">Dictate 6.2</string>
+    <string name="apptour62__intro_eyebrow">Version 6.2</string>
     <string name="apptour62__intro_title">Ia belajar kata-katamu, dan punya lima tampilan baru</string>
     <string name="apptour62__intro_body">Papan ketik kini bisa mengingat kata yang tak dikenal kamus mana pun, tombolnya bisa membiarkan aplikasi di belakangnya tampak, dan kedua ibu jari bisa punya separuhnya sendiri. Ditambah segenggam penolong kecil untuk hal yang kamu lakukan setiap hari.</string>
     <string name="apptour62__learning_eyebrow">Baru: belajar sambil kamu mengetik</string>
@@ -2118,7 +2119,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour62__learning_body">Ketik sebuah nama atau istilah cukup sering dan papan ketik menyimpannya: ia berhenti menandainya sebagai salah dan mulai menyarankannya. Pembaruan ini menyalakannya untuk semua orang, termasuk kamu jika dulu mematikannya. Tidak ada yang dipelajari dalam mode samaran, di kolom sandi, atau dari apa pun yang tidak kamu ketik tombol demi tombol; semuanya tetap di perangkat ini, dan tombol di bawah membuka daftarnya — berikut sakelarnya.</string>
     <string name="apptour62__themes_eyebrow">Lima tampilan baru</string>
     <string name="apptour62__themes_title">Glass, Sand, Deep, dan E-Ink gelap</string>
-    <string name="apptour62__themes_body">Dictate Glass membiarkan aplikasi tampak lewat celah antartombol, sementara tombolnya sendiri tetap cukup pekat untuk dibaca; Glass Clear melangkah lebih jauh dan terlihat lebih bagus, dengan harga teks aplikasi yang menggambar di balik papan ketik ikut menembus. Sand adalah tema terang yang hangat, Deep tema gelap yang tenang, dan E-Ink akhirnya punya versi malam — jadi peralihan otomatis tak lagi menyodorkan papan ketik putih setelah gelap.</string>
+    <string name="apptour62__themes_body">Babblesmith Glass membiarkan aplikasi tampak lewat celah antartombol, sementara tombolnya sendiri tetap cukup pekat untuk dibaca; Glass Clear melangkah lebih jauh dan terlihat lebih bagus, dengan harga teks aplikasi yang menggambar di balik papan ketik ikut menembus. Sand adalah tema terang yang hangat, Deep tema gelap yang tenang, dan E-Ink akhirnya punya versi malam — jadi peralihan otomatis tak lagi menyodorkan papan ketik putih setelah gelap.</string>
     <string name="apptour62__split_eyebrow">Baru: papan ketik terbelah</string>
     <string name="apptour62__split_title">Dua ibu jari, tanpa merenggang</string>
     <string name="apptour62__split_body">Aksi cepat baru, di samping mode satu tangan dan mengambang, menarik baris-barisnya hingga terpisah agar tiap ibu jari tetap di separuhnya. Semua tata letak terbelah, bukan hanya QWERTY, karena garis belahnya dihitung dari lebar tombol alih-alih ditulis di tiap tata letak. Dan dalam mode lanskap, aplikasi kini tetap terlihat selama ada ruang untuk keduanya.</string>
@@ -2139,7 +2140,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour62__gestures_body">Tahan tombol simbol, geser ke karakter yang kamu mau, lalu lepas: karakternya masuk dan huruf-hurufnya sudah kembali, tanpa berpindah bolak-balik. Mengusap ke atas pada bilah spasi kini mencapai baris di atasnya, bukan cuma kata sebelumnya. Dan jarak antartombol bisa diatur dalam rentang yang benar-benar terlihat.</string>
     <string name="apptour62__export_eyebrow">Baru: dikte sebagai berkas</string>
     <string name="apptour62__export_title">Setiap dikte ke folder pilihanmu</string>
-    <string name="apptour62__export_body">Pilih satu folder sekali saja dan setiap dikte yang selesai juga ditulis ke sana sebagai berkas teks biasa, pada saat ia selesai. Apa pun yang mengawasi folder itu — aplikasi catatan, alat sinkronisasi, cadanganmu — mendapat teksmu tanpa Dictate perlu belajar bahasanya.</string>
+    <string name="apptour62__export_body">Pilih satu folder sekali saja dan setiap dikte yang selesai juga ditulis ke sana sebagai berkas teks biasa, pada saat ia selesai. Apa pun yang mengawasi folder itu — aplikasi catatan, alat sinkronisasi, cadanganmu — mendapat teksmu tanpa Babblesmith perlu belajar bahasanya.</string>
     <string name="apptour62__more_eyebrow">Selain itu</string>
     <string name="apptour62__more_title">Banyak hal kecil</string>
     <string name="apptour62__more_body">Saran kini melihat dua kata sebelum kursor dalam setiap bahasa, bukan hanya bahasa Inggris. Cadangan bisa dibuat tanpa kunci API-mu, sehingga aman diteruskan. Model transkripsi milik Azure kini terjangkau, memilih model untuk penggunaan luring kini sekaligus beralih ke mesin luring, dan setiap permintaan punya tenggat yang sepadan dengan penantiannya. Dikte muncul di riwayat begitu dikirim, impor menyebutkan sedang di langkah mana dan bisa dibatalkan, dan teks lebih andal mendarat di aplikasi yang dulu rewel soal itu.</string>
@@ -2147,12 +2148,12 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour62__outro_title">Papan ketik yang sama, lebih banyak miliknya jadi milikmu</string>
     <string name="apptour62__outro_body">Tidak ada yang berubah dari cara kamu mendikte — kunci sendiri, server sendiri, atau model di perangkat. Semua panduan bisa kamu buka lagi di Setelan › Tentang.</string>
     <string name="apptour63__cta_try">Coba</string>
-    <string name="apptour63__intro_eyebrow">Dictate 6.3</string>
+    <string name="apptour63__intro_eyebrow">Version 6.3</string>
     <string name="apptour63__intro_title">Lebih banyak papan ketik, tanpa meninggalkannya</string>
     <string name="apptour63__intro_body">Arahkan kamera ke teks cetak dan teksnya mendarat di kolom. Kursor, seleksi, dan papan klip akhirnya berbagi satu panel. Setiap tombol Smartbar bisa membawa aksi kedua lewat tekan lama. Dan dikte luring akhirnya punya model yang benar-benar muat di ponsel.</string>
     <string name="apptour63__scan_eyebrow">Baru: pindai teks</string>
     <string name="apptour63__scan_title">Teks cetak langsung ke kolom</string>
-    <string name="apptour63__scan_body">IBAN dari surat, nomor seri dari kardus, alamat dari paket: arahkan kamera dan teksnya muncul di tempat kamu sedang mengetik, bukan diketik ulang. Pengenalan berlangsung di perangkat ini — tidak ada yang diunggah dan tidak ada penyedia yang terlibat. Dictate juga tidak pernah meminta izin kamera: foto diambil oleh kamera sistem dan hanya gambar itu yang dikembalikan, lalu dihapus begitu selesai dibaca.</string>
+    <string name="apptour63__scan_body">IBAN dari surat, nomor seri dari kardus, alamat dari paket: arahkan kamera dan teksnya muncul di tempat kamu sedang mengetik, bukan diketik ulang. Pengenalan berlangsung di perangkat ini — tidak ada yang diunggah dan tidak ada penyedia yang terlibat. Babblesmith juga tidak pernah meminta izin kamera: foto diambil oleh kamera sistem dan hanya gambar itu yang dikembalikan, lalu dihapus begitu selesai dibaca.</string>
     <string name="apptour63__editing_eyebrow">Baru: panel pengeditan</string>
     <string name="apptour63__editing_title">Kursor, seleksi, dan papan klip di satu tempat</string>
     <string name="apptour63__editing_body">Semuanya sudah ada, tersebar di sebelas tombol yang harus kamu ketahui dulu. Sekarang jadi satu panel: berpindah per karakter, kata, atau baris, menyeleksi, menyalin, menempel, membatalkan. Tombol yang ditahan akan mengulang, bukan menuntut sebelas ketukan. Dan papan angka kini bisa dipanggil secara tegas, bukan hanya ditemukan lewat gestur yang tak pernah ada yang menetapkannya.</string>
@@ -2173,7 +2174,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour63__outro_body">Tidak ada yang berubah dari cara kamu mendikte — kunci sendiri, server sendiri, atau model di perangkat. Semua panduan bisa kamu buka lagi di Setelan › Tentang.</string>
     <string name="apptour64__cta_languages">Pilih bahasa</string>
     <string name="apptour64__cta_providers">Lihat penyedia</string>
-    <string name="apptour64__intro_eyebrow">Dictate 6.4</string>
+    <string name="apptour64__intro_eyebrow">Version 6.4</string>
     <string name="apptour64__intro_title">Diterjemahkan di ponsel, simbol pilihanmu sendiri</string>
     <string name="apptour64__intro_body">Ketik dalam satu bahasa dan kolomnya terisi dalam bahasa lain, diterjemahkan di perangkat ini. Kedua halaman simbol kini bisa berisi tombol pilihanmu. Ada juga penyedia baru dan model luring yang jauh lebih baik, satu kata yang mengubah dikte menjadi instruksi, serta tinjauan privasi dan keamanan untuk seluruh aplikasi.</string>
     <string name="apptour64__translate_eyebrow">Baru: terjemahan</string>
@@ -2190,7 +2191,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="apptour64__command_body">Pilih sebuah kata di Penyusunan ulang — misalnya “Jarvis”. Dikte yang diawali kata itu dijalankan sebagai perintah suara: pada teks yang dipilih, atau sebagai pertanyaan jika tidak ada yang dipilih. Hanya kata pertama yang dihitung, jadi kalimat yang sekadar menyebutnya tetap ditulis seperti biasa. Prompt otomatis kini juga bekerja sebagaimana mestinya: selalu mendapat dikte yang menjadi bahannya, dan prompt yang hanya berisi [teks dalam kurung siku] ditambahkan ke akhir apa adanya, bukan dikirim ke model.</string>
     <string name="apptour64__privacy_eyebrow">Privasi dan keamanan</string>
     <string name="apptour64__privacy_title">Seluruh aplikasi, diperiksa</string>
-    <string name="apptour64__privacy_body">Setiap bagian Dictate ditinjau dari sisi privasi dan keamanan, dan apa yang ditemukan sudah diperbaiki. Dikte ke kolom kata sandi atau PIN tidak masuk riwayat, kini juga lewat tombol mengambang. Cadangan cloud Android hanya membawa kunci API-mu dalam keadaan terenkripsi end-to-end. Dan “Percayai sertifikat pengguna” kini diatur per akun penyedia, bukan untuk semuanya sekaligus.</string>
+    <string name="apptour64__privacy_body">Setiap bagian Babblesmith ditinjau dari sisi privasi dan keamanan, dan apa yang ditemukan sudah diperbaiki. Dikte ke kolom kata sandi atau PIN tidak masuk riwayat, kini juga lewat tombol mengambang. Cadangan cloud Android hanya membawa kunci API-mu dalam keadaan terenkripsi end-to-end. Dan “Percayai sertifikat pengguna” kini diatur per akun penyedia, bukan untuk semuanya sekaligus.</string>
     <string name="apptour64__more_eyebrow">Selain itu</string>
     <string name="apptour64__more_title">Semua hal lain di 6.4</string>
     <string name="apptour64__more_body">Perubahan yang lebih kecil, untuk yang ingin tahu detailnya. Lewati saja kalau tidak.</string>
@@ -2317,9 +2318,9 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="quick_action__ime_ui_mode_sticker">Stiker</string>
     <string name="quick_action__ime_ui_mode_sticker__tooltip">Sisipkan stiker milikmu sendiri</string>
     <string name="prefs__media__sticker_add">Tambah stiker</string>
-    <string name="prefs__media__sticker_add__summary">Salin gambar ke folder. Kamu juga bisa membagikan gambar ke Dictate dari aplikasi mana pun.</string>
+    <string name="prefs__media__sticker_add__summary">Salin gambar ke folder. Kamu juga bisa membagikan gambar ke Babblesmith dari aplikasi mana pun.</string>
     <string name="prefs__media__sticker_import_whatsapp">Ambil dari WhatsApp</string>
-    <string name="prefs__media__sticker_import_whatsapp__summary">Membuka pemilih berkas di folder stiker WhatsApp. Papan ketik seperti milik Samsung menyimpan stikernya di tempat yang tidak boleh dibaca aplikasi lain — bagikan yang itu ke Dictate.</string>
+    <string name="prefs__media__sticker_import_whatsapp__summary">Membuka pemilih berkas di folder stiker WhatsApp. Papan ketik seperti milik Samsung menyimpan stikernya di tempat yang tidak boleh dibaca aplikasi lain — bagikan yang itu ke Babblesmith.</string>
     <string name="sticker__import_share_label">Simpan sebagai stiker</string>
     <string name="sticker__import_added">{n} ditambahkan</string>
     <string name="sticker__import_duplicate">{n} sudah ada</string>
@@ -2343,7 +2344,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="sticker__source_downloads">Unduhan</string>
     <string name="sticker__source_pictures">Gambar</string>
     <string name="sticker__source_dcim">Kamera</string>
-    <string name="sticker__source_hint">Ini titik awal, bukan jaminan — kalau foldernya tidak ada, pemilih terbuka seperti biasa. Aplikasi yang menyimpan stikernya sendiri, seperti papan ketik Samsung, hanya bisa dibagikan ke Dictate.</string>
+    <string name="sticker__source_hint">Ini titik awal, bukan jaminan — kalau foldernya tidak ada, pemilih terbuka seperti biasa. Aplikasi yang menyimpan stikernya sendiri, seperti papan ketik Samsung, hanya bisa dibagikan ke Babblesmith.</string>
     <string name="sticker__import_progress">Menyalin {done} dari {total}</string>
     <string name="sticker__import_cancel">Ketuk untuk berhenti. Yang sudah tersalin tetap ada.</string>
     <string name="sticker__refused_declares_nothing">Aplikasi ini tidak menerima gambar dari papan ketik — disalin ke papan klip, tekan lama untuk menempel</string>

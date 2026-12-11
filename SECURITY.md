@@ -1,3 +1,4 @@
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 # Security Policy
 
 Dictate is a keyboard. It sees everything you type, it holds the API keys you give it, and — if

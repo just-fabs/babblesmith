@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Babblesmith</string>
     <string name="key__phone_pause" comment="Label for the Pause key in the telephone keyboard layout">Pause</string>
@@ -315,16 +316,16 @@
     <string name="backup_and_restore__back_up__destination_file_sys">Lokalt filsystem</string>
     <string name="backup_and_restore__restore__title">Gjenopprett data</string>
     <!-- Crash Dialog strings -->
-    <string name="crash_dialog__title" comment="Title of crash dialog">Dictate feilmeldingsrapporter</string>
-    <string name="crash_dialog__description" comment="Description of crash dialog">Beklager ulempen, men Dictate har krasjet på grunn av en uventet feil.</string>
+    <string name="crash_dialog__title" comment="Title of crash dialog">Babblesmith feilmeldingsrapporter</string>
+    <string name="crash_dialog__description" comment="Description of crash dialog">Beklager ulempen, men Babblesmith har krasjet på grunn av en uventet feil.</string>
     <string name="crash_dialog__copy_to_clipboard" comment="Label of Copy to clipboard button in crash dialog">Kopier til systemutklippstavlen</string>
     <string name="crash_dialog__copy_to_clipboard_success" comment="Label of Copy to clipboard success message in crash dialog">Kopiert til systemutklippstavlen</string>
     <string name="crash_dialog__copy_to_clipboard_failure" comment="Label of Copy to clipboard failure message in crash dialog">Kan ikke kopiere til systemutklippstavlen: Utklippstavlebehandler ikke funnet</string>
     <string name="crash_dialog__close" comment="Label of Close button in crash dialog">Lukk</string>
-    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Dictate feilmeldingsrapporter</string>
-    <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Dictate har sluttet å fungere…</string>
+    <string name="crash_notification_channel__title" comment="Title of crash notification channel">Babblesmith feilmeldingsrapporter</string>
+    <string name="crash_once_notification__title" comment="Title of the notification for a single crash">Babblesmith har sluttet å fungere…</string>
     <string name="crash_once_notification__body" comment="Body of the notification for a single crash">Klikk for å se feilmeldingsdetaljer</string>
-    <string name="crash_multiple_notification__title" comment="Title of the notification for consecutive crashes">Dictate virker å stoppe å fungere gjentatte ganger…</string>
+    <string name="crash_multiple_notification__title" comment="Title of the notification for consecutive crashes">Babblesmith virker å stoppe å fungere gjentatte ganger…</string>
     <string name="crash_multiple_notification__body" comment="Body of the notification for consecutive crashes">Faller tilbake til forrige tastatur for å stoppe uendelig krasjloop. Klikk for å vise feilmeldingsdetaljer</string>
     <!-- Clipboard strings -->
     <string name="clipboard__header_title">Utklippstavle</string>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by just-fabs (Babblesmith), 2026 -->
 <!--
   Android 12+ reads these rules and ignores backup_rules.xml (#383). Until now it was pointed at
   backup_rules.xml itself, whose <full-backup-content> root is the wrong format here.

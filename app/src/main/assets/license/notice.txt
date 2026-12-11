@@ -31,9 +31,6 @@ Changes made by just-fabs (Babblesmith) in 2026, relative to Dictate Keyboard
     is available from the git history of this repository
     (git diff --name-only 7f0dd8b HEAD).
 
-This product (Babblesmith) was modified by Fabian Schmidt (just-fabs) in 2026:
-removed Dictate Cloud, renamed.
-
 ================================================================================
 FlorisBoard
 ================================================================================
