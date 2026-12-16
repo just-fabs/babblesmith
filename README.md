@@ -23,40 +23,11 @@ more speech engines, in the cloud or on your phone.
 
 ---
 
-## 🎬 See it in action
+## 🎬 Speak, and it's typed
 
-<table>
-  <tr>
-    <td width="330" align="center">
-      <img src="img/dictate_demo.gif" alt="Babblesmith in action" width="300">
-    </td>
-    <td valign="middle">
-      <h3>Speak, and it's typed.</h3>
-      Tap the mic, talk naturally, and watch clean, punctuated text land in <b>any</b> app —
-      in real time. Prefer keys? Glide-type with word suggestions and autocorrect. Need it
-      more formal, translated or summarised? Hand it to an AI rewording prompt.
-    </td>
-  </tr>
-</table>
-
-<br>
-
-## 📸 Screenshots
-
-<table>
-  <tr>
-    <td><img src="img/banner_01_en-EN.png" width="175" alt="Dictating into a note: the keyboard shows the running recording time"></td>
-    <td><img src="img/banner_02_en-EN.png" width="175" alt="The dictated paragraph in the note, punctuated automatically"></td>
-    <td><img src="img/banner_07_en-EN.png" width="175" alt="The floating dictation button recording in a note, above the keyboard"></td>
-    <td><img src="img/banner_04_en-EN.png" width="175" alt="The AI prompts panel, with the paragraph translated into French"></td>
-  </tr>
-  <tr>
-    <td><img src="img/banner_03_en-EN.png" width="175" alt="The AI providers screen, with one provider for transcription and another for rewording"></td>
-    <td><img src="img/banner_05_en-EN.png" width="175" alt="Editing a custom rewording prompt"></td>
-    <td><img src="img/banner_06_en-EN.png" width="175" alt="The keyboard in light mode, with its tool panel: clipboard, emoji, floating button, one-handed mode"></td>
-    <td><img src="img/banner_08_en-EN.png" width="175" alt="Dictating on a Wear OS watch"></td>
-  </tr>
-</table>
+Tap the mic, talk naturally, and watch clean, punctuated text land in **any** app —
+in real time. Prefer keys? Glide-type with word suggestions and autocorrect. Need it
+more formal, translated or summarised? Hand it to an AI rewording prompt.
 
 <br>
 
