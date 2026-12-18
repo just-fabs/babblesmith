@@ -72,6 +72,87 @@ object AutoCommitGate {
      */
     const val MIN_FREQ = 170
 
+    // --- How frequent a correction must be: by kind of slip, length and lead (E13 Fix C) --------------
+    //
+    // A flat 170 left 91 % of the German dictionary (58,600 of 64,500 words) permanently out of reach of
+    // the silent swap: `zuruckgebracht` stayed as typed although `zurückgebracht` (167) was the only sensible
+    // reading. The floor guards against rewriting an intended word the dictionary lacks into a *different*
+    // one, so what matters is how likely that is for the kind of reading that produced the answer. Measured
+    // by `GermanAutocorrectEvalTest` (BALANCED, one rule loosened at a time, rare answers allowed down to
+    // 128; "right" is the mean of the seven classes drawn uniformly, so mostly rare words; "replaced" the
+    // correctly typed words held out of the dictionary, uniform and frequency-weighted):
+    //
+    // ```
+    //                                                      right   replaced (uniform / frequent)
+    // flat 170 (before)                                     7.1 %     5.5 %    27.0 %
+    // umlaut/ß restoration, only spelling, 7+ letters      19.2 %     5.8 %    27.2 %
+    // tap reading, 11+ letters, lead 4, one key            16.6 %     5.9 %    27.0 %
+    // two swapped letters, 8+ letters                      17.1 %     5.6 %    27.0 %
+    // all three (shipped)                                  38.7 %     6.2 %    27.2 %
+    // … and a dropped letter, 10+ letters, no runner-up    43.2 %     6.4 %    27.2 %
+    // … and a doubled letter, 8+ letters, any lead         49.8 %    18.5 %    28.8 %
+    // everything from the first letter, every lead         88.8 %    26.7 %    34.3 %
+    // ```
+    //
+    // A doubled letter is why those two stay out: a correctly typed word with a double letter that the
+    // dictionary lacks is one tap from a rarer word that has only one (227 of the 317 held-out words
+    // replaced at the loosest setting were of this kind). A dropped letter would be affordable (+4.5 points
+    // right for +0.2 replaced), but the target needs no more and the reserve to the limit of 8 % is worth
+    // more. Both are offered in the strip, as before. Short words keep 170: every look-alike is a candidate.
+
+    /** Lowest floor the dictionary has (its scale is 128..255). */
+    private const val RARE_FLOOR = 128
+
+    /**
+     * A rare answer read from the taps: this many letters, a lead over the runner-up of at least… and the
+     * excess cost of one neighbouring key at most ([ONE_SLIP_MAX_COST]). The last because a long German word
+     * the English dictionary lacks, typed squarely, has no runner-up either: `multinationale` read as
+     * `multinationals` (1.57) is no slip. With the cap the English evaluation's "correct word broken" stays
+     * at 0.47 / 1.86 % (BALANCED / AGGRESSIVE); without it one word more was replaced (0.53 / 1.93 %).
+     */
+    private const val RARE_TAP_LETTERS = 11
+    private const val RARE_TAP_MARGIN = 4.0
+
+    /** A rare answer for two swapped letters: no touch cost says anything, so only the length. */
+    private const val RARE_SWAP_LETTERS = 8
+
+    /** A rare umlaut/ß restoration: it must be the only spelling the dictionary knows, and this long. */
+    private const val RARE_RESTORATION_LETTERS = 7
+
+    /**
+     * The frequency a correction of the touch decoder needs to be swapped in silently. The ONE place this
+     * is decided: the provider, [AutoCommitDecision], the evaluations and the learner's evaluation all ask
+     * here.
+     *
+     * @param letters letters typed.
+     * @param margin score lead of the correction over the runner-up (positive infinity: none); null when
+     *   no touch reading spoke (a hardware keyboard), which keeps [MIN_FREQ].
+     * @param topCost excess tap distance of the reading, null for a dropped, doubled or swapped letter.
+     * @param kind what the reading explains the typed word with (read only when [topCost] is null).
+     */
+    fun minFreq(letters: Int, margin: Double?, topCost: Float?, kind: SlipKind, strength: AutoCorrectStrength): Int {
+        if (strength == AutoCorrectStrength.CAUTIOUS || margin == null) return MIN_FREQ
+        val rare = if (topCost != null) {
+            letters >= RARE_TAP_LETTERS && margin >= RARE_TAP_MARGIN && topCost <= ONE_SLIP_MAX_COST
+        } else {
+            kind == SlipKind.LETTERS_SWAPPED && letters >= RARE_SWAP_LETTERS
+        }
+        return if (rare) RARE_FLOOR else MIN_FREQ
+    }
+
+    /** [minFreq] applied: is [freq] enough for a silent swap. */
+    fun frequentEnough(freq: Int, letters: Int, margin: Double?, topCost: Float?, kind: SlipKind, strength: AutoCorrectStrength): Boolean =
+        freq >= minFreq(letters, margin, topCost, kind, strength)
+
+    /**
+     * The floor of the umlaut/ß restoration (`zuruckgebracht` → `zurückgebracht`), which has no touch
+     * reading and has never depended on the user's level: it claims the slot on all three.
+     *
+     * @param onlyVariant the dictionary knows exactly one spelling of the typed letters.
+     */
+    fun minFreqForRestoration(letters: Int, onlyVariant: Boolean): Int =
+        if (onlyVariant && letters >= RARE_RESTORATION_LETTERS) RARE_FLOOR else MIN_FREQ
+
     /**
      * Excess tap distance per tap (key-width²) a correction may cost and still be swapped in silently
      * on the plain per-letter budget (see [allows] for what each level adds on top).

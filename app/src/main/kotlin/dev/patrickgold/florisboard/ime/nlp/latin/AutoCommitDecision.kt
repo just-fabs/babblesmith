@@ -73,11 +73,21 @@ object AutoCommitDecision {
      * @param personalFixesEmpty nothing of the user's own already took the slot (two bold candidates
      *   would be a lie about which one Space is going to take).
      * @param freq its dictionary frequency, 128..255.
+     * @param tapCount letters typed.
+     * @param margin score lead over the runner-up (positive infinity without one); null when no touch
+     *   reading spoke.
+     * @param topTouchCost, topKind as for [allowsSilentSwap].
      */
     fun isEligible(
         allowSilentSwap: Boolean,
         isLeadCorrection: Boolean,
         personalFixesEmpty: Boolean,
         freq: Int,
-    ): Boolean = allowSilentSwap && isLeadCorrection && personalFixesEmpty && freq >= AutoCommitGate.MIN_FREQ
+        tapCount: Int,
+        margin: Double?,
+        topTouchCost: Float?,
+        topKind: SlipKind,
+        strength: AutoCorrectStrength,
+    ): Boolean = allowSilentSwap && isLeadCorrection && personalFixesEmpty &&
+        AutoCommitGate.frequentEnough(freq, tapCount, margin, topTouchCost, topKind, strength)
 }

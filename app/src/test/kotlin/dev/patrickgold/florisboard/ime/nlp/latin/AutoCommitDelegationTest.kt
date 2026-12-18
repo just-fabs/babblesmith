@@ -58,8 +58,9 @@ class AutoCommitDelegationTest {
             "tapCount = word.length",
             "hadCandidatesBefore = hadCandidatesBefore",
             "distance1Empty = distance1Empty",
-            "prefs.correction.autoCorrectStrength.get()",
+            "strength = autoCorrectStrength",
         )) assertTrue(call.contains(argument), "allowsSilentSwap must be given `$argument`:\n$call")
+        assertTrue(source.contains("val autoCorrectStrength = prefs.correction.autoCorrectStrength.get()"), "the level is the user's")
         assertTrue(call.contains("topMargin = touchCorrections?.topMargin"), "the margin comes from the touch reading")
         assertTrue(call.contains("topKind = touchCorrections?.topKind"), "the kind of slip comes from the touch reading")
         assertTrue(call.contains("leadFreq ="), "the frequency of the lead correction is passed")
@@ -74,6 +75,11 @@ class AutoCommitDelegationTest {
             "isLeadCorrection = correction == lead",
             "personalFixesEmpty = personalFixes.isEmpty()",
             "freq = freq",
+            "tapCount = word.length",
+            "margin = touchCorrections?.topMargin",
+            "topTouchCost = topTouchCost",
+            "topKind = touchCorrections?.topKind",
+            "strength = autoCorrectStrength",
         )) assertTrue(call.contains(argument), "isEligible must be given `$argument`:\n$call")
     }
 

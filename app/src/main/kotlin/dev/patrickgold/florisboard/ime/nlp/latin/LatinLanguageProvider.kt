@@ -1547,7 +1547,8 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                             // Auto-swap only the top variant of a NON-word; a validly typed word stays the
                             // user's choice and the variant is merely offered.
                             isEligibleForAutoCommit =
-                                i == 0 && autoCorrectOn && !typedIsWord && f >= AUTOCORRECT_MIN_FREQ,
+                                i == 0 && autoCorrectOn && !typedIsWord &&
+                                    f >= AutoCommitGate.minFreqForRestoration(word.length, ranked.size == 1),
                             sourceProvider = this,
                         ),
                     )
@@ -2098,6 +2099,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
             val slotClaimed = out.values.any { it.isEligibleForAutoCommit }
             // The rule itself lives in [AutoCommitDecision] (pure Kotlin, so the German eval measures this very
             // code and not a copy of it); here only the inputs are collected.
+            val autoCorrectStrength = prefs.correction.autoCorrectStrength.get()
             val allowAutoCommit = AutoCommitDecision.allowsSilentSwap(
                 autoCorrectOn = autoCorrectOn,
                 slotClaimed = slotClaimed,
@@ -2109,7 +2111,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                 topKind = touchCorrections?.topKind ?: SlipKind.NEIGHBOUR_KEYS,
                 hadCandidatesBefore = hadCandidatesBefore,
                 distance1Empty = distance1Empty,
-                strength = prefs.correction.autoCorrectStrength.get(),
+                strength = autoCorrectStrength,
             )
             // Keep the exact typed word tappable, left-most, to bypass the auto-correction (issue #150) —
             // and also when nothing will be auto-committed but the word is clearly finished rather than
@@ -2157,6 +2159,11 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                             isLeadCorrection = correction == lead,
                             personalFixesEmpty = personalFixes.isEmpty(),
                             freq = freq,
+                            tapCount = word.length,
+                            margin = touchCorrections?.topMargin,
+                            topTouchCost = topTouchCost,
+                            topKind = touchCorrections?.topKind ?: SlipKind.NEIGHBOUR_KEYS,
+                            strength = autoCorrectStrength,
                         ),
                         sourceProvider = this,
                     ),

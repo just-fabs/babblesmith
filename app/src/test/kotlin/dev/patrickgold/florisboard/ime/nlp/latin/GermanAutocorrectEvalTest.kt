@@ -498,8 +498,8 @@ class GermanAutocorrectEvalTest {
     private fun row(r: Report, cls: String, weighting: String, strength: AutoCorrectStrength): Row =
         r.rows.single { it.cls.startsWith(cls) && it.weighting == weighting && it.strength == strength }
 
-    private fun mean(r: Report, strength: AutoCorrectStrength, pick: (Row) -> Double): Double =
-        r.rows.filter { it.group == "muss korrigiert werden" && it.weighting == "häufig" && it.strength == strength }
+    private fun mean(r: Report, strength: AutoCorrectStrength, weighting: String = "häufig", pick: (Row) -> Double): Double =
+        r.rows.filter { it.group == "muss korrigiert werden" && it.weighting == weighting && it.strength == strength }
             .map(pick).average()
 
     /**
@@ -508,21 +508,26 @@ class GermanAutocorrectEvalTest {
      * measured value for that reason — and still well on the other side of what the earlier states
      * measured (the two left-hand columns), so that going back turns them red.
      *
-     * | band (BALANCED, frequency-weighted)  | before E13 | after Fix A | measured | band    |
-     * |--------------------------------------|-----------:|------------:|---------:|--------:|
-     * | 1 neighbour key, right               |     47.3 % |      70.1 % |   63.8 % | ≥ 59 %  |
-     * | 1 neighbour key, 3-letter words      |      0.0 % |      77.8 % |   71.5 % | ≥ 50 %  |
-     * | 2 neighbour keys, right              |      8.3 % |      26.9 % |   27.2 % | ≥ 15 %  |
-     * | letter left out, right               |     42.4 % |      42.4 % |   52.1 % | ≥ 48 %  |
-     * | swap, right                          |     39.3 % |      41.2 % |   77.5 % | ≥ 45 %  |
-     * | letter doubled, right                |     80.9 % |      80.9 % |   79.6 % | ≥ 75 %  |
-     * | mean of 7 classes, right             |     53.9 % |      60.1 % |   65.6 % | ≥ 60 %  |
-     * | 1 neighbour key, wrong word          |      1.9 % |       0.8 % |    1.0 % | ≤  5 %  |
-     * | 2 neighbour keys, wrong word         |      5.2 % |       7.7 % |    7.4 % | ≤ 10 %  |
-     * | letter left out, wrong word          |     13.3 % |      14.4 % |    2.0 % | ≤  7 %  |
-     * | swap, wrong word                     |     12.3 % |      12.0 % |    0.6 % | ≤  7 %  |
-     * | letter doubled, wrong word           |      3.7 % |       2.0 % |    1.0 % | ≤  5 %  |
-     * | mean of 7 classes, wrong word        |      5.5 % |       5.5 % |    2.0 % | ≤  6 %  |
+     * | band (BALANCED, Seed A)                  | before E13 | after A | after B | measured | band    |
+     * |------------------------------------------|-----------:|--------:|--------:|---------:|--------:|
+     * | 1 neighbour key, right                   |     47.3 % |  70.1 % |  63.8 % |   66.4 % | ≥ 59 %  |
+     * | 1 neighbour key, 3-letter words          |      0.0 % |  77.8 % |  71.5 % |   71.5 % | ≥ 50 %  |
+     * | 2 neighbour keys, right                  |      8.3 % |  26.9 % |  27.2 % |   27.2 % | ≥ 15 %  |
+     * | letter left out, right                   |     42.4 % |  42.4 % |  52.1 % |   52.1 % | ≥ 48 %  |
+     * | swap, right                              |     39.3 % |  41.2 % |  77.5 % |   88.0 % | ≥ 45 %  |
+     * | letter doubled, right                    |     80.9 % |  80.9 % |  79.6 % |   79.6 % | ≥ 75 %  |
+     * | umlaut/ß, right (frequent)               |     75.7 % |  75.7 % |  75.7 % |   96.6 % | ≥ 85 %  |
+     * | mean of 7 classes, right (frequent)      |     53.9 % |  60.1 % |  65.6 % |   71.2 % | ≥ 68 %  |
+     * | mean of 7 classes, right (uniform)       |      6.9 % |       – |   7.1 % |   38.7 % | ≥ 20 %  |
+     * | 1 neighbour key, wrong word              |      1.9 % |   0.8 % |   1.0 % |    1.0 % | ≤  5 %  |
+     * | 2 neighbour keys, wrong word             |      5.2 % |   7.7 % |   7.4 % |    7.4 % | ≤ 10 %  |
+     * | letter left out, wrong word              |     13.3 % |  14.4 % |   2.0 % |    2.0 % | ≤  7 %  |
+     * | swap, wrong word                         |     12.3 % |  12.0 % |   0.6 % |    0.6 % | ≤  7 %  |
+     * | letter doubled, wrong word               |      3.7 % |   2.0 % |   1.0 % |    1.0 % | ≤  5 %  |
+     * | mean of 7 classes, wrong word (frequent) |      5.5 % |   5.5 % |   2.0 % |    2.0 % | ≤ 3,5 % |
+     * | mean of 7 classes, wrong word (uniform)  |      1.6 % |       – |   0.7 % |    0.7 % | ≤  3 %  |
+     *
+     * "–": the uniform rows were not measured after Fix A alone.
      *
      * The bands are the lead's targets (left out ≥ 50 / ≤ 7, swap ≥ 45 / ≤ 7, mean wrong ≤ 3.5) where the
      * measured value leaves four points of room, and otherwise the measured value minus that room.
@@ -531,7 +536,15 @@ class GermanAutocorrectEvalTest {
      * and its wrong word ≤ 2 would leave 1.0 points of room, the band is 5 %. Mean wrong ≤ 3.5 likewise
      * has 1.5 points of room, the band is 6 %. 80.7 % for the doubled letter was within reach, with
      * 30.3 % of the held-out words replaced (limit 30): damage comes first. Seed B (control) measures
-     * left out 53.4 / 1.4, swap 77.8 / 0.1, doubled 79.9 / 0.6, hold-out (frequent) 28.1 %.
+     * left out 53.4 / 1.4, swap 77.8 / 0.1, doubled 79.9 / 0.6, hold-out (frequent) 28.1 % (after B).
+     *
+     * Fix C: the bands are the lead's targets (uniform mean right ≥ 20, wrong ≤ 3.0, frequent mean wrong
+     * ≤ 3.5, umlaut/ß ≥ 85). ABWEICHUNG vom Auftrag: the frequent mean right wanted "after B + 5" = 70.6 %
+     * with four points of reserve; measured is 71.2 % (Seed B 71.0 %), reserve 0.6, band 68 %. More was
+     * within reach with the umlaut restoration from 6 letters (71.4 %, measured on Seed A) and cost the
+     * other way: hold-out (frequent) 27.6 % on Seed A and 29.4 % on Seed B against the limit of 30. Damage
+     * comes first. Seed B (control, after C): mean right 71.0 / 38.9 (frequent / uniform), wrong 1.8 / 0.5,
+     * hold-out 28.6 % (frequent) and 6.0 % (uniform).
      *
      * Damage (a correctly typed word replaced) is held to the limits the lead set, which are hard: the
      * dictionary's own words 0 % at every level; BALANCED hold-out (uniform) ≤ 8 %, hold-out (frequent)
@@ -564,7 +577,16 @@ class GermanAutocorrectEvalTest {
         band(doubled.pct(doubled.b) <= 5.0, "$label: Buchstabe doppelt falsches Wort ${doubled.pct(doubled.b)} % > 5 %")
         band(pct(one) { it.b } <= 5.0, "$label: 1 Nachbartaste falsches Wort ${pct(one) { it.b }} % > 5 %")
         band(pct(two) { it.b } <= 10.0, "$label: 2 Nachbartasten falsches Wort ${pct(two) { it.b }} % > 10 %")
-        band(meanWrong <= 6.0, "$label: Mittel falsches Wort $meanWrong % > 6 %")
+        band(meanWrong <= 3.5, "$label: Mittel falsches Wort $meanWrong % > 3,5 %")
+
+        // Fix C: rare words (uniform draw) and the umlaut class.
+        val meanRightUniform = mean(r, b, "gleichverteilt") { it.pct(it.a) }
+        val meanWrongUniform = mean(r, b, "gleichverteilt") { it.pct(it.b) }
+        val umlaut = row(r, "Umlaut/ß", "häufig", b)
+        band(meanRightUniform >= 20.0, "$label: Mittel richtig, gleichverteilt $meanRightUniform % < 20 %")
+        band(meanWrongUniform <= 3.0, "$label: Mittel falsches Wort, gleichverteilt $meanWrongUniform % > 3 %")
+        band(meanRight >= 68.0, "$label: Mittel richtig, häufig $meanRight % < 68 %")
+        band(umlaut.pct(umlaut.a) >= 85.0, "$label: Umlaut/ß richtig, häufig ${umlaut.pct(umlaut.a)} % < 85 %")
 
         fun keep(prefix: String, weighting: String, strength: AutoCorrectStrength) = row(r, prefix, weighting, strength)
         for (s in STRENGTHS) {

@@ -167,13 +167,78 @@ class AutoCommitGateTest {
         assertFalse(edit(SlipKind.LETTER_MISSING, 9.0, hadCand = true, s = cautious))
     }
 
+    private fun eligible(
+        swap: Boolean = true, lead: Boolean = true, personalEmpty: Boolean = true, freq: Int,
+        taps: Int = 5, margin: Double? = 0.0, cost: Float? = 1.0f, kind: SlipKind = SlipKind.NEIGHBOUR_KEYS,
+        s: AutoCorrectStrength = balanced,
+    ) = AutoCommitDecision.isEligible(swap, lead, personalEmpty, freq, taps, margin, cost, kind, s)
+
     @Test
     fun onlyTheLeadCorrectionOfSufficientFrequencyWithNothingPersonalCarriesTheSwap() {
-        assertTrue(AutoCommitDecision.isEligible(true, true, true, AutoCommitGate.MIN_FREQ))
-        assertFalse(AutoCommitDecision.isEligible(false, true, true, 255))
-        assertFalse(AutoCommitDecision.isEligible(true, false, true, 255))
-        assertFalse(AutoCommitDecision.isEligible(true, true, false, 255))
-        assertFalse(AutoCommitDecision.isEligible(true, true, true, AutoCommitGate.MIN_FREQ - 1))
+        assertTrue(eligible(freq = AutoCommitGate.MIN_FREQ))
+        assertFalse(eligible(swap = false, freq = 255))
+        assertFalse(eligible(lead = false, freq = 255))
+        assertFalse(eligible(personalEmpty = false, freq = 255))
+        assertFalse(eligible(freq = AutoCommitGate.MIN_FREQ - 1))
         assertEquals(170, AutoCommitGate.MIN_FREQ)
+    }
+
+    // --- The frequency floor by kind, length and lead (E13 Fix C) --------------------------------------
+
+    private val swapped = SlipKind.LETTERS_SWAPPED
+    private val tapKind = SlipKind.NEIGHBOUR_KEYS
+
+    @Test
+    fun aLongWordReadFromTheTapsWithAClearLeadMayBeRare() {
+        assertEquals(128, AutoCommitGate.minFreq(11, 4.0, 1.0f, tapKind, balanced))
+        assertEquals(128, AutoCommitGate.minFreq(14, inf, 0.2f, tapKind, balanced), "no runner-up at all")
+        assertTrue(eligible(freq = 128, taps = 14, margin = 5.0))
+        assertEquals(128, AutoCommitGate.minFreq(11, 4.0, 1.0f, tapKind, aggressive))
+        assertEquals(170, AutoCommitGate.minFreq(14, inf, 1.57f, tapKind, balanced), "more than one neighbouring key")
+    }
+
+    @Test
+    fun twoSwappedLettersNeedOnlyTheLength() {
+        assertEquals(128, AutoCommitGate.minFreq(8, 0.5, null, swapped, balanced))
+        assertEquals(170, AutoCommitGate.minFreq(7, 9.0, null, swapped, balanced))
+        assertTrue(eligible(freq = 128, taps = 15, margin = 1.0, cost = null, kind = swapped))
+    }
+
+    @Test
+    fun aDroppedOrDoubledLetterKeepsTheOldFloorHoweverLong() {
+        for (kind in listOf(SlipKind.LETTER_MISSING, SlipKind.LETTER_DOUBLED)) {
+            assertEquals(170, AutoCommitGate.minFreq(16, inf, null, kind, balanced), "$kind")
+            assertFalse(eligible(freq = 169, taps = 16, margin = inf, cost = null, kind = kind), "$kind")
+        }
+    }
+
+    @Test
+    fun aShortWordAnUnclearLeadOrNoTouchReadingKeepsTheOldFloor() {
+        assertEquals(170, AutoCommitGate.minFreq(10, 9.0, 1.0f, tapKind, balanced), "ten letters: not yet long")
+        assertEquals(170, AutoCommitGate.minFreq(14, 3.9, 1.0f, tapKind, balanced), "a runner-up almost as good")
+        assertEquals(170, AutoCommitGate.minFreq(3, inf, 1.0f, tapKind, balanced))
+        assertEquals(170, AutoCommitGate.minFreq(14, null, null, swapped, balanced), "no touch reading: nothing weighed")
+        assertFalse(eligible(freq = 169, taps = 5, margin = 9.0))
+    }
+
+    @Test
+    fun cautiousKeepsTheOldFloorAndTheLevelsAreOrdered() {
+        assertEquals(170, AutoCommitGate.minFreq(20, inf, 0.1f, tapKind, cautious))
+        for (letters in 1..16) for (margin in listOf(null, 0.0, 1.0, 4.0, inf)) for (cost in listOf(null, 0.3f, 1.0f)) {
+            for (kind in SlipKind.entries) {
+                val c = AutoCommitGate.minFreq(letters, margin, cost, kind, cautious)
+                val b = AutoCommitGate.minFreq(letters, margin, cost, kind, balanced)
+                val a = AutoCommitGate.minFreq(letters, margin, cost, kind, aggressive)
+                assertTrue(c >= b && b >= a, "CAUTIOUS $c ≥ BALANCED $b ≥ AGGRESSIVE $a at $letters/$margin/$cost/$kind")
+            }
+        }
+    }
+
+    @Test
+    fun theRestorationTakesARareSpellingOnlyWhenItIsTheOnlyOneAndLong() {
+        assertEquals(128, AutoCommitGate.minFreqForRestoration(14, onlyVariant = true))
+        assertEquals(128, AutoCommitGate.minFreqForRestoration(7, onlyVariant = true))
+        assertEquals(170, AutoCommitGate.minFreqForRestoration(6, onlyVariant = true), "fur → für is short")
+        assertEquals(170, AutoCommitGate.minFreqForRestoration(14, onlyVariant = false), "two spellings compete")
     }
 }

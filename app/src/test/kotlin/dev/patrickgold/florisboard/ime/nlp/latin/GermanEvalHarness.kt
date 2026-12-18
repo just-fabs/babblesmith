@@ -227,11 +227,14 @@ internal class GermanEvalPending(
 ) {
     enum class Route { KNOWN, RESTORATION, GATE, CLASSIC_LENGTH_CHANGE, CLASSIC_STRING, NO_READING }
 
+    private fun touchMarginOrNull(): Double? = if (touchReadingPresent) topMargin else null
+
     /** Why [committed] is null although a fix was found, in the vocabulary of `suggest()`. */
     fun whyNot(strength: AutoCorrectStrength): String = when {
         known -> "Wort bekannt"
         top == null -> "kein Kandidat gefunden"
-        topFreq < AutoCommitGate.MIN_FREQ -> "Kandidat seltener als MIN_FREQ ${AutoCommitGate.MIN_FREQ} (nur Vorschlag)"
+        !AutoCommitGate.frequentEnough(topFreq, tapCount, touchMarginOrNull(), topTouchCost, topKind, strength) ->
+            "Kandidat seltener als die Schwelle (AutoCommitGate.minFreq, nur Vorschlag)"
         route == Route.GATE -> "Tap-Kosten über dem Budget der Stufe (AutoCommitGate)"
         route == Route.CLASSIC_LENGTH_CHANGE -> "Länge geändert + Tippfehler ist Wortanfang (hadCandidatesBefore)"
         route == Route.CLASSIC_STRING -> "ohne Beam: Wortanfang (hadCandidatesBefore) oder Abstand 2"
@@ -254,6 +257,7 @@ internal class GermanEvalPending(
         )
         val eligible = AutoCommitDecision.isEligible(
             allowSilentSwap = allow, isLeadCorrection = true, personalFixesEmpty = true, freq = topFreq,
+            tapCount = tapCount, margin = touchMarginOrNull(), topTouchCost = topTouchCost, topKind = topKind, strength = strength,
         )
         return if (eligible) l else null
     }
@@ -302,7 +306,9 @@ internal object GermanEvalDecision {
                 val ranked = variants.sortedByDescending { (_, f, _) -> ln((f + 1).toDouble()) }
                 ranked.forEachIndexed { i, (_, f, canonical) ->
                     offered.add(canonical)
-                    if (i == 0 && !typedIsWord && f >= AutoCommitGate.MIN_FREQ) restoration = canonical
+                    if (i == 0 && !typedIsWord && f >= AutoCommitGate.minFreqForRestoration(typed.length, ranked.size == 1)) {
+                        restoration = canonical
+                    }
                 }
             }
         }
@@ -314,7 +320,7 @@ internal object GermanEvalDecision {
                 route = if (restoration != null) GermanEvalPending.Route.RESTORATION else GermanEvalPending.Route.KNOWN,
                 topTouchCost = null, tapCount = typed.length, touchReadingPresent = false,
                 hadCandidatesBefore = false, distance1Empty = false,
-            )
+                )
         }
 
         // Ordinary prefix completions of the typed word: any dictionary word that starts with it.
