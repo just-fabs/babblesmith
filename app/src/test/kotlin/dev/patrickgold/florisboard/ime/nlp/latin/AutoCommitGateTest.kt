@@ -97,12 +97,13 @@ class AutoCommitGateTest {
         tapCount: Int = 3,
         leadFreq: Int = 255,
         topMargin: Double = 3.0,
+        topKind: SlipKind = SlipKind.NEIGHBOUR_KEYS,
         hadCandidatesBefore: Boolean = false,
         distance1Empty: Boolean = false,
         strength: AutoCorrectStrength = balanced,
     ) = AutoCommitDecision.allowsSilentSwap(
         autoCorrectOn, slotClaimed, touchReadingPresent, topTouchCost, tapCount, leadFreq, topMargin,
-        hadCandidatesBefore, distance1Empty, strength,
+        topKind, hadCandidatesBefore, distance1Empty, strength,
     )
 
     @Test
@@ -119,14 +120,51 @@ class AutoCommitGateTest {
     }
 
     @Test
-    fun withoutTapCostTheClassicRulesApply() {
-        // A dropped or doubled letter: the beam spoke, but not about the cost.
-        assertTrue(decision(topTouchCost = null, hadCandidatesBefore = false))
-        assertFalse(decision(topTouchCost = null, hadCandidatesBefore = true))
-        // No touch reading at all: string reading only.
+    fun withoutTapCostTheLeadOfTheAnswerDecides() {
+        // A dropped letter: the beam spoke, but not about the cost. The lead decides, not whether the typed
+        // word begins another one (`nich` begins `nicht`).
+        val missing = SlipKind.LETTER_MISSING
+        assertTrue(decision(topTouchCost = null, topKind = missing, topMargin = 0.85, hadCandidatesBefore = true))
+        assertFalse(decision(topTouchCost = null, topKind = missing, topMargin = 0.8, hadCandidatesBefore = true))
+        assertTrue(decision(topTouchCost = null, topKind = missing, topMargin = 1.0, hadCandidatesBefore = false))
+        assertFalse(decision(topTouchCost = null, topKind = missing, topMargin = 0.5, hadCandidatesBefore = false))
+        // Nothing weighed against the answer (no runner-up) and the typed word begins a real one: no evidence.
+        assertFalse(decision(topTouchCost = null, topKind = missing, topMargin = Double.POSITIVE_INFINITY, hadCandidatesBefore = true))
+        assertTrue(decision(topTouchCost = null, topKind = missing, topMargin = Double.POSITIVE_INFINITY, hadCandidatesBefore = false))
+        // No touch reading at all: string reading only, the classic rule.
         assertTrue(decision(touchReadingPresent = false, topTouchCost = null))
         assertFalse(decision(touchReadingPresent = false, topTouchCost = null, distance1Empty = true))
         assertFalse(decision(touchReadingPresent = false, topTouchCost = null, hadCandidatesBefore = true))
+    }
+
+    private fun edit(kind: SlipKind, margin: Double, taps: Int = 5, hadCand: Boolean = true, s: AutoCorrectStrength = balanced) =
+        AutoCommitGate.allowsEdit(kind, taps, margin, hadCand, s)
+
+    @Test
+    fun eachKindOfSlipNeedsItsOwnLeadAtBalanced() {
+        assertTrue(edit(SlipKind.LETTER_MISSING, 0.85)); assertFalse(edit(SlipKind.LETTER_MISSING, 0.84))
+        assertTrue(edit(SlipKind.LETTER_DOUBLED, 1.5)); assertFalse(edit(SlipKind.LETTER_DOUBLED, 1.49))
+        assertTrue(edit(SlipKind.LETTERS_SWAPPED, 2.0)); assertFalse(edit(SlipKind.LETTERS_SWAPPED, 1.99))
+        // Typed word begins nothing: a lead of one is enough for all three.
+        for (k in listOf(SlipKind.LETTER_DOUBLED, SlipKind.LETTERS_SWAPPED)) {
+            assertTrue(edit(k, 1.0, hadCand = false), "$k"); assertFalse(edit(k, 0.99, hadCand = false), "$k")
+        }
+        assertTrue(edit(SlipKind.LETTER_MISSING, 0.85, hadCand = false))
+        // A doubled letter in a three-letter typo would leave a two-letter word.
+        assertFalse(edit(SlipKind.LETTER_DOUBLED, 9.0, taps = 3, hadCand = false))
+        // A neighbouring-key reading has a tap cost and is none of this gate's business.
+        assertFalse(edit(SlipKind.NEIGHBOUR_KEYS, 99.0))
+    }
+
+    @Test
+    fun editLevelsAreOrdered() {
+        for (k in SlipKind.entries) for (had in listOf(false, true)) for (taps in 3..6) for (m in listOf(0.0, 0.5, 1.0, 1.5, 2.0, 3.0, Double.POSITIVE_INFINITY)) {
+            val c = edit(k, m, taps, had, cautious); val b = edit(k, m, taps, had, balanced); val a = edit(k, m, taps, had, aggressive)
+            assertTrue(!c || b, "cautious ⊆ balanced: $k/$taps/$m/$had"); assertTrue(!b || a, "balanced ⊆ aggressive: $k/$taps/$m/$had")
+        }
+        assertTrue(edit(SlipKind.LETTER_MISSING, 0.0, hadCand = false, s = aggressive), "AGGRESSIVE keeps the plain rule")
+        assertFalse(edit(SlipKind.LETTER_MISSING, 1.9, hadCand = false, s = cautious))
+        assertFalse(edit(SlipKind.LETTER_MISSING, 9.0, hadCand = true, s = cautious))
     }
 
     @Test

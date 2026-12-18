@@ -61,6 +61,7 @@ class AutoCommitDelegationTest {
             "prefs.correction.autoCorrectStrength.get()",
         )) assertTrue(call.contains(argument), "allowsSilentSwap must be given `$argument`:\n$call")
         assertTrue(call.contains("topMargin = touchCorrections?.topMargin"), "the margin comes from the touch reading")
+        assertTrue(call.contains("topKind = touchCorrections?.topKind"), "the kind of slip comes from the touch reading")
         assertTrue(call.contains("leadFreq ="), "the frequency of the lead correction is passed")
         assertTrue(source.contains("val allowAutoCommit = AutoCommitDecision.allowsSilentSwap("), "allowAutoCommit is that call, nothing else")
     }

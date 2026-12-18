@@ -1111,6 +1111,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
             words = reading.words.map { index.canonical[it] ?: it },
             topCost = reading.topCost,
             topMargin = reading.topMargin,
+            topKind = reading.topKind,
         )
     }
 
@@ -2105,6 +2106,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                 tapCount = word.length,
                 leadFreq = corrections.firstOrNull()?.let { index.freq[index.fold(it)] } ?: 0,
                 topMargin = touchCorrections?.topMargin ?: Double.POSITIVE_INFINITY,
+                topKind = touchCorrections?.topKind ?: SlipKind.NEIGHBOUR_KEYS,
                 hadCandidatesBefore = hadCandidatesBefore,
                 distance1Empty = distance1Empty,
                 strength = prefs.correction.autoCorrectStrength.get(),

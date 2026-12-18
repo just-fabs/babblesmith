@@ -223,6 +223,7 @@ internal class GermanEvalPending(
     val top: String? = null,
     val topFreq: Int = 0,
     val topMargin: Double = Double.POSITIVE_INFINITY,
+    val topKind: SlipKind = SlipKind.NEIGHBOUR_KEYS,
 ) {
     enum class Route { KNOWN, RESTORATION, GATE, CLASSIC_LENGTH_CHANGE, CLASSIC_STRING, NO_READING }
 
@@ -247,6 +248,7 @@ internal class GermanEvalPending(
         val allow = AutoCommitDecision.allowsSilentSwap(
             autoCorrectOn = true, slotClaimed = false, touchReadingPresent = touchReadingPresent,
             topTouchCost = topTouchCost, tapCount = tapCount, leadFreq = topFreq, topMargin = topMargin,
+            topKind = topKind,
             hadCandidatesBefore = hadCandidatesBefore,
             distance1Empty = distance1Empty, strength = strength,
         )
@@ -324,7 +326,7 @@ internal object GermanEvalDecision {
             points = taps, typed = typed, folded = folded, freq = d.freq, alphabet = d.alphabet,
             prefixIndex = d.prefix, layout = GermanEvalKeyboard.layout,
             maxCount = CorrectionReaders.MAX_CORRECTIONS, contextScore = ctx,
-        )?.let { r -> CorrectionReaders.TouchReading(r.words.map { d.canonical[it] ?: it }, r.topCost, r.topMargin) }
+        )?.let { r -> CorrectionReaders.TouchReading(r.words.map { d.canonical[it] ?: it }, r.topCost, r.topMargin, r.topKind) }
         val stringReading = CorrectionReaders.byString(
             folded = folded, freq = d.freq, alphabet = d.alphabet, prefixIndex = d.prefix,
             sqDistance = GermanEvalKeyboard.sqDistance, contextScore = ctx, allowDistance2 = touchReading == null,
@@ -365,6 +367,7 @@ internal object GermanEvalDecision {
             hadCandidatesBefore = hadCandidatesBefore, distance1Empty = distance1Empty,
             top = corrections.firstOrNull(), topFreq = corrections.firstOrNull()?.let { d.freq[it.lowercase()] } ?: 0,
             topMargin = touchReading?.topMargin ?: Double.POSITIVE_INFINITY,
+            topKind = touchReading?.topKind ?: SlipKind.NEIGHBOUR_KEYS,
         )
     }
 }

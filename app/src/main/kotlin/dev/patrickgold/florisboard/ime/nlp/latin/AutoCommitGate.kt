@@ -161,4 +161,72 @@ object AutoCommitGate {
         return strength == AutoCorrectStrength.AGGRESSIVE &&
             totalCost <= budgetPerTap(AutoCorrectStrength.AGGRESSIVE) * tapCount
     }
+
+    // --- A letter left out, typed twice or swapped (E13 Fix B) -----------------------------------------
+    //
+    // These words carry no tap cost (no tap is "wrong", they are all on the key that was aimed at), so
+    // the distance gate above cannot judge them. What does separate a slip from a correctly typed word
+    // the dictionary lacks is again how far the answer's score lies above the runner-up's. Measured on
+    // the German evaluation (BALANCED, frequency-weighted): a lead of 0.85 for a left-out letter, 1.5 for a
+    // doubled one and 2 for a swap fixes 52.1 / 79.6 / 77.5 % of them with 2.0 / 1.0 / 0.6 % a wrong word,
+    // and replaces 27.1 % of the held-out frequent words (limit 30). Looser leads buy little and cost the
+    // hold-out dearly: 1.0 for the doubled letter (with the left-out one at 0.75) gave 31.3 % against 28.1 %.
+
+    /** Lead over the runner-up that a dropped letter needs (the most look-alikes of the three). */
+    private const val MISSING_MARGIN = 0.85
+
+    /** Lead a doubled letter needs. */
+    private const val DOUBLED_MARGIN = 1.5
+
+    /** Lead a swap needs; two letters moved is a bigger claim than one. */
+    private const val SWAPPED_MARGIN = 2.0
+
+    /**
+     * Lead that suffices when the typed word is not the beginning of any dictionary word (`daas`, not
+     * `nich`): then nothing else can be meant by unfinished typing. Without this a word with no prefix
+     * would have to meet the kind's own lead.
+     */
+    private const val NO_PREFIX_MARGIN = 1.0
+
+    /** Lead CAUTIOUS asks of the same words, which it takes only when the typed word begins no other. */
+    private const val CAUTIOUS_EDIT_MARGIN = 2.0
+
+    /** A word typed with a doubled letter has at least this many taps (`aab` for `ab` is no word). */
+    private const val DOUBLED_MIN_TAPS = 4
+
+    /**
+     * True when a correction that is no neighbouring-key reading — [kind] is a left-out letter, a doubled
+     * one or a swap — may be swapped in silently.
+     *
+     *  - CAUTIOUS: only when [hadCandidatesBefore] is false (what the plain rule always asked), and with a
+     *    lead of [CAUTIOUS_EDIT_MARGIN].
+     *  - BALANCED: the lead of its kind, or [NO_PREFIX_MARGIN] when [hadCandidatesBefore] is false. This
+     *    is what lets `nich` become `nicht`: it begins `nicht`, and the old rule never looked at the lead.
+     *  - AGGRESSIVE: BALANCED, or whatever the plain rule took (typed word begins nothing).
+     *
+     * @param margin score lead of the correction over the runner-up; positive infinity without one.
+     */
+    fun allowsEdit(
+        kind: SlipKind,
+        tapCount: Int,
+        margin: Double,
+        hadCandidatesBefore: Boolean,
+        strength: AutoCorrectStrength,
+    ): Boolean {
+        if (kind == SlipKind.NEIGHBOUR_KEYS) return false
+        // A doubled letter in a three-letter typo would leave a two-letter word; only AGGRESSIVE (the plain
+        // rule below) takes that.
+        if (kind == SlipKind.LETTER_DOUBLED && tapCount < DOUBLED_MIN_TAPS && strength != AutoCorrectStrength.AGGRESSIVE) return false
+        if (strength == AutoCorrectStrength.CAUTIOUS) return !hadCandidatesBefore && margin >= CAUTIOUS_EDIT_MARGIN
+        if (strength == AutoCorrectStrength.AGGRESSIVE && !hadCandidatesBefore) return true
+        if (!hadCandidatesBefore && margin >= NO_PREFIX_MARGIN) return true
+        // No runner-up means nothing was weighed against the answer; for a typed word that begins a real
+        // word (`Telegram` for `Telegramm`) that is no evidence of a slip.
+        if (hadCandidatesBefore && margin == Double.POSITIVE_INFINITY) return false
+        return margin >= when (kind) {
+            SlipKind.LETTER_MISSING -> MISSING_MARGIN
+            SlipKind.LETTER_DOUBLED -> DOUBLED_MARGIN
+            else -> SWAPPED_MARGIN
+        }
+    }
 }

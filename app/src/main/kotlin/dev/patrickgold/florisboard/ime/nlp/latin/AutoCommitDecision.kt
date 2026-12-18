@@ -34,7 +34,9 @@ object AutoCommitDecision {
      * @param tapCount letters typed, one tap each.
      * @param leadFreq dictionary frequency of the first correction (0 when there is none).
      * @param topMargin score lead of the touch reading's winner over its runner-up (positive infinity
-     *   without one); read only when [topTouchCost] is not null.
+     *   without one).
+     * @param topKind what the touch reading's winner explains the typed word with (a neighbouring key, a
+     *   letter left out or doubled, two swapped); read only when [topTouchCost] is null.
      * @param hadCandidatesBefore the typed word is the beginning of some dictionary word.
      * @param distance1Empty the string reading found nothing at edit distance 1.
      */
@@ -46,6 +48,7 @@ object AutoCommitDecision {
         tapCount: Int,
         leadFreq: Int,
         topMargin: Double,
+        topKind: SlipKind,
         hadCandidatesBefore: Boolean,
         distance1Empty: Boolean,
         strength: AutoCorrectStrength,
@@ -55,9 +58,10 @@ object AutoCommitDecision {
         // typo prefixed some dictionary word — while a bare "a correction exists" rule would rewrite 30 %
         // of correctly typed names.
         topTouchCost != null -> AutoCommitGate.allows(topTouchCost, tapCount, leadFreq, topMargin, strength)
-        // A dropped or doubled letter: the beam cannot see it and the taps say nothing either way, so
-        // keep the conservative classic rule.
-        touchReadingPresent -> !hadCandidatesBefore
+        // A dropped, doubled or swapped letter: the beam cannot see it, the taps say nothing either way.
+        // Judged by how clearly the answer leads (AutoCommitGate.allowsEdit), and no longer by whether the
+        // typed word happens to begin another one (`nich` begins `nicht`).
+        touchReadingPresent -> AutoCommitGate.allowsEdit(topKind, tapCount, topMargin, hadCandidatesBefore, strength)
         else -> !hadCandidatesBefore && !distance1Empty
     }
 
