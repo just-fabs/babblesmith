@@ -215,6 +215,8 @@ tasks.withType<Test> {
     // machine it surfaces as an OutOfMemoryError, on a roomier one as a test worker that never
     // finishes shutting down (issue #331).
     maxHeapSize = "2g"
+    // Opt-in control seed of GermanAutocorrectEvalTest: `./gradlew ... -DgermanEval.seedB=true`.
+    System.getProperty("germanEval.seedB")?.let { systemProperty("germanEval.seedB", it) }
     useJUnitPlatform()
 }
 

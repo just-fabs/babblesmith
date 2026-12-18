@@ -12,6 +12,21 @@ package dev.patrickgold.florisboard.ime.nlp.latin
 
 import kotlin.math.ln
 
+/** What the winner of a [CorrectionReaders.TouchReading] explains the typed word with. */
+enum class SlipKind {
+    /** Same length, read from the taps (a neighbouring key); it has a tap cost. */
+    NEIGHBOUR_KEYS,
+
+    /** A letter was left out: the word is longer than what was typed. */
+    LETTER_MISSING,
+
+    /** A letter was typed twice: the word is shorter than what was typed. */
+    LETTER_DOUBLED,
+
+    /** Two adjacent letters came out the wrong way round. */
+    LETTERS_SWAPPED,
+}
+
 /**
  * The two ways a word the dictionary does not know is read back into words it does.
  *
@@ -38,8 +53,20 @@ internal object CorrectionReaders {
     private const val LENGTH_DIFF_PENALTY = -0.7 // flat log-penalty for insert/delete candidates
     private const val TRANSPOSE_PENALTY = -0.3   // adjacent-swap typo; cost independent of key distance
 
-    /** Flat cost for a candidate of a different length (a dropped or doubled letter) on the touch path. */
-    private const val TOUCH_LENGTH_PENALTY = -5.0
+    /**
+     * Flat costs, on the scale of [TouchScoring.score] (nats; one neighbouring key costs about 2.5), of the
+     * slips the beam cannot see because they leave every tap dead-centre on the key it was aimed at.
+     * Measured with `GermanAutocorrectEvalTest` (E13 Fix B). The flat -5.0 for any change of length
+     * (two whole keys) let a word of the same length one key away beat the intended one: `nich` read
+     * `mich`, `daas` read `dass`, and a swap (`hire` for `hier`) was not read at all.
+     *
+     * A letter left out is the commonest of the three and has the most look-alikes, a doubled one is
+     * rarer than a swap and gets the strictest price: -3.5 keeps the neighbour-key classes where they
+     * were while the doubled letter still finds its word.
+     */
+    private const val TOUCH_MISSING_PENALTY = -2.5
+    private const val TOUCH_DOUBLED_PENALTY = -3.5
+    private const val TOUCH_TRANSPOSE_PENALTY = -2.0
 
     /** How many words the beam returns before scoring. */
     const val BEAM_CANDIDATES = 12
@@ -55,16 +82,21 @@ internal object CorrectionReaders {
      *
      * [topCost] is the winning candidate's excess tap distance, or null when it came from edit distance and
      * there is therefore no positional evidence either way (a dropped or doubled letter).
+     *
+     * [topMargin] is how far the winner's score lies above the runner-up's (log-probability units, see
+     * [TouchScoring.score]); positive infinity when there is no runner-up. A big margin means the taps and
+     * the dictionary agree on one word, a small one that several words explain the taps about equally well.
      */
-    class TouchReading(val words: List<String>, val topCost: Float?)
+    class TouchReading(val words: List<String>, val topCost: Float?, val topMargin: Double, val topKind: SlipKind)
 
     /**
-     * Corrections decoded from where the fingers landed, as folded dictionary keys — or null when the beam
-     * finds nothing at all.
+     * Corrections decoded from where the fingers landed, as folded dictionary keys — or null when neither
+     * the beam nor the single edits find a word.
      *
      * The beam contributes same-length candidates; a dropped or doubled letter changes the length and
-     * cannot come out of it, so those still come from [EditDistance.edits1] and are scored with a flat
-     * penalty. Both are then ranked on one scale: linear log-frequency prior, minus the excess tap
+     * a swap puts both taps on the wrong key, so those still come from [EditDistance.edits1] and are
+     * scored with a flat penalty each (an empty beam does not stop them: `icht` has no beam reading, and
+     * `nicht` is one letter away). All are then ranked on one scale: linear log-frequency prior, minus the excess tap
      * distance, plus the bigram context bonus.
      */
     fun byTouch(
@@ -85,8 +117,6 @@ internal object CorrectionReaders {
             layout = layout,
             maxResults = BEAM_CANDIDATES,
         )
-        if (beam.isEmpty()) return null
-
         val scored = HashMap<String, Double>(beam.size * 2)
         // Tap cost per beam candidate, kept so the caller can tell a near-boundary slip (trustworthy enough
         // to swap in silently) from a candidate a whole key away (offer it, but don't act on it).
@@ -96,15 +126,35 @@ internal object CorrectionReaders {
             scored[candidate.word] = TouchScoring.score(f, candidate.cost, contextScore(candidate.word))
             costs[candidate.word] = candidate.cost
         }
-        // Length-changing slips (a letter dropped or typed twice) are invisible to the beam.
+        // Slips the beam cannot see: a letter dropped or typed twice (another length) and two letters
+        // swapped (both taps dead-centre, so the swapped word costs the beam two whole keys). They compete
+        // on the same scale; where the beam knew the word too, the better of the two scores counts, and
+        // the word then no longer has a tap cost to be judged by.
         for (edit in EditDistance.edits1(folded, alphabet)) {
-            if (edit.length == folded.length) continue
+            val penalty = when {
+                edit.length > folded.length -> TOUCH_MISSING_PENALTY
+                edit.length < folded.length -> TOUCH_DOUBLED_PENALTY
+                isAdjacentTransposition(folded, edit) -> TOUCH_TRANSPOSE_PENALTY
+                else -> continue
+            }
             val f = freq[edit] ?: continue
-            scored.putIfAbsent(edit, TouchScoring.lmPrior(f) + TOUCH_LENGTH_PENALTY + contextScore(edit))
+            val score = TouchScoring.lmPrior(f) + penalty + contextScore(edit)
+            if (score > (scored[edit] ?: Double.NEGATIVE_INFINITY)) {
+                scored[edit] = score
+                costs.remove(edit)
+            }
         }
         if (scored.isEmpty()) return null
         val ranked = scored.entries.sortedByDescending { it.value }.take(maxCount)
-        return TouchReading(words = ranked.map { it.key }, topCost = costs[ranked.first().key])
+        val margin = if (ranked.size > 1) ranked[0].value - ranked[1].value else Double.POSITIVE_INFINITY
+        val winner = ranked.first().key
+        val kind = when {
+            costs.containsKey(winner) -> SlipKind.NEIGHBOUR_KEYS
+            winner.length > folded.length -> SlipKind.LETTER_MISSING
+            winner.length < folded.length -> SlipKind.LETTER_DOUBLED
+            else -> SlipKind.LETTERS_SWAPPED
+        }
+        return TouchReading(words = ranked.map { it.key }, topCost = costs[winner], topMargin = margin, topKind = kind)
     }
 
     /** How many of a prefix reading's most frequent words are considered as completions of it. */

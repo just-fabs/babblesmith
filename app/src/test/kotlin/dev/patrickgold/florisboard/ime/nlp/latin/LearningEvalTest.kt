@@ -202,8 +202,8 @@ class LearningEvalTest {
                         "auto-commit budget · $strength" to Rule { case ->
                             val d = case.decision
                             d == null || d.word.equals(case.typed, ignoreCase = true) ||
-                                d.freq < AutoCommitGate.MIN_FREQ ||
-                                !AutoCommitGate.allows(d.cost, case.typed.length, strength)
+                                !AutoCommitGate.frequentEnough(d.freq, case.typed.length, d.margin, d.cost, SlipKind.NEIGHBOUR_KEYS, strength) ||
+                                !AutoCommitGate.allows(d.cost, case.typed.length, d.freq, d.margin, strength)
                         },
                     )
                 }
