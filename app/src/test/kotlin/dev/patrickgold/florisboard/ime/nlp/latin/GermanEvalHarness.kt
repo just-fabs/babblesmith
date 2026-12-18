@@ -17,10 +17,11 @@ import kotlin.random.Random
 /**
  * Scaffolding for [GermanAutocorrectEvalTest]: a German QWERTZ keyboard, the shipped `de.json` as the
  * provider's folded index, the ways a finger goes wrong, and [decide] — the decision `suggest()` takes
- * for an unknown word, assembled from the shipping parts.
+ * for an unknown word, assembled from the shipping parts (the silent-swap rule itself is
+ * [AutoCommitDecision], called by `suggest()` as well).
  *
  * What is the product's own code here: [TouchBeamDecoder], [TouchScoring], [CorrectionReaders]
- * (byTouch, byString, merge, completions, withCompletions), [AutoCommitGate], [LatinLanguageProvider
+ * (byTouch, byString, merge, completions, withCompletions), [AutoCommitDecision], [LatinLanguageProvider
  * .isDictionaryJudgeable] and — through reflection on an instance allocated without a constructor —
  * the provider's private `germanSpellingVariants`. What is *not* the product's code is the glue that
  * `suggest()` writes inline around those calls (see [decide]); `LatinLanguageProvider` itself needs an
@@ -214,11 +215,14 @@ internal class GermanEvalPending(
     val route: Route,
     val topTouchCost: Float?,
     val tapCount: Int,
-    /** `hadCandidatesBefore`-style gate result for the two classic routes. */
-    val classicAllows: Boolean,
+    /** Inputs of [AutoCommitDecision.allowsSilentSwap] that do not depend on the strictness level. */
+    val touchReadingPresent: Boolean,
+    val hadCandidatesBefore: Boolean,
+    val distance1Empty: Boolean,
     /** `corrections.first()` before the frequency floor, and its dictionary frequency. */
     val top: String? = null,
     val topFreq: Int = 0,
+    val topMargin: Double = Double.POSITIVE_INFINITY,
 ) {
     enum class Route { KNOWN, RESTORATION, GATE, CLASSIC_LENGTH_CHANGE, CLASSIC_STRING, NO_READING }
 
@@ -239,12 +243,17 @@ internal class GermanEvalPending(
         if (restoration != null) return restoration
         if (known) return null
         val l = lead ?: return null
-        val allowed = when (route) {
-            Route.GATE -> AutoCommitGate.allows(topTouchCost!!, tapCount, strength)
-            Route.CLASSIC_LENGTH_CHANGE, Route.CLASSIC_STRING -> classicAllows
-            else -> false
-        }
-        return if (allowed) l else null
+        // The product's own decision (the same two calls `suggest()` makes), not a copy of it.
+        val allow = AutoCommitDecision.allowsSilentSwap(
+            autoCorrectOn = true, slotClaimed = false, touchReadingPresent = touchReadingPresent,
+            topTouchCost = topTouchCost, tapCount = tapCount, leadFreq = topFreq, topMargin = topMargin,
+            hadCandidatesBefore = hadCandidatesBefore,
+            distance1Empty = distance1Empty, strength = strength,
+        )
+        val eligible = AutoCommitDecision.isEligible(
+            allowSilentSwap = allow, isLeadCorrection = true, personalFixesEmpty = true, freq = topFreq,
+        )
+        return if (eligible) l else null
     }
 }
 
@@ -301,7 +310,8 @@ internal object GermanEvalDecision {
             return GermanEvalPending(
                 known = typedIsWord, restoration = restoration, lead = null, offered = offered.toList(),
                 route = if (restoration != null) GermanEvalPending.Route.RESTORATION else GermanEvalPending.Route.KNOWN,
-                topTouchCost = null, tapCount = typed.length, classicAllows = false,
+                topTouchCost = null, tapCount = typed.length, touchReadingPresent = false,
+                hadCandidatesBefore = false, distance1Empty = false,
             )
         }
 
@@ -314,7 +324,7 @@ internal object GermanEvalDecision {
             points = taps, typed = typed, folded = folded, freq = d.freq, alphabet = d.alphabet,
             prefixIndex = d.prefix, layout = GermanEvalKeyboard.layout,
             maxCount = CorrectionReaders.MAX_CORRECTIONS, contextScore = ctx,
-        )?.let { r -> CorrectionReaders.TouchReading(r.words.map { d.canonical[it] ?: it }, r.topCost) }
+        )?.let { r -> CorrectionReaders.TouchReading(r.words.map { d.canonical[it] ?: it }, r.topCost, r.topMargin) }
         val stringReading = CorrectionReaders.byString(
             folded = folded, freq = d.freq, alphabet = d.alphabet, prefixIndex = d.prefix,
             sqDistance = GermanEvalKeyboard.sqDistance, contextScore = ctx, allowDistance2 = touchReading == null,
@@ -347,16 +357,14 @@ internal object GermanEvalDecision {
             touchReading != null -> GermanEvalPending.Route.CLASSIC_LENGTH_CHANGE
             else -> GermanEvalPending.Route.CLASSIC_STRING
         }
-        val classicAllows = when {
-            touchReading != null && topTouchCost == null -> !hadCandidatesBefore
-            touchReading == null -> !hadCandidatesBefore && !stringReading.distance1Empty
-            else -> false
-        }
-        val lead = corrections.firstOrNull()?.takeIf { (d.freq[it.lowercase()] ?: 0) >= AutoCommitGate.MIN_FREQ }
+        val distance1Empty = stringReading.distance1Empty
+        val lead = corrections.firstOrNull()
         return GermanEvalPending(
             known = false, restoration = restoration, lead = lead, offered = offered.toList(),
-            route = route, topTouchCost = topTouchCost, tapCount = typed.length, classicAllows = classicAllows,
+            route = route, topTouchCost = topTouchCost, tapCount = typed.length, touchReadingPresent = touchReading != null,
+            hadCandidatesBefore = hadCandidatesBefore, distance1Empty = distance1Empty,
             top = corrections.firstOrNull(), topFreq = corrections.firstOrNull()?.let { d.freq[it.lowercase()] } ?: 0,
+            topMargin = touchReading?.topMargin ?: Double.POSITIVE_INFINITY,
         )
     }
 }

@@ -18,16 +18,25 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Measuring stand for the German autocorrect (E13): how often does it fix a typo, how often does it
- * replace a word that was fine — at each of the three strictness levels. It measures and prints; it does
- * not set limits on what it measures (the assertions below are plausibility checks only).
+ * Measuring stand **and guard** for the German autocorrect (E13): how often does it fix a typo, how often
+ * does it replace a word that was fine — at each of the three strictness levels. It prints the full
+ * tables and then holds the numbers to bands ([checkBands]); a change that makes the default level
+ * worse than the bands allow turns this test red.
+ *
+ * ### Seeds and run time
+ *
+ * One seed ([SEED_A]) runs in every suite run (about a minute on a Raspberry Pi 5). The second seed
+ * ([SEED_B]) only on request, as a control for how much the figures move with the draw: start Gradle with
+ * `-DgermanEval.seedB=true` (forwarded to the test JVM by `app/build.gradle.kts`) or set the environment
+ * variable `GERMAN_EVAL_SEED_B=1`. The bands leave room for that spread (up to 3.9 percentage points
+ * between two seeds on a single class).
  *
  * ### Real code, and what is not covered
  *
  * Everything that decides is the shipping code: [TouchBeamDecoder], [TouchScoring], [CorrectionReaders],
- * [AutoCommitGate], the provider's German restoration. The provider's `suggest()` cannot be called from a
- * JVM test (Android context), so [GermanEvalDecision.decide] repeats the few lines of glue it writes around
- * those calls. Not covered: bigram context (no previous word), the user and learned dictionary, a second
+ * [AutoCommitDecision] (the very object `suggest()` calls), the provider's German restoration. The
+ * provider's `suggest()` cannot be called from a JVM test (Android context), so
+ * [GermanEvalDecision.decide] repeats the few lines of glue it writes around those calls. Not covered: bigram context (no previous word), the user and learned dictionary, a second
  * keyboard language, the lowercase-noun capitalisation block, Space handling in the editor, real fingers.
  *
  * ### Populations
@@ -43,6 +52,10 @@ class GermanAutocorrectEvalTest {
     private companion object {
         const val SEED_A = 20261218L
         const val SEED_B = 20261219L
+
+        /** Whether the control seed was asked for (see the class comment). */
+        val WITH_SEED_B: Boolean =
+            System.getProperty("germanEval.seedB") == "true" || System.getenv("GERMAN_EVAL_SEED_B") == "1"
 
         /** Evaluated cases per must-fix class and weighting (cases that land on a real word do not count). */
         const val TARGET = 1000
@@ -432,50 +445,125 @@ class GermanAutocorrectEvalTest {
     // ── Hand checks ──────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Three cases worked out by hand from the gate's own arithmetic, then compared with what the stand
-     * says. A tap dead-centre on a horizontally adjacent key sits at squared distance 1.0 (key-width²)
-     * from the intended key, nearest key 0.0, so the excess cost of reading it as the neighbour is 1.0.
-     * The budget is `per-tap × letters`: CAUTIOUS 0.10, BALANCED 0.30, AGGRESSIVE 0.50.
+     * Cases worked out by hand, then compared with what the stand says. A tap dead-centre on a
+     * horizontally adjacent key sits at squared distance 1.0 (key-width²) from the intended key, nearest
+     * key 0.0, so the excess cost of reading it as the neighbour is 1.0.
+     *
+     * Before E13 the budget was `per-tap × letters` alone (CAUTIOUS 0.10, BALANCED 0.30, AGGRESSIVE 0.50),
+     * which refuses one slip in every three-letter word at BALANCED (1.0 > 0.9). The short words below are
+     * the commonest words of the language with one neighbouring key hit.
      */
     private fun handChecks(d: GermanEvalDict) {
         fun taps(typed: String) = GermanEvalKeyboard.tapsFor(typed.lowercase())
 
-        // 1. "Hsus" for "Haus": cost 1.0, four letters → budgets 0.4 / 1.2 / 2.0: only CAUTIOUS refuses.
+        // "Hsus" for "Haus": cost 1.0, four letters.
         val haus = GermanEvalDecision.decide("Hsus", taps("Hsus"), d)
-        // 2. "Tsg" for "Tag": cost 1.0, three letters → budgets 0.3 / 0.9 / 1.5: BALANCED just misses.
-        val tag = GermanEvalDecision.decide("Tsg", taps("Tsg"), d)
-        // 3. "Madchen": no tap evidence needed, the restoration runs first and wins at every level.
+        // "Madchen": no tap evidence needed, the restoration runs first and wins at every level.
         val maedchen = GermanEvalDecision.decide("Madchen", taps("Madchen"), d)
-        // 4. A word that is in the dictionary is never touched, whatever the level ("schon" is not "schön").
+        // A word that is in the dictionary is never touched, whatever the level ("schon" is not "schön").
         val schon = GermanEvalDecision.decide("schon", taps("schon"), d)
+        val short = listOf("Ixh" to "Ich", "Sue" to "Sie", "Dss" to "Das", "Ust" to "Ist", "Ubd" to "Und", "Wif" to "Wir")
+            .map { (typed, meant) -> Triple(typed, meant, GermanEvalDecision.decide(typed, taps(typed), d)) }
 
         println()
         println("=== Gegenprobe von Hand ===")
-        println("| getippt | gemeint | Kosten (Beam) | Buchstaben | CAUTIOUS | BALANCED | AGGRESSIVE |")
-        println("|---|---|---|---|---|---|---|")
-        for ((typed, meant, p) in listOf(
-            Triple("Hsus", "Haus", haus), Triple("Tsg", "Tag", tag),
-            Triple("Madchen", "Mädchen", maedchen), Triple("schon", "schon", schon),
-        )) {
+        println("| getippt | gemeint | Kosten (Beam) | Buchstaben | Vorsprung | CAUTIOUS | BALANCED | AGGRESSIVE |")
+        println("|---|---|---|---|---|---|---|---|")
+        for ((typed, meant, p) in listOf(Triple("Hsus", "Haus", haus), Triple("Madchen", "Mädchen", maedchen), Triple("schon", "schon", schon)) + short) {
             println(
-                "| $typed | $meant | ${p.topTouchCost} | ${p.tapCount} | " +
+                "| $typed | $meant | ${p.topTouchCost} | ${p.tapCount} | ${"%.1f".format(p.topMargin)} | " +
                     STRENGTHS.joinToString(" | ") { p.committed(it) ?: "—" } + " |",
             )
         }
 
         assertEquals(1.0f, haus.topTouchCost)
         assertEquals(null, haus.committed(AutoCorrectStrength.CAUTIOUS), "1.0 > 0.10 × 4")
-        assertEquals("Haus", haus.committed(AutoCorrectStrength.BALANCED), "1.0 ≤ 0.30 × 4")
         assertEquals("Haus", haus.committed(AutoCorrectStrength.AGGRESSIVE), "1.0 ≤ 0.50 × 4")
-
-        assertEquals(1.0f, tag.topTouchCost)
-        assertEquals(null, tag.committed(AutoCorrectStrength.CAUTIOUS), "1.0 > 0.10 × 3")
-        assertEquals(null, tag.committed(AutoCorrectStrength.BALANCED), "1.0 > 0.30 × 3 = 0.9")
-        assertEquals("Tag", tag.committed(AutoCorrectStrength.AGGRESSIVE), "1.0 ≤ 0.50 × 3")
-
         for (s in STRENGTHS) assertEquals("Mädchen", maedchen.committed(s), "restoration wins at $s")
         for (s in STRENGTHS) assertEquals(null, schon.committed(s), "a dictionary word is never replaced")
         assertTrue(schon.offered.any { it == "schön" }, "…but the umlaut form is offered")
+
+        // The point of the E13 budget: a short, very common word with one neighbouring key is fixed by
+        // the default level (0 of 6 before).
+        val fixed = short.filter { (_, meant, p) -> p.committed(DEFAULT_STRENGTH)?.lowercase() == meant.lowercase() }
+        assertTrue(fixed.size >= HAND_SHORT_MIN, "BALANCED must fix at least $HAND_SHORT_MIN of ${short.size} short words, fixed ${fixed.map { it.first }}")
+        for ((typed, _, p) in short) assertEquals(null, p.committed(AutoCorrectStrength.CAUTIOUS), "CAUTIOUS leaves $typed alone")
+    }
+
+    // ── Bands ────────────────────────────────────────────────────────────────────────────────────
+
+    /** The commonest-word cases of [handChecks] that the default level has to fix. */
+    private val HAND_SHORT_MIN = 4
+
+    private fun row(r: Report, cls: String, weighting: String, strength: AutoCorrectStrength): Row =
+        r.rows.single { it.cls.startsWith(cls) && it.weighting == weighting && it.strength == strength }
+
+    private fun mean(r: Report, strength: AutoCorrectStrength, pick: (Row) -> Double): Double =
+        r.rows.filter { it.group == "muss korrigiert werden" && it.weighting == "häufig" && it.strength == strength }
+            .map(pick).average()
+
+    /**
+     * The numbers the German autocorrect has to keep. Single classes (n = 1000 each) move by up to 3.9
+     * percentage points with the draw, the seven-class means by less; the bands sit well away from the
+     * measured value for that reason — and still well on the other side of what the state before the E13
+     * budget measured (see the right-hand column), so that going back turns them red.
+     *
+     * | band (BALANCED, frequency-weighted)          | before E13 | measured | band   |
+     * |----------------------------------------------|-----------:|---------:|-------:|
+     * | 1 neighbour key, right                        |     47.3 % |   70.1 % | ≥ 62 % |
+     * | 1 neighbour key, 3-letter words, right        |      0.0 % |   77.8 % | ≥ 50 % |
+     * | 2 neighbour keys, right                       |      8.3 % |   26.9 % | ≥ 15 % |
+     * | mean of 7 classes, right                      |     53.9 % |   60.1 % | ≥ 55 % |
+     * | 1 neighbour key, wrong word                   |      1.9 % |    0.8 % | ≤  5 % |
+     * | 2 neighbour keys, wrong word                  |      5.2 % |    7.7 % | ≤ 10 % |
+     * | mean of 7 classes, wrong word                 |      5.5 % |    5.5 % | ≤ 9.5 % |
+     *
+     * Damage (a correctly typed word replaced) is held to the limits the lead set, which are hard: the
+     * dictionary's own words 0 % at every level; BALANCED hold-out (uniform) ≤ 8 %, hold-out (frequent)
+     * ≤ 30 %, names ≤ 2 of 49, loanwords ≤ 3 of 54, compounds (frequent) ≤ 0.3 %.
+     */
+    private fun checkBands(r: Report, label: String) {
+        val violations = ArrayList<String>()
+        fun band(ok: Boolean, message: String) { if (!ok) violations.add(message) }
+        val b = DEFAULT_STRENGTH
+        fun pct(x: Row, f: (Row) -> Int) = x.pct(f(x))
+        val one = row(r, "1 Nachbartaste", "häufig", b)
+        val two = row(r, "2 Nachbartasten", "häufig", b)
+        val three = r.byLength.getValue("1 Nachbartaste").getValue("3 Buchstaben").let { (n, ok) -> ok * 100.0 / n }
+        val meanRight = mean(r, b) { it.pct(it.a) }
+        val meanWrong = mean(r, b) { it.pct(it.b) }
+        val hard = "(Grenze des Auftrags)"
+
+        band(pct(one) { it.a } >= 62.0, "$label: 1 Nachbartaste richtig ${pct(one) { it.a }} % < 62 %")
+        band(three >= 50.0, "$label: 3-Buchstaben-Wörter richtig $three % < 50 %")
+        band(pct(two) { it.a } >= 15.0, "$label: 2 Nachbartasten richtig ${pct(two) { it.a }} % < 15 %")
+        band(meanRight >= 55.0, "$label: Mittel richtig $meanRight % < 55 %")
+        band(pct(one) { it.b } <= 5.0, "$label: 1 Nachbartaste falsches Wort ${pct(one) { it.b }} % > 5 %")
+        band(pct(two) { it.b } <= 10.0, "$label: 2 Nachbartasten falsches Wort ${pct(two) { it.b }} % > 10 %")
+        band(meanWrong <= 9.5, "$label: Mittel falsches Wort $meanWrong % > 9,5 %")
+
+        fun keep(prefix: String, weighting: String, strength: AutoCorrectStrength) = row(r, prefix, weighting, strength)
+        for (s in STRENGTHS) {
+            for (w in listOf("häufig", "gleichverteilt")) {
+                band(keep("(a)", w, s).b == 0, "$label: ein Wörterbuchwort wird nie ersetzt ($s, $w)")
+            }
+        }
+        band(keep("(b1)", "gleichverteilt", b).pct(keep("(b1)", "gleichverteilt", b).b) <= 8.0, "$label: Hold-out gleichverteilt > 8 % $hard")
+        band(keep("(b1)", "häufig", b).pct(keep("(b1)", "häufig", b).b) <= 30.0, "$label: Hold-out häufig > 30 % $hard")
+        band(keep("(b3)", "feste Liste", b).b <= 2, "$label: Namen ersetzt: ${keep("(b3)", "feste Liste", b).b} > 2 $hard")
+        band(keep("(b4)", "feste Liste", b).b <= 3, "$label: Lehnwörter ersetzt: ${keep("(b4)", "feste Liste", b).b} > 3 $hard")
+        band(keep("(b2)", "häufig", b).pct(keep("(b2)", "häufig", b).b) <= 0.3, "$label: Komposita häufig > 0,3 % $hard")
+
+        // The other two levels keep their order and their promises.
+        val wrongMean = STRENGTHS.map { s -> mean(r, s) { it.pct(it.b) } }
+        val rightMean = STRENGTHS.map { s -> mean(r, s) { it.pct(it.a) } }
+        band(
+            STRENGTHS.indices.zipWithNext().all { (x, y) -> rightMean[x] + wrongMean[x] <= rightMean[y] + wrongMean[y] },
+            "$label: richtig + falsch wächst mit der Stufe: $rightMean / $wrongMean",
+        )
+        band(wrongMean[2] <= 12.5, "$label: AGGRESSIVE Mittel falsches Wort ${wrongMean[2]} % > 12,5 %")
+        band(wrongMean[0] <= wrongMean[1] + 1e-9, "$label: CAUTIOUS ersetzt nie öfter falsch als BALANCED")
+        assertTrue(violations.isEmpty(), "Grenzen verletzt:\n" + violations.joinToString("\n"))
     }
 
     // ── The test ─────────────────────────────────────────────────────────────────────────────────
@@ -486,36 +574,39 @@ class GermanAutocorrectEvalTest {
         val entries = load()
         assertTrue(entries.size > 60_000, "de.json should be the shipped dictionary, got ${entries.size} words")
 
-        handChecks(GermanEvalDict(entries))
-
-        // The two seeds are independent; run side by side to stay inside the time budget.
+        // The control seed is independent of the first; when asked for it runs side by side.
         var b: Report? = null
         var failure: Throwable? = null
-        val other = Thread { try { b = measure(SEED_B, entries) } catch (t: Throwable) { failure = t } }
-        other.start()
+        val other = if (WITH_SEED_B) Thread { try { b = measure(SEED_B, entries) } catch (t: Throwable) { failure = t } } else null
+        other?.start()
         val a = measure(SEED_A, entries)
         val afterA = System.nanoTime()
-        other.join()
+        other?.join()
         failure?.let { throw it }
-        val b2 = b!!
         printReport("Messung Seed $SEED_A (Stufe $DEFAULT_STRENGTH ist der Standard)", a)
-        printReport("Messung Seed $SEED_B (zweiter Lauf)", b2)
-        printSpread(a, b2)
+        val b2 = b
+        if (b2 != null) {
+            printReport("Messung Seed $SEED_B (Kontrolle auf Anforderung)", b2)
+            printSpread(a, b2)
+        } else {
+            println()
+            println("Seed $SEED_B nicht gemessen (nur auf Anforderung: -DgermanEval.seedB=true oder GERMAN_EVAL_SEED_B=1)")
+        }
         println()
-        println("Laufzeit: Seed A %.1f s, beide Seeds + Gegenprobe %.1f s".format((afterA - started) / 1e9, (System.nanoTime() - started) / 1e9))
+        println("Laufzeit: Seed A %.1f s, gesamt mit Gegenprobe %.1f s".format((afterA - started) / 1e9, (System.nanoTime() - started) / 1e9))
 
-        // Plausibility only — no limits on the measured values.
-        for (report in listOf(a, b2)) {
+        for ((label, report) in listOfNotNull("Seed A" to a, b2?.let { "Seed B" to it })) {
             val fix = report.rows.filter { it.group == "muss korrigiert werden" }
-            assertTrue(fix.all { it.n >= 1000 }, "every must-fix class needs at least 1000 cases")
+            assertTrue(fix.all { it.n >= 1000 }, "$label: every must-fix class needs at least 1000 cases")
             for (row in fix) assertEquals(row.n, row.a + row.b + row.c + row.d, "buckets add up: ${row.key}")
             // The gate only ever loosens from CAUTIOUS to AGGRESSIVE: swaps (right + wrong) cannot shrink.
             for (group in fix.groupBy { "${it.cls}|${it.weighting}" }.values) {
                 val swaps = STRENGTHS.map { s -> group.first { it.strength == s }.let { it.a + it.b } }
-                assertTrue(swaps.zipWithNext().all { (x, y) -> x <= y }, "swaps grow with strictness: ${group.first().key} $swaps")
+                assertTrue(swaps.zipWithNext().all { (x, y) -> x <= y }, "$label: swaps grow with strictness: ${group.first().key} $swaps")
             }
-            val dictWords = report.rows.filter { it.cls.startsWith("(a)") }
-            assertTrue(dictWords.isNotEmpty() && dictWords.all { it.b == 0 }, "a word of the dictionary is never replaced")
+            checkBands(report, label)
         }
+        // Last, so that a red bands check is not hidden behind the hand-checked words.
+        handChecks(GermanEvalDict(entries))
     }
 }

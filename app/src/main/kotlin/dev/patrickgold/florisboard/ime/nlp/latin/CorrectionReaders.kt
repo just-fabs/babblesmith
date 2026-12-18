@@ -55,8 +55,12 @@ internal object CorrectionReaders {
      *
      * [topCost] is the winning candidate's excess tap distance, or null when it came from edit distance and
      * there is therefore no positional evidence either way (a dropped or doubled letter).
+     *
+     * [topMargin] is how far the winner's score lies above the runner-up's (log-probability units, see
+     * [TouchScoring.score]); positive infinity when there is no runner-up. A big margin means the taps and
+     * the dictionary agree on one word, a small one that several words explain the taps about equally well.
      */
-    class TouchReading(val words: List<String>, val topCost: Float?)
+    class TouchReading(val words: List<String>, val topCost: Float?, val topMargin: Double)
 
     /**
      * Corrections decoded from where the fingers landed, as folded dictionary keys — or null when the beam
@@ -104,7 +108,8 @@ internal object CorrectionReaders {
         }
         if (scored.isEmpty()) return null
         val ranked = scored.entries.sortedByDescending { it.value }.take(maxCount)
-        return TouchReading(words = ranked.map { it.key }, topCost = costs[ranked.first().key])
+        val margin = if (ranked.size > 1) ranked[0].value - ranked[1].value else Double.POSITIVE_INFINITY
+        return TouchReading(words = ranked.map { it.key }, topCost = costs[ranked.first().key], topMargin = margin)
     }
 
     /** How many of a prefix reading's most frequent words are considered as completions of it. */

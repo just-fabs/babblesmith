@@ -203,7 +203,7 @@ class LearningEvalTest {
                             val d = case.decision
                             d == null || d.word.equals(case.typed, ignoreCase = true) ||
                                 d.freq < AutoCommitGate.MIN_FREQ ||
-                                !AutoCommitGate.allows(d.cost, case.typed.length, strength)
+                                !AutoCommitGate.allows(d.cost, case.typed.length, d.freq, d.margin, strength)
                         },
                     )
                 }

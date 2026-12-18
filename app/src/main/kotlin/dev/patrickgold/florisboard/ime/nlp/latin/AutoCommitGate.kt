@@ -52,6 +52,11 @@ package dev.patrickgold.florisboard.ime.nlp.latin
  * perturbing tap coordinates, so the "landed squarely on the wrong key" population was absent from the
  * evaluation set by construction, and the rule that came out of it rejects exactly that population.
  * Whenever this rule is touched again, run that test and read **all three** columns.
+ *
+ * The table is the state of that first tuning, by cost alone. Since E13 BALANCED additionally looks at how
+ * frequent the correction is and how clearly it beats the runner-up (see [allows]), measured by
+ * `GermanAutocorrectEvalTest` (German, seven error classes and the must-not-touch populations) with
+ * `AutocorrectEvalTest` as the guard that no English column gets worse.
  */
 object AutoCommitGate {
 
@@ -61,15 +66,15 @@ object AutoCommitGate {
      * intentional word (a name, jargon) is never mangled by one.
      *
      * Lives here rather than in [LatinLanguageProvider] because it is half of the same question — how
-     * much has to be true before we act without being asked — and because two other places have to agree
-     * with it to the digit: [WordLearningGate], which reads "a correction we would have applied" as
-     * evidence that a word was mistyped, and `AutocorrectEvalTest`, which measures the pair. Three
-     * copies of 170 is exactly how the #242 numbers became unreproducible.
+     * much has to be true before we act without being asked — and because other places have to agree
+     * with it to the digit: [AutoCommitDecision], which asks it, and the evaluations, which measure it.
+     * Three copies of 170 is exactly how the #242 numbers became unreproducible.
      */
     const val MIN_FREQ = 170
 
     /**
-     * Excess tap distance per tap (key-width²) a correction may cost and still be swapped in silently.
+     * Excess tap distance per tap (key-width²) a correction may cost and still be swapped in silently
+     * on the plain per-letter budget (see [allows] for what each level adds on top).
      *
      * Per tap rather than per word, so the rule does not get stricter simply because the word is longer:
      * several consistent near-key slips are more evidence of sloppy typing, not less.
@@ -85,11 +90,75 @@ object AutoCommitGate {
         AutoCorrectStrength.AGGRESSIVE -> 0.50f
     }
 
+    // --- BALANCED, beyond the per-letter budget (E13) ------------------------------------------------
+    //
+    // A per-letter budget cannot be right for short words: one neighbouring key costs 1.0–1.32 whatever
+    // the length, so `0.3 × letters` refused every 3-letter word ("ich", "sie", "das", "ist": 0 % fixed)
+    // and, up to six letters, every word with two slips. What separates a slip from a correctly typed
+    // word the dictionary lacks is not the tap distance (both sit one key away) but whether the
+    // decoder's answer is the *only* sensible one: its frequency, and how far its score lies above the
+    // runner-up's (`margin`, see [CorrectionReaders.TouchReading.topMargin]). So these two tiers admit
+    // the larger distances, but only for a frequent word with a clear lead, and the per-letter budget
+    // itself now also asks for a clear lead.
+
+    /** Largest excess cost of one neighbouring key: horizontal 1.0, vertical about 1.32 (key-width²). */
+    private const val ONE_SLIP_MAX_COST = 1.35f
+
+    /** Largest excess cost of two neighbouring keys (2 × 1.32, plus a little tap noise). */
+    private const val TWO_SLIPS_MAX_COST = 2.7f
+
+    /** Shortest word for which two slips are believed; with three letters that is most of the word. */
+    private const val TWO_SLIPS_MIN_LETTERS = 4
+
+    /** The tiers apply only to a correction at least this frequent (dictionary scale 128..255). */
+    private const val TIER_MIN_FREQ = 190
+
+    /** Lead over the runner-up that one slip needs: a 4-letter word has the most look-alikes. */
+    private fun oneSlipMargin(tapCount: Int): Double = when {
+        tapCount <= 3 -> 0.5
+        tapCount == 4 -> 2.0
+        else -> 1.0
+    }
+
+    /** Lead that two slips need. */
+    private const val TWO_SLIPS_MARGIN = 3.0
+
+    /** Lead that the per-letter budget needs at BALANCED (the part of it the English words broke). */
+    private const val BUDGET_MARGIN = 4.0
+
     /**
-     * True when a correction costing [totalCost] over [tapCount] taps may be swapped in silently.
+     * True when a correction may be swapped in silently.
+     *
+     * Each level admits everything the stricter one does:
+     *
+     *  - CAUTIOUS: cost ≤ 0.10 × letters.
+     *  - BALANCED: CAUTIOUS, or cost ≤ 0.30 × letters with a lead of [BUDGET_MARGIN], or one slip
+     *    (cost ≤ [ONE_SLIP_MAX_COST]) of a correction at least [TIER_MIN_FREQ] frequent with a lead of
+     *    [oneSlipMargin], or two slips ([TWO_SLIPS_MAX_COST], from [TWO_SLIPS_MIN_LETTERS] letters) of
+     *    a correction at least that frequent with a lead of [TWO_SLIPS_MARGIN].
+     *  - AGGRESSIVE: BALANCED, or cost ≤ 0.50 × letters.
+     *
+     * @param totalCost excess squared tap distance of the correction, in key-width².
+     * @param tapCount letters typed.
+     * @param candidateFreq dictionary frequency of the correction, 128..255.
+     * @param margin score lead of the correction over the runner-up; positive infinity without one.
      */
-    fun allows(totalCost: Float, tapCount: Int, strength: AutoCorrectStrength): Boolean {
+    fun allows(
+        totalCost: Float,
+        tapCount: Int,
+        candidateFreq: Int,
+        margin: Double,
+        strength: AutoCorrectStrength,
+    ): Boolean {
         if (tapCount <= 0) return false
-        return totalCost <= budgetPerTap(strength) * tapCount
+        if (totalCost <= budgetPerTap(AutoCorrectStrength.CAUTIOUS) * tapCount) return true
+        if (strength == AutoCorrectStrength.CAUTIOUS) return false
+        if (totalCost <= budgetPerTap(AutoCorrectStrength.BALANCED) * tapCount && margin >= BUDGET_MARGIN) return true
+        if (candidateFreq >= TIER_MIN_FREQ) {
+            if (totalCost <= ONE_SLIP_MAX_COST && margin >= oneSlipMargin(tapCount)) return true
+            if (tapCount >= TWO_SLIPS_MIN_LETTERS && totalCost <= TWO_SLIPS_MAX_COST && margin >= TWO_SLIPS_MARGIN) return true
+        }
+        return strength == AutoCorrectStrength.AGGRESSIVE &&
+            totalCost <= budgetPerTap(AutoCorrectStrength.AGGRESSIVE) * tapCount
     }
 }

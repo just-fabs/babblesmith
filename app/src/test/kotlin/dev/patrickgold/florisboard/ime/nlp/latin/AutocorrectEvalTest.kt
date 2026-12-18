@@ -161,7 +161,7 @@ class AutocorrectEvalTest {
                 for (strength in AutoCorrectStrength.entries) {
                     add(
                         "SHIPPED · $strength" to
-                            Rule { AutoCommitGate.allows(it.cost, it.taps, strength) },
+                            Rule { AutoCommitGate.allows(it.cost, it.taps, it.freq, it.margin, strength) },
                     )
                 }
                 add("total ≤ 0.8  (was)" to Rule { it.cost <= 0.8f })
@@ -189,13 +189,13 @@ class AutocorrectEvalTest {
         // wants to debug. What must hold is the shape — every level protects correctly typed input, and
         // the default earns its loosening by fixing the slips the old rule could not see.
         fun harm(strength: AutoCorrectStrength) = mustKeep.count { (word, d) ->
-            d != null && d.word != word && d.freq >= MIN_FREQ && AutoCommitGate.allows(d.cost, d.taps, strength)
+            d != null && d.word != word && d.freq >= MIN_FREQ && AutoCommitGate.allows(d.cost, d.taps, d.freq, d.margin, strength)
         } * 100.0 / mustKeep.size
 
         fun cleanOneKeyFixed(strength: AutoCorrectStrength): Double {
             val cases = mustFix.filter { it.third == "clean 1" }
             return cases.count { (intended, d, _) ->
-                d.word == intended && d.freq >= MIN_FREQ && AutoCommitGate.allows(d.cost, d.taps, strength)
+                d.word == intended && d.freq >= MIN_FREQ && AutoCommitGate.allows(d.cost, d.taps, d.freq, d.margin, strength)
             } * 100.0 / cases.size
         }
 

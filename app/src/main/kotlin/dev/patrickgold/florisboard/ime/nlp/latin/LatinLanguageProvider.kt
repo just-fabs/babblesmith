@@ -1110,6 +1110,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         return CorrectionReaders.TouchReading(
             words = reading.words.map { index.canonical[it] ?: it },
             topCost = reading.topCost,
+            topMargin = reading.topMargin,
         )
     }
 
@@ -2094,18 +2095,20 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
             // never committed — it is only drawn bold, which is a lie about what Space is going to take.
             // The dictionary fixes below already follow this rule against the personal ones.
             val slotClaimed = out.values.any { it.isEligibleForAutoCommit }
-            val allowAutoCommit = autoCorrectOn && !slotClaimed && when {
-                // Decoded from the taps: act only when the fingers really were near that key. This replaces
-                // the `hadCandidatesBefore` gate, which suppressed 2.7 % of otherwise correct fixes merely
-                // because the typo prefixed some dictionary word — while a bare "a correction exists" rule
-                // would rewrite 30 % of correctly typed names.
-                topTouchCost != null ->
-                    AutoCommitGate.allows(topTouchCost, word.length, prefs.correction.autoCorrectStrength.get())
-                // A dropped or doubled letter: the beam cannot see it and the taps say nothing either way,
-                // so keep the conservative classic rule.
-                touchCorrections != null -> !hadCandidatesBefore
-                else -> !hadCandidatesBefore && !distance1Empty
-            }
+            // The rule itself lives in [AutoCommitDecision] (pure Kotlin, so the German eval measures this very
+            // code and not a copy of it); here only the inputs are collected.
+            val allowAutoCommit = AutoCommitDecision.allowsSilentSwap(
+                autoCorrectOn = autoCorrectOn,
+                slotClaimed = slotClaimed,
+                touchReadingPresent = touchCorrections != null,
+                topTouchCost = topTouchCost,
+                tapCount = word.length,
+                leadFreq = corrections.firstOrNull()?.let { index.freq[index.fold(it)] } ?: 0,
+                topMargin = touchCorrections?.topMargin ?: Double.POSITIVE_INFINITY,
+                hadCandidatesBefore = hadCandidatesBefore,
+                distance1Empty = distance1Empty,
+                strength = prefs.correction.autoCorrectStrength.get(),
+            )
             // Keep the exact typed word tappable, left-most, to bypass the auto-correction (issue #150) —
             // and also when nothing will be auto-committed but the word is clearly finished rather than
             // half-typed (no dictionary word extends it). Otherwise a word like "Dads", which is left alone
@@ -2147,8 +2150,12 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                         confidence = freq / 255.0,
                         // Only when nothing of the user's own already took the auto-commit slot: two bold
                         // candidates would be a lie about which one space is going to take.
-                        isEligibleForAutoCommit = allowAutoCommit && correction == lead &&
-                            personalFixes.isEmpty() && freq >= AUTOCORRECT_MIN_FREQ,
+                        isEligibleForAutoCommit = AutoCommitDecision.isEligible(
+                            allowSilentSwap = allowAutoCommit,
+                            isLeadCorrection = correction == lead,
+                            personalFixesEmpty = personalFixes.isEmpty(),
+                            freq = freq,
+                        ),
                         sourceProvider = this,
                     ),
                 )
