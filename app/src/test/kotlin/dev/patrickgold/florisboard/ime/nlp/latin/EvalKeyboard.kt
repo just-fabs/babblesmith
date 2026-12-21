@@ -59,6 +59,17 @@ internal object EvalKeyboard {
         KeyProximityInfo.Layout(codes.toIntArray(), xs.toFloatArray(), ys.toFloatArray())
     }
 
+    /** Key distance on [layout], the way `KeyProximityInfo.normSqDistance` reads the rendered one. */
+    fun sqDistance(layout: KeyProximityInfo.Layout): (Char, Char) -> Float? = { a, b ->
+        if (a == b) {
+            0f
+        } else {
+            val ia = layout.indexOf(a)
+            val ib = layout.indexOf(b)
+            if (ia < 0 || ib < 0) null else layout.sqDistanceBetween(ia, ib)
+        }
+    }
+
     val centres: Map<Char, Pair<Float, Float>> = buildMap {
         ROWS.forEachIndexed { rowIndex, (row, offset) ->
             row.forEachIndexed { i, ch -> put(ch, (offset + i) to (rowIndex * ROW_HEIGHT)) }

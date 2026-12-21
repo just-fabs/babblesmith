@@ -546,17 +546,17 @@ class GermanAutocorrectEvalTest {
      * comes first. Seed B (control, after C): mean right 71.0 / 38.9 (frequent / uniform), wrong 1.8 / 0.5,
      * hold-out 28.6 % (frequent) and 6.0 % (uniform).
      *
-     * ABWEICHUNG vom Auftrag (R17-S4, Zahlen am Stand von Fix C, Seed A): "1 Nachbartaste richtig ≥ 70"
-     * (Ziel von Fix A) ist verfehlt, gemessen 66.4 %, Band 59 %. Die "falsch"-Bänder für 1 und 2 Nachbartasten
-     * (5 bzw. 10 %) liegen über den Zielen 3.0 bzw. 8.0 % (gemessen 1.0 bzw. 7.4 %); sie folgen der Regel
-     * "Reserve ≥ 4 Punkte".
+     * ABWEICHUNG vom Auftrag (deviation from the brief; R17-S4, figures at the state of Fix C, Seed A):
+     * "1 Nachbartaste right ≥ 70" (the target of Fix A) is missed, measured 66.4 %, band 59 %. The "wrong"
+     * bands for 1 and 2 Nachbartasten (5 and 10 %) lie above the targets 3.0 and 8.0 % (measured 1.0 and
+     * 7.4 %); they follow the rule "reserve ≥ 4 points".
      *
      * Damage (a correctly typed word replaced): the dictionary's own words 0 % at every level and on both
      * seeds; the other limits are hard and are held as the mean of the two seeds in [checkHardLimits]
      * (BALANCED hold-out uniform ≤ 8 %, hold-out frequent ≤ 30 %, names ≤ 2 of 49, loanwords ≤ 3 of 54,
      * compounds frequent ≤ 0.3 %), not here.
      */
-    private fun checkBands(r: Report, label: String) {
+    private fun checkBands(r: Report, label: String): List<String> {
         val violations = ArrayList<String>()
         fun band(ok: Boolean, message: String) { if (!ok) violations.add(message) }
         val b = DEFAULT_STRENGTH
@@ -602,14 +602,14 @@ class GermanAutocorrectEvalTest {
         )
         band(wrongMean[2] <= 12.5, "$label: AGGRESSIVE Mittel falsches Wort ${wrongMean[2]} % > 12,5 %")
         band(wrongMean[0] <= wrongMean[1] + 1e-9, "$label: CAUTIOUS ersetzt nie öfter falsch als BALANCED")
-        assertTrue(violations.isEmpty(), "Grenzen verletzt:\n" + violations.joinToString("\n"))
+        return violations.map { "Grenzen verletzt: $it" }
     }
 
     /**
      * The hard damage limits as the mean of both seeds (decision of lead, see the class comment). Counts of
      * names and loanwords are averaged as counts, percentages as percentages.
      */
-    private fun checkHardLimits(a: Report, b: Report) {
+    private fun checkHardLimits(a: Report, b: Report): List<String> {
         val violations = ArrayList<String>()
         val level = DEFAULT_STRENGTH
         for ((label, r) in listOf("Seed A" to a, "Seed B" to b)) for (s in STRENGTHS) for (w in listOf("häufig", "gleichverteilt")) {
@@ -646,7 +646,7 @@ class GermanAutocorrectEvalTest {
         if (names > 2.0) violations.add("Namen ersetzt, Mittel A/B $names > 2")
         if (loans > 3.0) violations.add("Lehnwörter ersetzt, Mittel A/B $loans > 3")
         if (compounds > 0.3) violations.add("Komposita häufig, Mittel A/B $compounds % > 0,3 %")
-        assertTrue(violations.isEmpty(), "Harte Grenzen verletzt:\n" + violations.joinToString("\n"))
+        return violations.map { "Harte Grenzen verletzt: $it" }
     }
 
     // ── The test ─────────────────────────────────────────────────────────────────────────────────
@@ -684,8 +684,10 @@ class GermanAutocorrectEvalTest {
             }
         }
         // Hit bands on Seed A; hard damage limits as the mean of A and B.
-        checkBands(a, "Seed A")
-        checkHardLimits(a, b2)
+        // checkHardLimits prints its figures first; both checks only collect, one assertion at the end, so a
+        // red band does not hide the hard limits (or their printout).
+        val violations = checkHardLimits(a, b2) + checkBands(a, "Seed A")
+        assertTrue(violations.isEmpty(), "Grenzen verletzt:\n" + violations.joinToString("\n"))
         // Last, so that a red bands check is not hidden behind the hand-checked words.
         handChecks(GermanEvalDict(entries))
     }

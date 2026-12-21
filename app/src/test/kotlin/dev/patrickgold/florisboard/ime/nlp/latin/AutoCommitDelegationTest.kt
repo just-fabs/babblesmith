@@ -137,4 +137,27 @@ class AutoCommitDelegationTest {
             "isEligible(...) must be followed directly by `, sourceProvider`, not by `|| …`:\n${after.take(80)}",
         )
     }
+
+    // R17b-S1: the other side of the checked text. A term in front of the call (`freq >= 250 || …`,
+    // `true || …`) or behind the floor (`… || f >= 128`) would make a candidate eligible on its own.
+
+    @Test
+    fun theEligibilityCallIsNotCombinedWithAnythingBeforeIt() {
+        assertTrue(
+            source.contains("isEligibleForAutoCommit = AutoCommitDecision.isEligible("),
+            "isEligibleForAutoCommit must be the isEligible(...) call itself, nothing in front of it",
+        )
+    }
+
+    @Test
+    fun theUmlautFloorIsNotCombinedWithAnythingAfterIt() {
+        val floor = "f >= AutoCommitGate.minFreqForRestoration(word.length, ranked.size == 1)"
+        val start = source.indexOf(floor)
+        assertTrue(start >= 0, "the umlaut branch must ask the shared floor")
+        val after = source.substring(start + floor.length)
+        assertTrue(
+            Regex("""^,\s*sourceProvider = this""").containsMatchIn(after),
+            "the floor must be followed directly by `, sourceProvider`, not by `|| …`:\n${after.take(80)}",
+        )
+    }
 }
