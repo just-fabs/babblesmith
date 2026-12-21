@@ -25,11 +25,15 @@ import kotlin.test.assertTrue
  *
  * ### Seeds and run time
  *
- * One seed ([SEED_A]) runs in every suite run (about a minute on a Raspberry Pi 5). The second seed
- * ([SEED_B]) only on request, as a control for how much the figures move with the draw: start Gradle with
- * `-DgermanEval.seedB=true` (forwarded to the test JVM by `app/build.gradle.kts`) or set the environment
- * variable `GERMAN_EVAL_SEED_B=1`. The bands leave room for that spread (up to 3.9 percentage points
- * between two seeds on a single class).
+ * Both seeds ([SEED_A], [SEED_B]) are measured in every run, side by side on two threads.
+ *
+ * Decision of lead (21.12.2026, R17-S3 / E13-B1): the **hard damage limits** (hold-out uniform ≤ 8.0 %,
+ * hold-out frequent ≤ 30 %, names ≤ 2 of 49, loanwords ≤ 3 of 54, compounds ≤ 0.3 %) hold as the **mean of
+ * Seed A and Seed B** ([checkHardLimits]). A single draw moves by up to 3.9 percentage points on one
+ * class, so a limit per seed would test the draw. A dictionary word is replaced 0 times on each seed.
+ * The hit bands ([checkBands]) stay on Seed A. Not tested here, measured afterwards by the tester: on each
+ * seed no more than +1.0 percentage point of damage over the old code (`a7d3052d`) on the same seed.
+ * The constants are NOT re-tuned to push one seed below a limit.
  *
  * ### Real code, and what is not covered
  *
@@ -52,10 +56,6 @@ class GermanAutocorrectEvalTest {
     private companion object {
         const val SEED_A = 20261218L
         const val SEED_B = 20261219L
-
-        /** Whether the control seed was asked for (see the class comment). */
-        val WITH_SEED_B: Boolean =
-            System.getProperty("germanEval.seedB") == "true" || System.getenv("GERMAN_EVAL_SEED_B") == "1"
 
         /** Evaluated cases per must-fix class and weighting (cases that land on a real word do not count). */
         const val TARGET = 1000
@@ -533,8 +533,8 @@ class GermanAutocorrectEvalTest {
      * measured value leaves four points of room, and otherwise the measured value minus that room.
      * ABWEICHUNG vom Auftrag: letter left out, right: the target ≥ 50 % leaves 2.1 points of room, the band
      * is 48 %. Letter doubled, right: the target is ≥ 80 %, the measure 79.6 %, the band 75 %;
-     * and its wrong word ≤ 2 would leave 1.0 points of room, the band is 5 %. Mean wrong ≤ 3.5 likewise
-     * has 1.5 points of room, the band is 6 %. 80.7 % for the doubled letter was within reach, with
+     * and its wrong word ≤ 2 would leave 1.0 points of room, the band is 5 %. Mean wrong ≤ 3.5: the band is the
+     * target itself (3.5 %), measured 2.0 %, 1.5 points of room. 80.7 % for the doubled letter was within reach, with
      * 30.3 % of the held-out words replaced (limit 30): damage comes first. Seed B (control) measures
      * left out 53.4 / 1.4, swap 77.8 / 0.1, doubled 79.9 / 0.6, hold-out (frequent) 28.1 % (after B).
      *
@@ -546,9 +546,15 @@ class GermanAutocorrectEvalTest {
      * comes first. Seed B (control, after C): mean right 71.0 / 38.9 (frequent / uniform), wrong 1.8 / 0.5,
      * hold-out 28.6 % (frequent) and 6.0 % (uniform).
      *
-     * Damage (a correctly typed word replaced) is held to the limits the lead set, which are hard: the
-     * dictionary's own words 0 % at every level; BALANCED hold-out (uniform) ≤ 8 %, hold-out (frequent)
-     * ≤ 30 %, names ≤ 2 of 49, loanwords ≤ 3 of 54, compounds (frequent) ≤ 0.3 %.
+     * ABWEICHUNG vom Auftrag (R17-S4, Zahlen am Stand von Fix C, Seed A): "1 Nachbartaste richtig ≥ 70"
+     * (Ziel von Fix A) ist verfehlt, gemessen 66.4 %, Band 59 %. Die "falsch"-Bänder für 1 und 2 Nachbartasten
+     * (5 bzw. 10 %) liegen über den Zielen 3.0 bzw. 8.0 % (gemessen 1.0 bzw. 7.4 %); sie folgen der Regel
+     * "Reserve ≥ 4 Punkte".
+     *
+     * Damage (a correctly typed word replaced): the dictionary's own words 0 % at every level and on both
+     * seeds; the other limits are hard and are held as the mean of the two seeds in [checkHardLimits]
+     * (BALANCED hold-out uniform ≤ 8 %, hold-out frequent ≤ 30 %, names ≤ 2 of 49, loanwords ≤ 3 of 54,
+     * compounds frequent ≤ 0.3 %), not here.
      */
     private fun checkBands(r: Report, label: String) {
         val violations = ArrayList<String>()
@@ -563,7 +569,6 @@ class GermanAutocorrectEvalTest {
         val doubled = row(r, "Buchstabe doppelt", "häufig", b)
         val meanRight = mean(r, b) { it.pct(it.a) }
         val meanWrong = mean(r, b) { it.pct(it.b) }
-        val hard = "(Grenze des Auftrags)"
 
         band(pct(one) { it.a } >= 59.0, "$label: 1 Nachbartaste richtig ${pct(one) { it.a }} % < 59 %")
         band(three >= 50.0, "$label: 3-Buchstaben-Wörter richtig $three % < 50 %")
@@ -588,18 +593,6 @@ class GermanAutocorrectEvalTest {
         band(meanRight >= 68.0, "$label: Mittel richtig, häufig $meanRight % < 68 %")
         band(umlaut.pct(umlaut.a) >= 85.0, "$label: Umlaut/ß richtig, häufig ${umlaut.pct(umlaut.a)} % < 85 %")
 
-        fun keep(prefix: String, weighting: String, strength: AutoCorrectStrength) = row(r, prefix, weighting, strength)
-        for (s in STRENGTHS) {
-            for (w in listOf("häufig", "gleichverteilt")) {
-                band(keep("(a)", w, s).b == 0, "$label: ein Wörterbuchwort wird nie ersetzt ($s, $w)")
-            }
-        }
-        band(keep("(b1)", "gleichverteilt", b).pct(keep("(b1)", "gleichverteilt", b).b) <= 8.0, "$label: Hold-out gleichverteilt > 8 % $hard")
-        band(keep("(b1)", "häufig", b).pct(keep("(b1)", "häufig", b).b) <= 30.0, "$label: Hold-out häufig > 30 % $hard")
-        band(keep("(b3)", "feste Liste", b).b <= 2, "$label: Namen ersetzt: ${keep("(b3)", "feste Liste", b).b} > 2 $hard")
-        band(keep("(b4)", "feste Liste", b).b <= 3, "$label: Lehnwörter ersetzt: ${keep("(b4)", "feste Liste", b).b} > 3 $hard")
-        band(keep("(b2)", "häufig", b).pct(keep("(b2)", "häufig", b).b) <= 0.3, "$label: Komposita häufig > 0,3 % $hard")
-
         // The other two levels keep their order and their promises.
         val wrongMean = STRENGTHS.map { s -> mean(r, s) { it.pct(it.b) } }
         val rightMean = STRENGTHS.map { s -> mean(r, s) { it.pct(it.a) } }
@@ -612,6 +605,50 @@ class GermanAutocorrectEvalTest {
         assertTrue(violations.isEmpty(), "Grenzen verletzt:\n" + violations.joinToString("\n"))
     }
 
+    /**
+     * The hard damage limits as the mean of both seeds (decision of lead, see the class comment). Counts of
+     * names and loanwords are averaged as counts, percentages as percentages.
+     */
+    private fun checkHardLimits(a: Report, b: Report) {
+        val violations = ArrayList<String>()
+        val level = DEFAULT_STRENGTH
+        for ((label, r) in listOf("Seed A" to a, "Seed B" to b)) for (s in STRENGTHS) for (w in listOf("häufig", "gleichverteilt")) {
+            if (row(r, "(a)", w, s).b != 0) violations.add("$label: ein Wörterbuchwort wird ersetzt ($s, $w)")
+        }
+        fun of(r: Report, cls: String, weighting: String, f: (Row) -> Double) = f(row(r, cls, weighting, level))
+        fun meanOf(cls: String, weighting: String, f: (Row) -> Double) =
+            listOf(a, b).map { of(it, cls, weighting, f) }.average()
+        val pctB = { x: Row -> x.pct(x.b) }
+        val countB = { x: Row -> x.b.toDouble() }
+        val uniform = meanOf("(b1)", "gleichverteilt", pctB)
+        val frequent = meanOf("(b1)", "häufig", pctB)
+        val names = meanOf("(b3)", "feste Liste", countB)
+        val loans = meanOf("(b4)", "feste Liste", countB)
+        val compounds = meanOf("(b2)", "häufig", pctB)
+        println()
+        println(
+            "Harte Grenzen als Mittel aus Seed A und B ($level): Hold-out gleichverteilt %.2f %% (A %.2f, B %.2f), häufig %.2f %% (A %.2f, B %.2f), Namen %.1f (A %.0f, B %.0f), Lehnwörter %.1f (A %.0f, B %.0f), Komposita häufig %.2f %%".format(
+                uniform, of(a, "(b1)", "gleichverteilt", pctB), of(b, "(b1)", "gleichverteilt", pctB),
+                frequent, of(a, "(b1)", "häufig", pctB), of(b, "(b1)", "häufig", pctB),
+                names, of(a, "(b3)", "feste Liste", countB), of(b, "(b3)", "feste Liste", countB),
+                loans, of(a, "(b4)", "feste Liste", countB), of(b, "(b4)", "feste Liste", countB),
+                compounds,
+            ),
+        )
+        println(
+            "Mittel der 7 Klassen ($level, häufig) Seed A: richtig %.2f %%, falsch %.2f %%; Seed B: richtig %.2f %%, falsch %.2f %%".format(
+                mean(a, level) { it.pct(it.a) }, mean(a, level) { it.pct(it.b) },
+                mean(b, level) { it.pct(it.a) }, mean(b, level) { it.pct(it.b) },
+            ),
+        )
+        if (uniform > 8.0) violations.add("Hold-out gleichverteilt, Mittel A/B $uniform % > 8 %")
+        if (frequent > 30.0) violations.add("Hold-out häufig, Mittel A/B $frequent % > 30 %")
+        if (names > 2.0) violations.add("Namen ersetzt, Mittel A/B $names > 2")
+        if (loans > 3.0) violations.add("Lehnwörter ersetzt, Mittel A/B $loans > 3")
+        if (compounds > 0.3) violations.add("Komposita häufig, Mittel A/B $compounds % > 0,3 %")
+        assertTrue(violations.isEmpty(), "Harte Grenzen verletzt:\n" + violations.joinToString("\n"))
+    }
+
     // ── The test ─────────────────────────────────────────────────────────────────────────────────
 
     @Test
@@ -620,28 +657,23 @@ class GermanAutocorrectEvalTest {
         val entries = load()
         assertTrue(entries.size > 60_000, "de.json should be the shipped dictionary, got ${entries.size} words")
 
-        // The control seed is independent of the first; when asked for it runs side by side.
+        // The two seeds are independent; they run side by side.
         var b: Report? = null
         var failure: Throwable? = null
-        val other = if (WITH_SEED_B) Thread { try { b = measure(SEED_B, entries) } catch (t: Throwable) { failure = t } } else null
-        other?.start()
+        val other = Thread { try { b = measure(SEED_B, entries) } catch (t: Throwable) { failure = t } }
+        other.start()
         val a = measure(SEED_A, entries)
         val afterA = System.nanoTime()
-        other?.join()
+        other.join()
         failure?.let { throw it }
+        val b2 = checkNotNull(b) { "Seed B was not measured" }
         printReport("Messung Seed $SEED_A (Stufe $DEFAULT_STRENGTH ist der Standard)", a)
-        val b2 = b
-        if (b2 != null) {
-            printReport("Messung Seed $SEED_B (Kontrolle auf Anforderung)", b2)
-            printSpread(a, b2)
-        } else {
-            println()
-            println("Seed $SEED_B nicht gemessen (nur auf Anforderung: -DgermanEval.seedB=true oder GERMAN_EVAL_SEED_B=1)")
-        }
+        printReport("Messung Seed $SEED_B (zweite Ziehung für die harten Grenzen)", b2)
+        printSpread(a, b2)
         println()
-        println("Laufzeit: Seed A %.1f s, gesamt mit Gegenprobe %.1f s".format((afterA - started) / 1e9, (System.nanoTime() - started) / 1e9))
+        println("Laufzeit: Seed A %.1f s, gesamt mit Seed B %.1f s".format((afterA - started) / 1e9, (System.nanoTime() - started) / 1e9))
 
-        for ((label, report) in listOfNotNull("Seed A" to a, b2?.let { "Seed B" to it })) {
+        for ((label, report) in listOf("Seed A" to a, "Seed B" to b2)) {
             val fix = report.rows.filter { it.group == "muss korrigiert werden" }
             assertTrue(fix.all { it.n >= 1000 }, "$label: every must-fix class needs at least 1000 cases")
             for (row in fix) assertEquals(row.n, row.a + row.b + row.c + row.d, "buckets add up: ${row.key}")
@@ -650,8 +682,10 @@ class GermanAutocorrectEvalTest {
                 val swaps = STRENGTHS.map { s -> group.first { it.strength == s }.let { it.a + it.b } }
                 assertTrue(swaps.zipWithNext().all { (x, y) -> x <= y }, "$label: swaps grow with strictness: ${group.first().key} $swaps")
             }
-            checkBands(report, label)
         }
+        // Hit bands on Seed A; hard damage limits as the mean of A and B.
+        checkBands(a, "Seed A")
+        checkHardLimits(a, b2)
         // Last, so that a red bands check is not hidden behind the hand-checked words.
         handChecks(GermanEvalDict(entries))
     }

@@ -220,10 +220,11 @@ internal class GermanEvalPending(
     val hadCandidatesBefore: Boolean,
     val distance1Empty: Boolean,
     /** `corrections.first()` before the frequency floor, and its dictionary frequency. */
-    val top: String? = null,
-    val topFreq: Int = 0,
-    val topMargin: Double = Double.POSITIVE_INFINITY,
-    val topKind: SlipKind = SlipKind.NEIGHBOUR_KEYS,
+    val top: String?,
+    val topFreq: Int,
+    /** No default on purpose: an infinite margin is the unsafe side, so a caller must say it. */
+    val topMargin: Double,
+    val topKind: SlipKind,
 ) {
     enum class Route { KNOWN, RESTORATION, GATE, CLASSIC_LENGTH_CHANGE, CLASSIC_STRING, NO_READING }
 
@@ -288,8 +289,20 @@ internal object GermanEvalDecision {
     /**
      * `suggest()` for [typed] with [taps], in German, with autocorrect on, no previous word (so no bigram
      * bonus), no user dictionary, no second language.
+     *
+     * [layout] and [sqDistance] default to the German QWERTZ keyboard; the English guard
+     * (`EnglishAutocorrectGuardTest`) passes QWERTY and
+     * switches the umlaut/ß restoration off ([germanRestoration] = false), as `suggest()` runs it for
+     * German only.
      */
-    fun decide(typed: String, taps: FloatArray, d: GermanEvalDict): GermanEvalPending {
+    fun decide(
+        typed: String,
+        taps: FloatArray,
+        d: GermanEvalDict,
+        layout: KeyProximityInfo.Layout = GermanEvalKeyboard.layout,
+        sqDistance: (Char, Char) -> Float? = GermanEvalKeyboard.sqDistance,
+        germanRestoration: Boolean = true,
+    ): GermanEvalPending {
         val folded = typed.lowercase()
         val typedIsWord = d.freq.containsKey(folded)
         val offered = LinkedHashSet<String>()
@@ -297,7 +310,7 @@ internal object GermanEvalDecision {
         var restoration: String? = null
 
         // German umlaut / ß restoration (runs first; fills `out`, which silences the edit path).
-        if (typed.length >= 3) {
+        if (germanRestoration && typed.length >= 3) {
             val variants = germanVariants(typed).mapNotNull { v ->
                 d.freq[v.lowercase()]?.let { f -> Triple(v, f, d.canonical[v.lowercase()] ?: v) }
             }
@@ -320,7 +333,8 @@ internal object GermanEvalDecision {
                 route = if (restoration != null) GermanEvalPending.Route.RESTORATION else GermanEvalPending.Route.KNOWN,
                 topTouchCost = null, tapCount = typed.length, touchReadingPresent = false,
                 hadCandidatesBefore = false, distance1Empty = false,
-                )
+                top = null, topFreq = 0, topMargin = Double.POSITIVE_INFINITY, topKind = SlipKind.NEIGHBOUR_KEYS,
+            )
         }
 
         // Ordinary prefix completions of the typed word: any dictionary word that starts with it.
@@ -330,12 +344,12 @@ internal object GermanEvalDecision {
         val ctx: (String) -> Double = { 0.0 }
         val touchReading = CorrectionReaders.byTouch(
             points = taps, typed = typed, folded = folded, freq = d.freq, alphabet = d.alphabet,
-            prefixIndex = d.prefix, layout = GermanEvalKeyboard.layout,
+            prefixIndex = d.prefix, layout = layout,
             maxCount = CorrectionReaders.MAX_CORRECTIONS, contextScore = ctx,
         )?.let { r -> CorrectionReaders.TouchReading(r.words.map { d.canonical[it] ?: it }, r.topCost, r.topMargin, r.topKind) }
         val stringReading = CorrectionReaders.byString(
             folded = folded, freq = d.freq, alphabet = d.alphabet, prefixIndex = d.prefix,
-            sqDistance = GermanEvalKeyboard.sqDistance, contextScore = ctx, allowDistance2 = touchReading == null,
+            sqDistance = sqDistance, contextScore = ctx, allowDistance2 = touchReading == null,
         )
         val corrections = CorrectionReaders.merge(
             touch = touchReading?.words.orEmpty(),
@@ -344,10 +358,10 @@ internal object GermanEvalDecision {
         )
         val completions = run {
             val byTouch = CorrectionReaders.completionsByTouch(
-                taps, typed, folded, d.prefix, GermanEvalKeyboard.layout, MAX_CANDIDATES, ctx,
+                taps, typed, folded, d.prefix, layout, MAX_CANDIDATES, ctx,
             )
             val byString = CorrectionReaders.completionsByString(
-                folded, d.prefix, d.alphabet, MAX_CANDIDATES, GermanEvalKeyboard.sqDistance, ctx,
+                folded, d.prefix, d.alphabet, MAX_CANDIDATES, sqDistance, ctx,
             )
             CorrectionReaders.completions(byTouch, byString).map { d.canonical[it] ?: it }
         }
