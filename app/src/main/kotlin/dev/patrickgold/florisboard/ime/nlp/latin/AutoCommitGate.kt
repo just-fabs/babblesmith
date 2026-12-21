@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -52,6 +53,11 @@ package dev.patrickgold.florisboard.ime.nlp.latin
  * perturbing tap coordinates, so the "landed squarely on the wrong key" population was absent from the
  * evaluation set by construction, and the rule that came out of it rejects exactly that population.
  * Whenever this rule is touched again, run that test and read **all three** columns.
+ *
+ * The table is the state of that first tuning, by cost alone. Since E13 BALANCED additionally looks at how
+ * frequent the correction is and how clearly it beats the runner-up (see [allows]), measured by
+ * `GermanAutocorrectEvalTest` (German, seven error classes and the must-not-touch populations) with
+ * `AutocorrectEvalTest` as the guard that no English column gets worse.
  */
 object AutoCommitGate {
 
@@ -61,15 +67,96 @@ object AutoCommitGate {
      * intentional word (a name, jargon) is never mangled by one.
      *
      * Lives here rather than in [LatinLanguageProvider] because it is half of the same question — how
-     * much has to be true before we act without being asked — and because two other places have to agree
-     * with it to the digit: [WordLearningGate], which reads "a correction we would have applied" as
-     * evidence that a word was mistyped, and `AutocorrectEvalTest`, which measures the pair. Three
-     * copies of 170 is exactly how the #242 numbers became unreproducible.
+     * much has to be true before we act without being asked — and because other places have to agree
+     * with it to the digit: [AutoCommitDecision], which asks it, and the evaluations, which measure it.
+     * Three copies of 170 is exactly how the #242 numbers became unreproducible.
      */
     const val MIN_FREQ = 170
 
+    // --- How frequent a correction must be: by kind of slip, length and lead (E13 Fix C) --------------
+    //
+    // A flat 170 left 91 % of the German dictionary (58,600 of 64,500 words) permanently out of reach of
+    // the silent swap: `zuruckgebracht` stayed as typed although `zurückgebracht` (167) was the only sensible
+    // reading. The floor guards against rewriting an intended word the dictionary lacks into a *different*
+    // one, so what matters is how likely that is for the kind of reading that produced the answer. Measured
+    // by `GermanAutocorrectEvalTest` (BALANCED, one rule loosened at a time, rare answers allowed down to
+    // 128; "right" is the mean of the seven classes drawn uniformly, so mostly rare words; "replaced" the
+    // correctly typed words held out of the dictionary, uniform and frequency-weighted):
+    //
+    // ```
+    //                                                      right   replaced (uniform / frequent)
+    // flat 170 (before)                                     7.1 %     5.5 %    27.0 %
+    // umlaut/ß restoration, only spelling, 7+ letters      19.2 %     5.8 %    27.2 %
+    // tap reading, 11+ letters, lead 4, one key            16.6 %     5.9 %    27.0 %
+    // two swapped letters, 8+ letters                      17.1 %     5.6 %    27.0 %
+    // all three (shipped)                                  38.7 %     6.2 %    27.2 %
+    // … and a dropped letter, 10+ letters, no runner-up    43.2 %     6.4 %    27.2 %
+    // … and a doubled letter, 8+ letters, any lead         49.8 %    18.5 %    28.8 %
+    // everything from the first letter, every lead         88.8 %    26.7 %    34.3 %
+    // ```
+    //
+    // A doubled letter is why those two stay out: a correctly typed word with a double letter that the
+    // dictionary lacks is one tap from a rarer word that has only one (227 of the 317 held-out words
+    // replaced at the loosest setting were of this kind). A dropped letter would be affordable (+4.5 points
+    // right for +0.2 replaced), but the target needs no more and the reserve to the limit of 8 % is worth
+    // more. Both are offered in the strip, as before. Short words keep 170: every look-alike is a candidate.
+
+    /** Lowest floor the dictionary has (its scale is 128..255). */
+    private const val RARE_FLOOR = 128
+
     /**
-     * Excess tap distance per tap (key-width²) a correction may cost and still be swapped in silently.
+     * A rare answer read from the taps: this many letters, a lead over the runner-up of at least… and the
+     * excess cost of one neighbouring key at most ([ONE_SLIP_MAX_COST]). The last because a long German word
+     * the English dictionary lacks, typed squarely, has no runner-up either: `multinationale` read as
+     * `multinationals` (1.57) is no slip. With the cap the English evaluation's "correct word broken" stays
+     * at 0.47 / 1.86 % (BALANCED / AGGRESSIVE); without it one word more was replaced (0.53 / 1.93 %).
+     */
+    private const val RARE_TAP_LETTERS = 11
+    private const val RARE_TAP_MARGIN = 4.0
+
+    /** A rare answer for two swapped letters: no touch cost says anything, so only the length. */
+    private const val RARE_SWAP_LETTERS = 8
+
+    /** A rare umlaut/ß restoration: it must be the only spelling the dictionary knows, and this long. */
+    private const val RARE_RESTORATION_LETTERS = 7
+
+    /**
+     * The frequency a correction of the touch decoder needs to be swapped in silently. The ONE place this
+     * is decided: the provider, [AutoCommitDecision], the evaluations and the learner's evaluation all ask
+     * here.
+     *
+     * @param letters letters typed.
+     * @param margin score lead of the correction over the runner-up (positive infinity: none); null when
+     *   no touch reading spoke (a hardware keyboard), which keeps [MIN_FREQ].
+     * @param topCost excess tap distance of the reading, null for a dropped, doubled or swapped letter.
+     * @param kind what the reading explains the typed word with (read only when [topCost] is null).
+     */
+    fun minFreq(letters: Int, margin: Double?, topCost: Float?, kind: SlipKind, strength: AutoCorrectStrength): Int {
+        if (strength == AutoCorrectStrength.CAUTIOUS || margin == null) return MIN_FREQ
+        val rare = if (topCost != null) {
+            letters >= RARE_TAP_LETTERS && margin >= RARE_TAP_MARGIN && topCost <= ONE_SLIP_MAX_COST
+        } else {
+            kind == SlipKind.LETTERS_SWAPPED && letters >= RARE_SWAP_LETTERS
+        }
+        return if (rare) RARE_FLOOR else MIN_FREQ
+    }
+
+    /** [minFreq] applied: is [freq] enough for a silent swap. */
+    fun frequentEnough(freq: Int, letters: Int, margin: Double?, topCost: Float?, kind: SlipKind, strength: AutoCorrectStrength): Boolean =
+        freq >= minFreq(letters, margin, topCost, kind, strength)
+
+    /**
+     * The floor of the umlaut/ß restoration (`zuruckgebracht` → `zurückgebracht`), which has no touch
+     * reading and has never depended on the user's level: it claims the slot on all three.
+     *
+     * @param onlyVariant the dictionary knows exactly one spelling of the typed letters.
+     */
+    fun minFreqForRestoration(letters: Int, onlyVariant: Boolean): Int =
+        if (onlyVariant && letters >= RARE_RESTORATION_LETTERS) RARE_FLOOR else MIN_FREQ
+
+    /**
+     * Excess tap distance per tap (key-width²) a correction may cost and still be swapped in silently
+     * on the plain per-letter budget (see [allows] for what each level adds on top).
      *
      * Per tap rather than per word, so the rule does not get stricter simply because the word is longer:
      * several consistent near-key slips are more evidence of sloppy typing, not less.
@@ -85,11 +172,143 @@ object AutoCommitGate {
         AutoCorrectStrength.AGGRESSIVE -> 0.50f
     }
 
+    // --- BALANCED, beyond the per-letter budget (E13) ------------------------------------------------
+    //
+    // A per-letter budget cannot be right for short words: one neighbouring key costs 1.0–1.32 whatever
+    // the length, so `0.3 × letters` refused every 3-letter word ("ich", "sie", "das", "ist": 0 % fixed)
+    // and, up to six letters, every word with two slips. What separates a slip from a correctly typed
+    // word the dictionary lacks is not the tap distance (both sit one key away) but whether the
+    // decoder's answer is the *only* sensible one: its frequency, and how far its score lies above the
+    // runner-up's (`margin`, see [CorrectionReaders.TouchReading.topMargin]). So these two tiers admit
+    // the larger distances, but only for a frequent word with a clear lead, and the per-letter budget
+    // itself now also asks for a clear lead.
+
+    /** Largest excess cost of one neighbouring key: horizontal 1.0, vertical about 1.32 (key-width²). */
+    private const val ONE_SLIP_MAX_COST = 1.35f
+
+    /** Largest excess cost of two neighbouring keys (2 × 1.32, plus a little tap noise). */
+    private const val TWO_SLIPS_MAX_COST = 2.7f
+
+    /** Shortest word for which two slips are believed; with three letters that is most of the word. */
+    private const val TWO_SLIPS_MIN_LETTERS = 4
+
+    /** The tiers apply only to a correction at least this frequent (dictionary scale 128..255). */
+    private const val TIER_MIN_FREQ = 190
+
+    /** Lead over the runner-up that one slip needs: a 4-letter word has the most look-alikes. */
+    private fun oneSlipMargin(tapCount: Int): Double = when {
+        tapCount <= 3 -> 0.5
+        tapCount == 4 -> 2.0
+        else -> 1.0
+    }
+
+    /** Lead that two slips need. */
+    private const val TWO_SLIPS_MARGIN = 3.0
+
+    /** Lead that the per-letter budget needs at BALANCED (the part of it the English words broke). */
+    private const val BUDGET_MARGIN = 4.0
+
     /**
-     * True when a correction costing [totalCost] over [tapCount] taps may be swapped in silently.
+     * True when a correction may be swapped in silently.
+     *
+     * Each level admits everything the stricter one does:
+     *
+     *  - CAUTIOUS: cost ≤ 0.10 × letters.
+     *  - BALANCED: CAUTIOUS, or cost ≤ 0.30 × letters with a lead of [BUDGET_MARGIN], or one slip
+     *    (cost ≤ [ONE_SLIP_MAX_COST]) of a correction at least [TIER_MIN_FREQ] frequent with a lead of
+     *    [oneSlipMargin], or two slips ([TWO_SLIPS_MAX_COST], from [TWO_SLIPS_MIN_LETTERS] letters) of
+     *    a correction at least that frequent with a lead of [TWO_SLIPS_MARGIN].
+     *  - AGGRESSIVE: BALANCED, or cost ≤ 0.50 × letters.
+     *
+     * @param totalCost excess squared tap distance of the correction, in key-width².
+     * @param tapCount letters typed.
+     * @param candidateFreq dictionary frequency of the correction, 128..255.
+     * @param margin score lead of the correction over the runner-up; positive infinity without one.
      */
-    fun allows(totalCost: Float, tapCount: Int, strength: AutoCorrectStrength): Boolean {
+    fun allows(
+        totalCost: Float,
+        tapCount: Int,
+        candidateFreq: Int,
+        margin: Double,
+        strength: AutoCorrectStrength,
+    ): Boolean {
         if (tapCount <= 0) return false
-        return totalCost <= budgetPerTap(strength) * tapCount
+        if (totalCost <= budgetPerTap(AutoCorrectStrength.CAUTIOUS) * tapCount) return true
+        if (strength == AutoCorrectStrength.CAUTIOUS) return false
+        if (totalCost <= budgetPerTap(AutoCorrectStrength.BALANCED) * tapCount && margin >= BUDGET_MARGIN) return true
+        if (candidateFreq >= TIER_MIN_FREQ) {
+            if (totalCost <= ONE_SLIP_MAX_COST && margin >= oneSlipMargin(tapCount)) return true
+            if (tapCount >= TWO_SLIPS_MIN_LETTERS && totalCost <= TWO_SLIPS_MAX_COST && margin >= TWO_SLIPS_MARGIN) return true
+        }
+        return strength == AutoCorrectStrength.AGGRESSIVE &&
+            totalCost <= budgetPerTap(AutoCorrectStrength.AGGRESSIVE) * tapCount
+    }
+
+    // --- A letter left out, typed twice or swapped (E13 Fix B) -----------------------------------------
+    //
+    // These words carry no tap cost (no tap is "wrong", they are all on the key that was aimed at), so
+    // the distance gate above cannot judge them. What does separate a slip from a correctly typed word
+    // the dictionary lacks is again how far the answer's score lies above the runner-up's. Measured on
+    // the German evaluation (BALANCED, frequency-weighted): a lead of 0.85 for a left-out letter, 1.5 for a
+    // doubled one and 2 for a swap fixes 52.1 / 79.6 / 77.5 % of them with 2.0 / 1.0 / 0.6 % a wrong word,
+    // and replaces 27.1 % of the held-out frequent words (limit 30). Looser leads buy little and cost the
+    // hold-out dearly: 1.0 for the doubled letter (with the left-out one at 0.75) gave 31.3 % against 28.1 %.
+
+    /** Lead over the runner-up that a dropped letter needs (the most look-alikes of the three). */
+    private const val MISSING_MARGIN = 0.85
+
+    /** Lead a doubled letter needs. */
+    private const val DOUBLED_MARGIN = 1.5
+
+    /** Lead a swap needs; two letters moved is a bigger claim than one. */
+    private const val SWAPPED_MARGIN = 2.0
+
+    /**
+     * Lead that suffices when the typed word is not the beginning of any dictionary word (`daas`, not
+     * `nich`): then nothing else can be meant by unfinished typing. Without this a word with no prefix
+     * would have to meet the kind's own lead.
+     */
+    private const val NO_PREFIX_MARGIN = 1.0
+
+    /** Lead CAUTIOUS asks of the same words, which it takes only when the typed word begins no other. */
+    private const val CAUTIOUS_EDIT_MARGIN = 2.0
+
+    /** A word typed with a doubled letter has at least this many taps (`aab` for `ab` is no word). */
+    private const val DOUBLED_MIN_TAPS = 4
+
+    /**
+     * True when a correction that is no neighbouring-key reading — [kind] is a left-out letter, a doubled
+     * one or a swap — may be swapped in silently.
+     *
+     *  - CAUTIOUS: only when [hadCandidatesBefore] is false (what the plain rule always asked), and with a
+     *    lead of [CAUTIOUS_EDIT_MARGIN].
+     *  - BALANCED: the lead of its kind, or [NO_PREFIX_MARGIN] when [hadCandidatesBefore] is false. This
+     *    is what lets `nich` become `nicht`: it begins `nicht`, and the old rule never looked at the lead.
+     *  - AGGRESSIVE: BALANCED, or whatever the plain rule took (typed word begins nothing).
+     *
+     * @param margin score lead of the correction over the runner-up; positive infinity without one.
+     */
+    fun allowsEdit(
+        kind: SlipKind,
+        tapCount: Int,
+        margin: Double,
+        hadCandidatesBefore: Boolean,
+        strength: AutoCorrectStrength,
+    ): Boolean {
+        if (kind == SlipKind.NEIGHBOUR_KEYS) return false
+        // A doubled letter in a three-letter typo would leave a two-letter word; only AGGRESSIVE (the plain
+        // rule below) takes that.
+        if (kind == SlipKind.LETTER_DOUBLED && tapCount < DOUBLED_MIN_TAPS && strength != AutoCorrectStrength.AGGRESSIVE) return false
+        if (strength == AutoCorrectStrength.CAUTIOUS) return !hadCandidatesBefore && margin >= CAUTIOUS_EDIT_MARGIN
+        if (strength == AutoCorrectStrength.AGGRESSIVE && !hadCandidatesBefore) return true
+        if (!hadCandidatesBefore && margin >= NO_PREFIX_MARGIN) return true
+        // No runner-up means nothing was weighed against the answer; for a typed word that begins a real
+        // word (`Telegram` for `Telegramm`) that is no evidence of a slip.
+        if (hadCandidatesBefore && margin == Double.POSITIVE_INFINITY) return false
+        return margin >= when (kind) {
+            SlipKind.LETTER_MISSING -> MISSING_MARGIN
+            SlipKind.LETTER_DOUBLED -> DOUBLED_MARGIN
+            else -> SWAPPED_MARGIN
+        }
     }
 }

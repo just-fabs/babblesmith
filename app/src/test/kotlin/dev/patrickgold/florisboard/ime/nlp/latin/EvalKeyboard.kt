@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -200,7 +201,12 @@ internal object EvalKeyboard {
 
     // ── The decoder under test ───────────────────────────────────────────────────────────────────
 
-    data class Decision(val word: String, val cost: Float, val freq: Int, val taps: Int)
+    /**
+     * [margin] is the winner's score lead over the runner-up *within the beam* (positive infinity when it
+     * has none). The provider's own margin also sees the length-changing fixes, which can only shrink it
+     * further, so a rule measured here is never more lenient than it looks.
+     */
+    data class Decision(val word: String, val cost: Float, val freq: Int, val taps: Int, val margin: Double)
 
     /** What the beam decides, scored exactly as the provider scores it. Null when it has no opinion. */
     fun decide(
@@ -214,16 +220,20 @@ internal object EvalKeyboard {
         var bestWord: String? = null
         var bestScore = Double.NEGATIVE_INFINITY
         var bestCost = 0f
+        var second = Double.NEGATIVE_INFINITY
         for (candidate in beam) {
             val f = freq[candidate.word] ?: continue
             val score = TouchScoring.score(f, candidate.cost, 0.0)
             if (score > bestScore) {
+                second = bestScore
                 bestScore = score
                 bestWord = candidate.word
                 bestCost = candidate.cost
+            } else if (score > second) {
+                second = score
             }
         }
         val word = bestWord ?: return null
-        return Decision(word = word, cost = bestCost, freq = freq[word] ?: 0, taps = typed.length)
+        return Decision(word = word, cost = bestCost, freq = freq[word] ?: 0, taps = typed.length, margin = if (second == Double.NEGATIVE_INFINITY) Double.POSITIVE_INFINITY else bestScore - second)
     }
 }

@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -158,7 +159,11 @@ internal object WordLearningGate {
      * Excess tap distance per tap (key-width²) below which a decoded alternative counts as a slip rather
      * than as a different word.
      *
-     * Larger than any budget in [AutoCommitGate], and that is the point. Those budgets answer *are we
+     * Larger than the per-letter budgets in [AutoCommitGate], and that is the point. (Since E13 the gate also
+     * swaps frequent, clear-cut two-slip fixes of four and five letters at up to 2.7, beyond 0.5 per tap
+     * here. Lifting this limit to match was measured: 48 % of short names learned against the 50 % that
+     * [LearningEvalTest] asks for. So the two rules differ there on purpose: a swapped word is not
+     * learned anyway — only what the user lets stand reaches the learner.) Those budgets answer *are we
      * sure enough to rewrite this?* and are therefore reluctant; this one answers *is there enough doubt
      * not to remember it?* and is therefore suspicious. Reusing the auto-commit budget here was the first
      * attempt and measured 67 % of typos remembered — it refuses to act unless the case is overwhelming,

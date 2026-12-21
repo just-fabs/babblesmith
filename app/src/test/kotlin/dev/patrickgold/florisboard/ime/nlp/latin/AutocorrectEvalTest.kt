@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -79,6 +80,15 @@ class AutocorrectEvalTest {
     /** A rule decides, given the tap evidence, whether the swap may happen unasked. */
     private fun interface Rule {
         fun allows(d: Decision): Boolean
+
+        /** Frequency the correction needs before the rule is asked at all (E13 Fix C: shipped rules vary it). */
+        fun floor(d: Decision): Int = MIN_FREQ
+    }
+
+    /** What ships at [strength], frequency floor included: both come from [AutoCommitGate]. */
+    private fun shipped(strength: AutoCorrectStrength) = object : Rule {
+        override fun allows(d: Decision) = AutoCommitGate.allows(d.cost, d.taps, d.freq, d.margin, strength)
+        override fun floor(d: Decision) = AutoCommitGate.minFreq(d.taps, d.margin, d.cost, SlipKind.NEIGHBOUR_KEYS, strength)
     }
 
     // ── Tap generation ───────────────────────────────────────────────────────────────────────────
@@ -159,10 +169,7 @@ class AutocorrectEvalTest {
                 add("no gate (ceiling)" to Rule { true })
                 // What actually ships, asked of the real gate rather than a copy of its arithmetic.
                 for (strength in AutoCorrectStrength.entries) {
-                    add(
-                        "SHIPPED · $strength" to
-                            Rule { AutoCommitGate.allows(it.cost, it.taps, strength) },
-                    )
+                    add("SHIPPED · $strength" to shipped(strength))
                 }
                 add("total ≤ 0.8  (was)" to Rule { it.cost <= 0.8f })
                 for (t in listOf(1.2f, 2.0f, 3.0f)) {
@@ -189,13 +196,13 @@ class AutocorrectEvalTest {
         // wants to debug. What must hold is the shape — every level protects correctly typed input, and
         // the default earns its loosening by fixing the slips the old rule could not see.
         fun harm(strength: AutoCorrectStrength) = mustKeep.count { (word, d) ->
-            d != null && d.word != word && d.freq >= MIN_FREQ && AutoCommitGate.allows(d.cost, d.taps, strength)
+            d != null && d.word != word && shipped(strength).let { r -> d.freq >= r.floor(d) && r.allows(d) }
         } * 100.0 / mustKeep.size
 
         fun cleanOneKeyFixed(strength: AutoCorrectStrength): Double {
             val cases = mustFix.filter { it.third == "clean 1" }
             return cases.count { (intended, d, _) ->
-                d.word == intended && d.freq >= MIN_FREQ && AutoCommitGate.allows(d.cost, d.taps, strength)
+                d.word == intended && shipped(strength).let { r -> d.freq >= r.floor(d) && r.allows(d) }
             } * 100.0 / cases.size
         }
 
@@ -263,11 +270,11 @@ class AutocorrectEvalTest {
         println("-".repeat(28 + 9 + kinds.size * 9 + 21))
         for ((name, rule) in rules) {
             val fixed = mustFix.count { (intended, d, _) ->
-                d.word == intended && d.freq >= MIN_FREQ && rule.allows(d)
+                d.word == intended && d.freq >= rule.floor(d) && rule.allows(d)
             }
             val perKind = kinds.joinToString(" ") { k ->
                 val hit = mustFix.count { (intended, d, kind) ->
-                    kind == k && d.word == intended && d.freq >= MIN_FREQ && rule.allows(d)
+                    kind == k && d.word == intended && d.freq >= rule.floor(d) && rule.allows(d)
                 }
                 "%7.1f%%".format(hit * 100.0 / (totals[k] ?: 1))
             }
@@ -275,10 +282,10 @@ class AutocorrectEvalTest {
             // separately because it is not a missed fix but a fresh error, and a looser gate buys more
             // of them at the same time as it buys more real fixes.
             val wrong = mustFix.count { (intended, d, _) ->
-                d.word != intended && d.freq >= MIN_FREQ && rule.allows(d)
+                d.word != intended && d.freq >= rule.floor(d) && rule.allows(d)
             }
             val broken = mustKeep.count { (word, d) ->
-                d != null && d.word != word && d.freq >= MIN_FREQ && rule.allows(d)
+                d != null && d.word != word && d.freq >= rule.floor(d) && rule.allows(d)
             }
             println(
                 "%-28s %7.1f%% %s %8.1f%% %9.2f%%".format(
