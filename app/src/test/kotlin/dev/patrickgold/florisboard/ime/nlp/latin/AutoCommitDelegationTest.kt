@@ -91,4 +91,50 @@ class AutoCommitDelegationTest {
             "no inline `allowAutoCommit && correction == lead …` eligibility",
         )
     }
+
+    // R17-S1: the data path into the shared rule. The evaluation harness rebuilds these four hand-overs
+    // itself, so a wrong one in suggest() would pass every other test. Source checks, on purpose.
+
+    @Test
+    fun theLeadFrequencyIsThatOfTheFirstCorrectionLookedUpInTheIndex() {
+        val call = callOf("AutoCommitDecision.allowsSilentSwap")
+        assertTrue(
+            call.contains("leadFreq = corrections.firstOrNull()?.let { index.freq[index.fold(it)] } ?: 0"),
+            "leadFreq must be the dictionary frequency of the first correction, not a constant:\n$call",
+        )
+    }
+
+    @Test
+    fun theUmlautBranchAsksTheSharedFrequencyFloorWithWordLengthAndSingleSpelling() {
+        assertTrue(
+            source.contains("AutoCommitGate.minFreqForRestoration(word.length, ranked.size == 1)"),
+            "the umlaut branch must ask minFreqForRestoration(word.length, ranked.size == 1)",
+        )
+        assertEquals(
+            1, Regex("""minFreqForRestoration\(""").findAll(source).count(),
+            "minFreqForRestoration is asked in one place only",
+        )
+    }
+
+    @Test
+    fun theTouchReadingKeepsItsMarginAndKindOnTheWayToTheDecision() {
+        val start = source.indexOf("CorrectionReaders.TouchReading(")
+        assertTrue(start >= 0, "touchCorrectionsFor must build a TouchReading")
+        assertEquals(start, source.lastIndexOf("CorrectionReaders.TouchReading("), "built in one place only")
+        val end = source.indexOf("\n        )", start)
+        val block = source.substring(start, end)
+        assertTrue(block.contains("topMargin = reading.topMargin,"), "the margin is the reader's:\n$block")
+        assertTrue(block.contains("topKind = reading.topKind,"), "the kind of slip is the reader's:\n$block")
+        assertTrue(block.contains("topCost = reading.topCost,"), "the cost is the reader's:\n$block")
+    }
+
+    @Test
+    fun theEligibilityCallIsNotCombinedWithAnythingAfterItsClosingBracket() {
+        val call = callOf("AutoCommitDecision.isEligible")
+        val after = source.substring(source.indexOf(call) + call.length)
+        assertTrue(
+            Regex("""^,\s*sourceProvider = this""").containsMatchIn(after),
+            "isEligible(...) must be followed directly by `, sourceProvider`, not by `|| …`:\n${after.take(80)}",
+        )
+    }
 }
