@@ -68,15 +68,7 @@ internal object GermanEvalKeyboard {
     }
 
     /** Key distance on this layout, the way `KeyProximityInfo.normSqDistance` reads the rendered one. */
-    val sqDistance: (Char, Char) -> Float? = { a, b ->
-        if (a == b) {
-            0f
-        } else {
-            val ia = layout.indexOf(a)
-            val ib = layout.indexOf(b)
-            if (ia < 0 || ib < 0) null else layout.sqDistanceBetween(ia, ib)
-        }
-    }
+    val sqDistance: (Char, Char) -> Float? = EvalKeyboard.sqDistance(layout)
 
     /** True when every letter of [word] has a key on the layout (ß, é, … have none). */
     fun typeable(word: String): Boolean = word.length >= 3 && word.lowercase().all { it in centres }

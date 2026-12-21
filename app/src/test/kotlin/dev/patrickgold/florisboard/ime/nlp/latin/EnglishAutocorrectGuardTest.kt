@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
  * "valid words the English dictionary lacks" (names, foreign words, new words), the same stand-in the
  * review used. Not a product test: no bigram context, no user dictionary, synthetic QWERTY.
  *
- * Bands = today's measured value + a reserve (see [BANDS]). AGGRESSIVE replaced 3 of 1504 words more with
+ * Bands = today's measured value, no reserve (see [BANDS]). AGGRESSIVE replaced 3 of 1504 words more with
  * Fix B than before (lead, 21.12.2026: accepted, AGGRESSIVE is not the default level); the guard only
  * keeps it from growing. No rule was changed for this test.
  */
@@ -39,34 +39,25 @@ class EnglishAutocorrectGuardTest {
         const val SAMPLE = 1500
 
         /** QWERTY key distance, the way the provider reads the rendered layout. */
-        val sqDistance: (Char, Char) -> Float? = { a, b ->
-            if (a == b) {
-                0f
-            } else {
-                val layout = EvalKeyboard.layout
-                val ia = layout.indexOf(a)
-                val ib = layout.indexOf(b)
-                if (ia < 0 || ib < 0) null else layout.sqDistanceBetween(ia, ib)
-            }
-        }
+        val sqDistance: (Char, Char) -> Float? = EvalKeyboard.sqDistance(EvalKeyboard.layout)
 
         /**
-         * Allowed number of replaced words of [SAMPLE] per level: measured value + reserve.
+         * Allowed number of replaced words of [SAMPLE] per level: measured value, exactly.
          *
-         * | level      | measured (Seed 20261221, QWERTY) | reserve | band |
-         * |------------|---------------------------------:|--------:|-----:|
-         * | CAUTIOUS   |                  60 of 1500 = 4.0 % |      +5 |   65 |
-         * | BALANCED   |                  82 of 1500 = 5.5 % |      +5 |   87 |
-         * | AGGRESSIVE |                 109 of 1500 = 7.3 % |      +5 |  114 |
+         * | level      | measured (Seed 20261221, QWERTY) | band |
+         * |------------|---------------------------------:|-----:|
+         * | CAUTIOUS   |                  60 of 1500 = 4.0 % |   60 |
+         * | BALANCED   |                  82 of 1500 = 5.5 % |   82 |
+         * | AGGRESSIVE |                 109 of 1500 = 7.3 % |  109 |
          *
-         * The sample is fixed, so the measurement is exact; the reserve of 5 words (0.3 points) only keeps
-         * an unrelated change in the shared parts from turning this red by one word. The figures differ from
-         * the review's probe (QWERTZ taps, other sample) and are not comparable with it.
+         * The sample is fixed, so the measurement is exact and there is no reserve: one more replaced word
+         * turns this red and calls for a deliberate re-measurement, which is what the guard is for. The
+         * figures differ from the review's probe (QWERTZ taps, other sample) and are not comparable with it.
          */
         val BANDS: Map<AutoCorrectStrength, Int> = mapOf(
-            AutoCorrectStrength.CAUTIOUS to 65,
-            AutoCorrectStrength.BALANCED to 87,
-            AutoCorrectStrength.AGGRESSIVE to 114,
+            AutoCorrectStrength.CAUTIOUS to 60,
+            AutoCorrectStrength.BALANCED to 82,
+            AutoCorrectStrength.AGGRESSIVE to 109,
         )
     }
 
