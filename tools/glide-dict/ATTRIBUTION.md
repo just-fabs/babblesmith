@@ -78,6 +78,28 @@ has not reached yet.
   the time (Portuguese `maria`, `lisboa`; Danish `danmark`; German `zeit`, `essen`). The word lists themselves
   are unchanged.
 
+## German: the list was extended at its rare end (2026-12-23)
+The bundled `de.json` used to stop at the 100,000th word of the OpenSubtitles list (28 sightings), which
+left 64,470 words after the Hunspell filter. It now takes every word seen at least 5 times: 152,157 words.
+Same two sources, no new one.
+
+```
+python3 generate.py de --opus de --dict de --top 100000 --min-count 5 --scale-top 100000 \
+    --extend ../../app/src/main/assets/ime/dict/de.json --out <dir>
+```
+
+- `--extend` keeps the 64,470 words and their frequencies exactly as they were and only adds the words
+  the list lacked, 87,687 of them, none with a hyphen (see `extend()` in `generate.py` for both reasons).
+- `--scale-top 100000` keeps the frequency scale where it was, so every added word is at 128, the value
+  of the rarest word the list already had. They are not ranked among themselves.
+- Why 5: measured on the 400,000 most frequent words of German Wikipedia (word counts from
+  IlyaSemenov/wikipedia-word-frequency, 2022-08-29 — used for this measurement only, nothing of it is in
+  the list). Of the running words Hunspell takes as German, the keyboard did not know 6.3 %; at 10
+  sightings 4.2 %, at 5 sightings 3.2 %, at 3 sightings 2.6 % — for 43 k, 88 k and 138 k more words.
+- Not redone: `de_case_mixed.txt` and the context tables come from the Leipzig news package and were
+  left as they are. The words they would add are still missing — the subtitles do not have
+  `Wärmepumpe`, `Homeoffice` or `Koalitionsvertrag`; a news corpus merged in with `--leipzig` would.
+
 ## Bundled languages
 English (`en`, from the upstream FlorisBoard dictionary) and German (`de`) ship inside the app; all other
 languages download on demand. The English list came entirely in lowercase; `recase.py` gave it its capitals
