@@ -146,7 +146,7 @@ class ImeDictationSink(context: Context) : DictationSink {
     private fun field(): KeyboardManager.InternalField? = keyboardManager.activeInternalField()
 
     override fun commitText(text: String, verify: Boolean): Boolean {
-        nlpManager.endReworkingDictionaryPromptWord() // a dictation ends the editing of a word (E8b)
+        nlpManager.endReworkingWord() // a dictation ends the editing of a word (E8b)
         field()?.let { field ->
             keyboardManager.fieldText(field)?.let { keyboardManager.setFieldText(field, it.insert(text)) }
             keyboardManager.reevaluateInputShiftState()
@@ -229,7 +229,7 @@ class ImeDictationSink(context: Context) : DictationSink {
     }
 
     override fun commitDictationFinal(finalText: String, prevText: String): Boolean {
-        nlpManager.endReworkingDictionaryPromptWord() // a dictation ends the editing of a word (E8b)
+        nlpManager.endReworkingWord() // a dictation ends the editing of a word (E8b)
         val surface = previewSurface(prevText)
         activePreview = null
         if (surface is PreviewSurface.Field) {

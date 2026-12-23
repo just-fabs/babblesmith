@@ -14,29 +14,26 @@ package dev.patrickgold.florisboard.ime.nlp.latin
  * What the rejected-correction feature (E8) may do right now, decided from plain flags so it can be
  * tested without an editor or preferences.
  *
- * Two things hang off the same situation but not off the same switch:
- *  - [keepAsTyped]: a word the user already saw replaced and typed again by hand is left alone. This is
- *    part of E8 and does not depend on the "ask" switch.
- *  - [askQuestion]: the "add to dictionary?" question in the strip. This is what the switch controls.
+ *  - [keepAsTyped]: a word the user already saw replaced and typed again by hand is left alone, and a
+ *    correction that was taken back is remembered so that editing the restored word is noticed.
  *
- * Incognito, fields without suggestions, password fields and a missing personal dictionary stop both.
+ * Incognito, fields without suggestions, password fields and a missing personal dictionary stop it.
  * A password field or a field that sets `TYPE_TEXT_FLAG_NO_SUGGESTIONS` is a block of its own, not
  * something [suggestionsWanted] may or may not happen to cover: the user's "ignore the app's block"
- * setting must not open the dictionary question there.
+ * setting must not remember typed words there.
  */
-data class DictionaryPromptGate(val keepAsTyped: Boolean, val askQuestion: Boolean) {
+data class RejectedCorrectionGate(val keepAsTyped: Boolean) {
     companion object {
         fun of(
-            askSwitchOn: Boolean,
             incognito: Boolean,
             suggestionsWanted: Boolean,
             userDictionaryAvailable: Boolean,
             passwordField: Boolean = false,
             noSuggestionsFlag: Boolean = false,
-        ): DictionaryPromptGate {
+        ): RejectedCorrectionGate {
             val allowed = !incognito && suggestionsWanted && userDictionaryAvailable &&
                 !passwordField && !noSuggestionsFlag
-            return DictionaryPromptGate(keepAsTyped = allowed, askQuestion = allowed && askSwitchOn)
+            return RejectedCorrectionGate(keepAsTyped = allowed)
         }
     }
 }

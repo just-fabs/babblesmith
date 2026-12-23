@@ -294,39 +294,6 @@
   "smartbar-candidate-spacer": {
     "foreground": "var(--surface)"
   },
-  "smartbar-ask-add-word": {
-    "foreground": "var(--on-background)",
-    "font-size": "14sp",
-    "text-max-lines": "1",
-    "text-overflow": "ellipsis"
-  },
-  "smartbar-ask-add-question": {
-    "foreground": "var(--on-surface-variant)",
-    "font-size": "12sp",
-    "text-max-lines": "1",
-    "text-overflow": "ellipsis"
-  },
-  "smartbar-ask-add-yes": {
-    "background": "var(--primary)",
-    "foreground": "var(--on-surface)",
-    "font-size": "14sp",
-    "padding": "12dp 0dp",
-    "shape": "var(--shape-chip)",
-    "text-max-lines": "1",
-    "text-overflow": "ellipsis"
-  },
-  "smartbar-ask-add-no": {
-    "background": "var(--surface)",
-    "foreground": "var(--on-surface)",
-    "font-size": "14sp",
-    "padding": "12dp 0dp",
-    "shape": "var(--shape-chip)",
-    "text-max-lines": "1",
-    "text-overflow": "ellipsis"
-  },
-  "smartbar-ask-add-check": {
-    "foreground": "var(--on-background)"
-  },
 
   "clipboard-header": {
     "foreground": "var(--on-background)",

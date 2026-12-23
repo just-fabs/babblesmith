@@ -11,19 +11,10 @@
 package dev.patrickgold.florisboard.ime.nlp.latin
 
 /**
- * The decisions of E8b ("the question follows the edited word") that the editor and [NlpManager] only
- * carry out, kept apart so they can be tested without either (pattern: [EndOfWordPlan]).
+ * The decisions of E8b (a restored or kept word that is edited afterwards) that the editor and [NlpManager]
+ * only carry out, kept apart so they can be tested without either (pattern: [EndOfWordPlan]).
  */
-object DictionaryPromptRework {
-    /**
-     * What to do when a taken-back correction is reported: [remember] the word (so it can be edited next,
-     * and its count taken back) and, only with [ask], show the question. [remember] does not depend on the
-     * switch (R7-M2), [ask] does.
-     */
-    data class UndoPlan(val remember: Boolean, val ask: Boolean)
-
-    fun undoPlan(gate: DictionaryPromptGate): UndoPlan = UndoPlan(remember = gate.keepAsTyped, ask = gate.askQuestion)
-
+object RejectedCorrectionRework {
     /** A backspace is only watched when it deletes a single position; a selection is just deleted. */
     fun watchesBackspace(selectionMode: Boolean): Boolean = !selectionMode
 
@@ -31,7 +22,7 @@ object DictionaryPromptRework {
      * Whether the count written when a correction was taken back goes again: only for trigger A, and only
      * when the count was written for exactly the word being edited ([countedWord]).
      */
-    fun withdrawsCount(reworking: DictionaryPromptTracker.Reworking?, countedWord: String?): Boolean =
+    fun withdrawsCount(reworking: RejectedCorrectionTracker.Reworking?, countedWord: String?): Boolean =
         reworking != null && reworking.undoneCorrection && countedWord != null && countedWord == reworking.word
 
     /**
@@ -56,8 +47,5 @@ object DictionaryPromptRework {
     fun keepsAsTyped(reworked: Boolean, retyped: Boolean): Boolean = reworked || retyped
 
     /** The reworked word is only left alone when the gate allows keeping words as typed at all. */
-    fun leavesReworkedWordAlone(consumed: Boolean, gate: DictionaryPromptGate): Boolean = consumed && gate.keepAsTyped
-
-    /** The question for the reworked word is shown only when the switch (and everything else) allows. */
-    fun asksAboutReworkedWord(gate: DictionaryPromptGate): Boolean = gate.askQuestion
+    fun leavesReworkedWordAlone(consumed: Boolean, gate: RejectedCorrectionGate): Boolean = consumed && gate.keepAsTyped
 }

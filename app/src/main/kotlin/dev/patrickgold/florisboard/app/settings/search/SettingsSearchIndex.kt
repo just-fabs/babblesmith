@@ -246,7 +246,6 @@ object SettingsSearchIndex {
         // against this change and dropped eight existing hand-added rows, which is the documented
         // behaviour — it only sees what it can parse, and everything else disappears on every pass.
         SettingsSearchEntry(R.string.pref__dictionary__learn_typed_words__label, R.string.settings__dictionary__title, Routes.Settings.Dictionary, anchor = "pref__dictionary__learn_typed_words__label"),
-        SettingsSearchEntry(R.string.pref__dictionary__ask_after_undo__label, R.string.settings__dictionary__title, Routes.Settings.Dictionary, anchor = "pref__dictionary__ask_after_undo__label"),
         SettingsSearchEntry(R.string.pref__dictionary__manage_learned_words__label, R.string.settings__dictionary__title, Routes.Settings.Dictionary, anchor = "pref__dictionary__manage_learned_words__label"),
         SettingsSearchEntry(R.string.settings__learned__title, R.string.settings__learned__title, Routes.Settings.LearnedWords, parentRes = R.string.settings__dictionary__title),
         // Hand-added (issue #264): the contact import lives in the personal dictionary's ⋮ menu, which the

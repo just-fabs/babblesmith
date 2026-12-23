@@ -68,8 +68,8 @@ const val ACCEPT_FIELD_TAIL = "\u0000field"
 fun acceptTail(textBeforeCursor: CharSequence): String = textBeforeCursor.takeLast(ACCEPT_TAIL_LENGTH).toString()
 
 /**
- * Whether the strip is showing word suggestions right now (R9-S2). False while the dictionary question or its
- * confirmation stands in it, while the smartbar is off, in the layout "actions only" and while the shared
+ * Whether the strip is showing word suggestions right now (R9-S2). False while the smartbar is off, in the
+ * layout "actions only" and while the shared
  * actions row is open on top of the suggestions, while a dictation runs (the strip shows the dictation row,
  * R10-S1) and while the system's inline autofill entries stand in it (R10-S1). Not asked: selection prompt
  * chips (a selection is refused anyway).
@@ -78,12 +78,10 @@ fun stripShowsWordSuggestions(
     smartbarEnabled: Boolean,
     layout: SmartbarLayout,
     sharedActionsExpanded: Boolean,
-    dictionaryQuestionOpen: Boolean,
-    dictionaryConfirmationOpen: Boolean,
     dictating: Boolean,
     inlineAutofillShown: Boolean,
 ): Boolean {
-    if (!smartbarEnabled || dictionaryQuestionOpen || dictionaryConfirmationOpen) return false
+    if (!smartbarEnabled) return false
     if (dictating || inlineAutofillShown) return false
     return when (layout) {
         SmartbarLayout.ACTIONS_ONLY -> false

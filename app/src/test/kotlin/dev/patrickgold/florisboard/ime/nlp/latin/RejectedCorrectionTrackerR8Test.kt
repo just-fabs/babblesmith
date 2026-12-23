@@ -18,16 +18,16 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** R8-S2 (decision lead): empty text does not end the editing; leaving the word brings W back as "replaced". */
-class DictionaryPromptTrackerR8Test {
+class RejectedCorrectionTrackerR8Test {
     // Rot, wenn leerer Text (gehaltene Löschtaste auf leerem Feld) den Zustand "wird nachbearbeitet" beendet.
     @Test
     fun `R8-S2 empty text does not end the editing or the subject`() {
-        val t = DictionaryPromptTracker()
+        val t = RejectedCorrectionTracker()
         t.onKeptAsTyped("YOKO")
         assertNotNull(t.onDeletedIntoWord("YOKO"))
         assertNull(t.onDeletedIntoWord(""))
         assertTrue(t.isReworking)
-        val u = DictionaryPromptTracker()
+        val u = RejectedCorrectionTracker()
         u.onCorrectionUndone("YOKO", "token")
         assertNull(u.onDeletedIntoWord(""))
         assertEquals("YOKO", u.subjectWord)
@@ -40,7 +40,7 @@ class DictionaryPromptTrackerR8Test {
     @Test
     fun `R8-S2 deleting past the word brings it back as replaced`() {
         for (left in listOf("Ich sage ", "Ich sage\n")) {
-            val t = DictionaryPromptTracker()
+            val t = RejectedCorrectionTracker()
             t.onSilentCorrection("YOKO", "YOGA")
             t.onCorrectionUndone("YOKO", "token")
             assertNotNull(t.onDeletedIntoWord("Ich sage YOKO"))
@@ -56,7 +56,7 @@ class DictionaryPromptTrackerR8Test {
     // ein anderes Wort als W.
     @Test
     fun `R8-S2 only the word that was being edited comes back`() {
-        val t = DictionaryPromptTracker()
+        val t = RejectedCorrectionTracker()
         t.onKeptAsTyped("YOKO")
         assertNull(t.onDeletedIntoWord("Ich sage "))
         assertFalse(t.shouldKeepAsTyped("YOKO"), "never edited, so nothing to bring back")
@@ -65,7 +65,7 @@ class DictionaryPromptTrackerR8Test {
     // Rot, wenn die Wortzahl-Grenze (MAX_REMEMBERED) beim Zurückmerken verletzt wird.
     @Test
     fun `R8-S2 bringing back respects the limit of remembered words`() {
-        val t = DictionaryPromptTracker()
+        val t = RejectedCorrectionTracker()
         t.onSilentCorrection("YOKO", "YOGA")
         t.onCorrectionUndone("YOKO", "token")
         t.onDeletedIntoWord("YOKO")
@@ -82,7 +82,7 @@ class DictionaryPromptTrackerR8Test {
     @Test
     fun `R11-S2 a reworked word that was never replaced is not remembered as replaced`() {
         for (word in listOf("YOLO", "Haus")) {
-            val t = DictionaryPromptTracker()
+            val t = RejectedCorrectionTracker()
             t.onKeptAsTyped(word)
             assertNotNull(t.onDeletedIntoWord("Ich sage $word"))
             assertNull(t.onDeletedIntoWord("Ich sage "))

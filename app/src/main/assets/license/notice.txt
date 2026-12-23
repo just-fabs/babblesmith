@@ -22,10 +22,10 @@ Changes made by just-fabs (Babblesmith) in 2026, relative to Dictate Keyboard
     settings; Wear OS module aligned to the new applicationId.
   - Dictation: floating bubble delivery, placement and whole-field selection;
     wear sync channel changes; instant-recording policy.
-  - Suggestions and dictionary: prompt to add a word to the dictionary after
-    an undone autocorrection, withdrawal of learned-word counts, accept-first-
-    suggestion swipe action on the space bar, bundled German bigram and
-    trigram lists, arm64-only release builds.
+  - Suggestions and dictionary: a word typed again after an autocorrection is
+    kept as typed, withdrawal of learned-word counts, accept-first-suggestion
+    swipe action on the space bar, bundled German bigram and trigram lists,
+    arm64-only release builds.
   - Changed files carry a "Modified by just-fabs (Babblesmith), 2026" line in
     their license header where the file format allows a comment; the full list
     is available from the git history of this repository

@@ -18,14 +18,12 @@
 package dev.patrickgold.florisboard.app.settings.dictionary
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.settings.search.settingsSearchAnchor
 import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
-import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.Preference
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
 import org.florisboard.lib.compose.stringRes
@@ -72,22 +70,6 @@ fun DictionaryScreen() = FlorisScreen {
             modifier = Modifier.settingsSearchAnchor("pref__dictionary__learn_typed_words__label"),
             title = stringRes(R.string.pref__dictionary__learn_typed_words__label),
             summary = stringRes(R.string.pref__dictionary__learn_typed_words__summary),
-            enabledIf = { prefs.dictionary.enableFlorisUserDictionary isEqualTo true },
-        )
-        // E8: the question after an undone autocorrection. It writes into the same internal dictionary, so
-        // it is greyed out with it, like the learning switch above. The summary says why.
-        val internalDictionaryOn by prefs.dictionary.enableFlorisUserDictionary.collectAsState()
-        SwitchPreference(
-            prefs.suggestion.askDictionaryAfterRejectedCorrection,
-            modifier = Modifier.settingsSearchAnchor("pref__dictionary__ask_after_undo__label"),
-            title = stringRes(R.string.pref__dictionary__ask_after_undo__label),
-            summary = stringRes(
-                if (internalDictionaryOn) {
-                    R.string.pref__dictionary__ask_after_undo__summary
-                } else {
-                    R.string.pref__dictionary__ask_after_undo__summary_disabled
-                },
-            ),
             enabledIf = { prefs.dictionary.enableFlorisUserDictionary isEqualTo true },
         )
         Preference(
