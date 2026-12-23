@@ -103,6 +103,7 @@ import dev.patrickgold.florisboard.dictate.recognition.RecognitionSink
 import dev.patrickgold.florisboard.dictate.snippet.SnippetTriggers
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.keyboardManager
+import dev.patrickgold.florisboard.nlpManager
 import dev.patrickgold.florisboard.lib.util.AppVersionUtils
 import org.florisboard.lib.kotlin.curlyFormat
 import kotlinx.coroutines.CancellationException
@@ -226,6 +227,11 @@ object DictateController {
             val detail: String? = null,
             /** Informational (not a failure), e.g. "no speech detected" — rendered neutral, not red. */
             val neutral: Boolean = false,
+            /**
+             * The corrections a proofreading made that still stand in the field. Tapping the notice lists
+             * them, and tapping one takes it back ([takeBackCorrection]). Null for every other notice.
+             */
+            val review: List<Proofreading.Correction>? = null,
         ) : UiState
         /**
          * Offer to send a recording that was interrupted because the keyboard closed mid-recording: the
@@ -262,6 +268,9 @@ object DictateController {
 
         /** Open the Dictate provider settings (fixable errors like an invalid/missing API key). */
         OPEN_SETTINGS,
+
+        /** Take back everything the proofreading just changed ([takeBackCorrection]). The notice still clears itself. */
+        UNDO_PROOFREAD,
 
         /**
          * Export the kept recording to Downloads (issue #144): offered when transcription fails for a
@@ -1099,6 +1108,7 @@ object DictateController {
     /** Clears a transient error back to idle (the Smartbar UI calls this after showing it briefly). */
     fun clearError() {
         if (_state.value is UiState.Error) _state.value = UiState.Idle
+        proofreadSession = null // taking a correction back is offered by its notice and goes with it
     }
 
     /**
@@ -4654,6 +4664,7 @@ object DictateController {
             return
         }
 
+        proofreadSession = null
         _state.value = UiState.Rewording(appContext.getString(R.string.dictate__status_proofreading))
         rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
@@ -4675,11 +4686,19 @@ object DictateController {
                 // selection left standing is what the next key press replaces.
                 val committed = writeToSink(sink, outcome.text)
                 if (reportOverlayInsertFailure(appContext, committed, outcome.text)) return@launch
+                if (corrections != null) learnFromProofreading(appContext, outcome.leftStanding)
                 _state.value = when {
                     corrections == null -> UiState.Error(
                         message = appContext.getString(R.string.dictate__error_proofread_unreadable),
                         detail = reply.take(PROOFREAD_DETAIL_CHARS).takeIf { it.isNotBlank() },
                     )
+                    // Corrections can be taken back where the whole field was proofread: only then is it
+                    // known what the field holds afterwards, which is what a take-back checks first.
+                    outcome.applied.isNotEmpty() && wholeField -> {
+                        val review = Proofreading.Review.of(source, outcome.applied)
+                        proofreadSession = ProofreadSession(review, outputTarget)
+                        proofreadNotice(appContext, review)
+                    }
                     outcome.applied.isNotEmpty() -> UiState.Error(
                         message = appContext.resources.getQuantityString(
                             R.plurals.dictate__notice_proofread_fixed, outcome.applied.size, outcome.applied.size,
@@ -4716,6 +4735,100 @@ object DictateController {
 
     /** How much of a model's answer, or of a list of corrections, the notice's detail carries. */
     private const val PROOFREAD_DETAIL_CHARS = 600
+
+    /** The last proofreading whose corrections can still be taken back, and where its text was written. */
+    private class ProofreadSession(val review: Proofreading.Review, val target: OutputTarget)
+
+    private var proofreadSession: ProofreadSession? = null
+
+    private fun proofreadNotice(context: Context, review: Proofreading.Review) = UiState.Error(
+        message = context.resources.getQuantityString(
+            R.plurals.dictate__notice_proofread_fixed, review.standing.size, review.standing.size,
+        ),
+        action = ErrorAction.UNDO_PROOFREAD,
+        neutral = true,
+        review = review.standing,
+    )
+
+    /**
+     * Takes [correction] of the last proofreading back out of the field, or all of them when it is null.
+     *
+     * The field is read first and nothing is written unless it still holds exactly what the proofreading
+     * left there: a text the user has gone on writing in is theirs, and putting the old one back over it
+     * would delete what they wrote since. Offered by the proofreading's notice only, and gone with it.
+     */
+    fun takeBackCorrection(context: Context, correction: Proofreading.Correction?) {
+        val session = proofreadSession ?: return
+        if ((_state.value as? UiState.Error)?.review == null || rewordJob != null) return
+        val next = if (correction == null) session.review.withoutAll() else session.review.without(correction)
+        if (next === session.review) return
+        val appContext = context.applicationContext
+        outputTarget = session.target
+        val sink = sink(appContext)
+        rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                val current = sink.selectWholeField()
+                if (current == null) {
+                    proofreadSession = null
+                    _state.value = UiState.Error(
+                        message = appContext.getString(R.string.dictate__error_prompt_field_unreadable),
+                    )
+                    return@launch
+                }
+                val unchanged = current == session.review.text
+                // Written in either case: the field is selected as a whole now, and a selection left
+                // standing is what the next key press replaces.
+                val text = if (unchanged) next.text else current
+                val committed = writeToSink(sink, text)
+                if (reportOverlayInsertFailure(appContext, committed, text)) {
+                    proofreadSession = null
+                    return@launch
+                }
+                when {
+                    !unchanged -> {
+                        proofreadSession = null
+                        _state.value = UiState.Error(
+                            message = appContext.getString(R.string.dictate__notice_proofread_changed),
+                            neutral = true,
+                        )
+                    }
+                    next.standing.isEmpty() -> {
+                        proofreadSession = null
+                        _state.value = UiState.Error(
+                            message = appContext.getString(R.string.dictate__notice_proofread_undone),
+                            neutral = true,
+                        )
+                    }
+                    else -> {
+                        proofreadSession = ProofreadSession(next, session.target)
+                        _state.value = proofreadNotice(appContext, next)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                proofreadSession = null
+                _state.value = UiState.Error(
+                    message = appContext.getString(R.string.dictate__error_rewording_failed),
+                    kind = DictateApiException.Kind.UNKNOWN,
+                    detail = t.message?.takeIf { it.isNotBlank() },
+                )
+            } finally {
+                rewordJob = null
+            }
+        }
+    }
+
+    /**
+     * Hands the words a proofreading left alone to the keyboard's word learning
+     * ([dev.patrickgold.florisboard.ime.nlp.NlpManager.learnProofreadWords]). Only for a text in the
+     * keyboard's own field: the floating button proofreads text the keyboard never saw being written.
+     */
+    private fun learnFromProofreading(context: Context, words: List<String>) {
+        if (outputTarget != OutputTarget.IME || words.isEmpty()) return
+        if (!prefs.dictate.proofreadLearnsWords.get()) return
+        runCatching { context.nlpManager().value.learnProofreadWords(words) }
+    }
 
     /**
      * Starts (or stops) a *live prompt* recording: the spoken transcript is sent to the rewording

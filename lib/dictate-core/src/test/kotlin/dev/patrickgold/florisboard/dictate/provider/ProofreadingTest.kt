@@ -152,4 +152,66 @@ class ProofreadingTest : FunSpec({
             outcome.skipped shouldBe 0
         }
     }
+    context("the words left standing") {
+        test("every word no entry touches, once, in order") {
+            Proofreading.apply("Der Hund und der Hund bellt.", emptyList()).leftStanding shouldBe
+                listOf("Der", "Hund", "und", "der", "bellt")
+        }
+
+        test("a word an entry names is not one that was left alone, whether the entry could be made or not") {
+            val outcome = Proofreading.apply(
+                "Ich weis das Kubernetes läuft",
+                listOf(Correction("weis das", "weiß, dass"), Correction("läuft", "läuft")),
+            )
+            outcome.leftStanding shouldBe listOf("Ich", "Kubernetes")
+        }
+
+        test("a word an entry reaches into is left out whole") {
+            Proofreading.apply("Hallo ,Welt", listOf(Correction("o ,W", "o, W"))).leftStanding.shouldBeEmpty()
+        }
+
+        test("apostrophes and hyphens inside a word belong to it, digits make it no word") {
+            Proofreading.apply("Wie geht's der E-Mail vom 2nd mp3 - gut", emptyList()).leftStanding shouldBe
+                listOf("Wie", "geht's", "der", "E-Mail", "vom", "gut")
+        }
+    }
+
+    context("taking corrections back") {
+        val source = "Ich weis das es seid gestern regnet"
+        val weiss = Correction("weis das", "weiß, dass")
+        val seit = Correction("seid", "seit")
+
+        test("a review starts with every correction that could be made") {
+            val review = Proofreading.Review.of(source, listOf(weiss, seit, Correction("fehlt", "x")))
+            review.text shouldBe "Ich weiß, dass es seit gestern regnet"
+            review.standing shouldBe listOf(weiss, seit)
+        }
+
+        test("one correction taken back leaves the others") {
+            val review = Proofreading.Review.of(source, listOf(weiss, seit)).without(weiss)
+            review.text shouldBe "Ich weis das es seit gestern regnet"
+            review.standing shouldBe listOf(seit)
+        }
+
+        test("the last one taken back gives the text as it was") {
+            val review = Proofreading.Review.of(source, listOf(weiss, seit)).without(seit).without(weiss)
+            review.text shouldBe source
+            review.standing.shouldBeEmpty()
+        }
+
+        test("all at once") {
+            Proofreading.Review.of(source, listOf(weiss, seit)).withoutAll().text shouldBe source
+        }
+
+        test("a correction that does not stand changes nothing") {
+            val review = Proofreading.Review.of(source, listOf(seit))
+            review.without(weiss).text shouldBe review.text
+        }
+
+        test("a replacement that also occurs elsewhere in the text is not confused with it") {
+            val review = Proofreading.Review.of("seit wann seid ihr da", listOf(seit))
+            review.text shouldBe "seit wann seit ihr da"
+            review.without(seit).text shouldBe "seit wann seid ihr da"
+        }
+    }
 })

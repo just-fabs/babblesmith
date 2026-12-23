@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.ListAlt
 import androidx.compose.material.icons.filled.ModelTraining
+import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.ViewAgenda
@@ -122,6 +123,15 @@ fun DictateRewordingScreen() = FlorisScreen {
             enabledIf = { prefs.dictate.rewordingEnabled isEqualTo true },
             infoTitle = stringRes(R.string.dictate__command_word_info_title),
             infoText = stringRes(R.string.dictate__command_word_info_description),
+        )
+
+        SwitchPreference(
+            prefs.dictate.proofreadLearnsWords,
+            icon = Icons.Default.Spellcheck,
+            modifier = Modifier.settingsSearchAnchor("dictate__proofread_learns_words_title"),
+            title = stringRes(R.string.dictate__proofread_learns_words_title),
+            summary = stringRes(R.string.dictate__proofread_learns_words_summary),
+            enabledIf = { prefs.dictate.rewordingEnabled isEqualTo true },
         )
 
         SwitchPreference(

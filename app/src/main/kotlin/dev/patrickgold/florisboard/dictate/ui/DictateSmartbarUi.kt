@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,6 +42,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.AltRoute
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudOff
@@ -116,6 +118,7 @@ import androidx.compose.ui.window.PopupProperties
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.dictate.DictateController
+import dev.patrickgold.florisboard.dictate.provider.Proofreading
 import dev.patrickgold.florisboard.dictate.DictateLanguages
 import dev.patrickgold.florisboard.dictate.DictateRecordingAnimation
 import dev.patrickgold.florisboard.dictate.PushToTalkPhase
@@ -658,8 +661,11 @@ private fun RowScope.RewordingContent(state: DictateController.UiState.Rewording
 @Composable
 private fun RowScope.ErrorContent(state: DictateController.UiState.Error) {
     val context = LocalContext.current
-    var detailOpen by remember(state) { mutableStateOf(false) }
-    val hasDetail = !state.detail.isNullOrBlank()
+    // A proofreading's notice is replaced by the next one each time a correction is taken back; the list
+    // stays open across that, so several can be taken back without opening it again.
+    val review = state.review
+    var detailOpen by remember(if (review != null) "review" else state) { mutableStateOf(false) }
+    val hasDetail = !state.detail.isNullOrBlank() || review != null
     val hasAction = state.action != DictateController.ErrorAction.NONE
     // Real errors are tinted a distinct red so they stand out; informational notices (e.g. "no speech
     // detected", issue #93) use the normal themed Smartbar foreground so they don't look like a failure.
@@ -691,7 +697,17 @@ private fun RowScope.ErrorContent(state: DictateController.UiState.Error) {
             Spacer(modifier = Modifier.width(8.dp))
             BarMessage(text = state.message, color = errorColor, fontWeight = FontWeight.Medium)
         }
-        if (detailOpen && hasDetail) {
+        if (detailOpen && review != null) {
+            ProofreadReviewPopup(
+                corrections = review,
+                onTakeBack = { DictateController.takeBackCorrection(context, it) },
+                onDismiss = { detailOpen = false },
+            )
+            LaunchedEffect(review) {
+                delay(15_000L)
+                detailOpen = false
+            }
+        } else if (detailOpen && hasDetail) {
             ErrorDetailPopup(detail = state.detail.orEmpty(), onDismiss = { detailOpen = false })
             // Nothing outside the popup can close it (see [ErrorDetailPopup]), so it closes itself rather
             // than sitting over the keys until the next dictation.
@@ -732,6 +748,27 @@ private fun RowScope.ErrorContent(state: DictateController.UiState.Error) {
                 )
             }
             DismissButton()
+        }
+        DictateController.ErrorAction.UNDO_PROOFREAD -> {
+            SnyggIconButton(
+                elementName = FlorisImeUi.SmartbarActionKey.elementName,
+                onClick = { DictateController.takeBackCorrection(context, null) },
+                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+            ) {
+                SnyggIcon(
+                    imageVector = Icons.AutoMirrored.Filled.Undo,
+                    contentDescription = stringRes(R.string.dictate__action_undo_proofread),
+                )
+            }
+            // Not an error waiting for an answer: it goes by itself like any notice, only later, so there
+            // is time to read the count and decide. The timer starts again with every correction taken back
+            // and waits while the list is open.
+            LaunchedEffect(state, detailOpen) {
+                if (!detailOpen) {
+                    delay(12_000L)
+                    DictateController.clearError()
+                }
+            }
         }
         DictateController.ErrorAction.NONE -> {
             // Purely informational: auto-clear, but pause the timer while the detail popup is open.
@@ -874,6 +911,70 @@ private fun ErrorDetailPopup(detail: String, onDismiss: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.size(6.dp))
                 Text(text = detail)
+            }
+        }
+    }
+}
+
+/**
+ * The corrections a proofreading made, one per line as `wrong → right`. Tapping a line takes that
+ * correction back out of the text; the list then shows the ones that are left. Placed and closed like
+ * [ErrorDetailPopup].
+ */
+@Composable
+private fun ProofreadReviewPopup(
+    corrections: List<Proofreading.Correction>,
+    onTakeBack: (Proofreading.Correction) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Popup(
+        properties = PopupProperties(focusable = false, clippingEnabled = false),
+        popupPositionProvider = remember {
+            object : PopupPositionProvider {
+                override fun calculatePosition(
+                    anchorBounds: IntRect,
+                    windowSize: IntSize,
+                    layoutDirection: LayoutDirection,
+                    popupContentSize: IntSize,
+                ) = IntOffset(anchorBounds.left, anchorBounds.bottom)
+            }
+        },
+    ) {
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            tonalElevation = 3.dp,
+            shadowElevation = 3.dp,
+            modifier = Modifier.padding(4.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 320.dp)
+                    .heightIn(max = 200.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp),
+            ) {
+                Text(
+                    text = stringRes(R.string.dictate__proofread_review_title),
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable(onClick = onDismiss).padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                for (correction in corrections) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onTakeBack(correction) }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(text = "${correction.wrong} → ${correction.right}", modifier = Modifier.weight(1f))
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Undo,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
             }
         }
     }

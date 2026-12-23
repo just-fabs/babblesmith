@@ -135,6 +135,9 @@ private val PASSWORD_VARIATIONS = setOf(
 /** Tag of the failure line in the system log; the line carries a class name and nothing the user wrote (R8-S3). */
 private const val LEARN_LOG_TAG = "FabsPadLearn"
 
+/** Words of one proofread text that are offered for learning; a text longer than this has had enough of a say. */
+private const val MAX_PROOFREAD_WORDS = 400
+
 class NlpManager(context: Context) {
     private val blankStrRegex = Regex(BLANK_STR_PATTERN)
 
@@ -767,6 +770,47 @@ class NlpManager(context: Context) {
                 // Class name only: no message, no typed word, nothing the user wrote in the system log.
                 android.util.Log.e(LEARN_LOG_TAG, "learnFinishedWord failed: ${e.javaClass.name}")
                 null
+            }
+        }
+    }
+
+    /**
+     * Offers the words a proofreading left alone for learning, one sighting each ([WordOrigin.PROOFREAD]).
+     *
+     * They go up the same ladder as typed words and past the same gate, without tap evidence: a word one
+     * edit away from a frequent dictionary word is still taken for a slip, whatever the proofreader thought.
+     * A word the keyboard knows is refused at the first step, which is nearly all of any text.
+     *
+     * One after the other in one job rather than a job per word through [learnFinishedWord]: that one
+     * rebuilds the suggestions after every word it learns, and a text has more words than a keystroke.
+     */
+    fun learnProofreadWords(words: List<String>) {
+        if (words.isEmpty() || !prefs.wordLearningIsOn) return
+        val subtype = subtypeManager.activeSubtype
+        val isPrivate = keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted()
+        if (isPrivate) return
+        scope.launch {
+            try {
+                val provider = getSuggestionProvider(subtype) as? LearningProvider ?: return@launch
+                var learned = false
+                for (word in words.take(MAX_PROOFREAD_WORDS)) {
+                    val outcome = provider.learnTypedWord(
+                        subtype = subtype,
+                        word = word,
+                        origin = WordOrigin.PROOFREAD,
+                        tapPoints = null,
+                        isPrivateSession = false,
+                    )
+                    if (!outcome.learned) continue
+                    learned = true
+                    if (outcome.readyForPromotion) promoteLearnedWord(subtype, outcome)
+                }
+                if (learned) suggest(subtype, editorInstance.activeContent)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                flogError { "learnProofreadWords failed: $e" }
+                android.util.Log.e(LEARN_LOG_TAG, "learnProofreadWords failed: ${e.javaClass.name}")
             }
         }
     }

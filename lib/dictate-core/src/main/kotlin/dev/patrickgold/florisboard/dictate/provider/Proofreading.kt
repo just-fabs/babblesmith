@@ -44,8 +44,41 @@ object Proofreading {
      * @param applied the corrections that were made, in the order they stand in the text.
      * @param skipped how many entries were left out: not found in the text, not a change, too long to be a
      *   correction, or overlapping one already made.
+     * @param leftStanding the words of the text that no entry of the list touches, each once, in the order
+     *   they stand: what the proofreader read and had nothing to say about. See [wordsOutside].
      */
-    class Outcome(val text: String, val applied: List<Correction>, val skipped: Int)
+    class Outcome(
+        val text: String,
+        val applied: List<Correction>,
+        val skipped: Int,
+        val leftStanding: List<String> = emptyList(),
+    )
+
+    /**
+     * A proofread text with the corrections that still stand in it, for taking them back one at a time.
+     *
+     * Always worked out from [source], the text as it was before: taking a correction back is the text
+     * proofread again without that entry, not an edit of the corrected text — so it does not matter what a
+     * correction's replacement happens to look like or how often it occurs.
+     */
+    class Review private constructor(val source: String, private val outcome: Outcome) {
+        /** The text with [standing] made in it. */
+        val text: String get() = outcome.text
+
+        /** The corrections that are in [text], in the order they stand there. */
+        val standing: List<Correction> get() = outcome.applied
+
+        /** This review with [correction] taken back; the same review when it does not stand. */
+        fun without(correction: Correction): Review =
+            if (correction !in outcome.applied) this else Review(source, apply(source, outcome.applied - correction))
+
+        /** This review with every correction taken back: [text] is [source] again. */
+        fun withoutAll(): Review = Review(source, apply(source, emptyList()))
+
+        companion object {
+            fun of(source: String, corrections: List<Correction>): Review = Review(source, apply(source, corrections))
+        }
+    }
 
     /**
      * Longest excerpt one correction may replace or put in. A mistake is a word or the few words around a
@@ -138,19 +171,21 @@ object Proofreading {
 
         var skipped = 0
         val edits = ArrayList<Edit>()
+        // Every place an entry names, made or not: a word the proofreader pointed at is not one it left alone.
+        val named = ArrayList<IntRange>()
         for (correction in corrections.distinct()) {
             val (wrong, right) = correction
-            if (wrong.isBlank() || wrong == right ||
-                wrong.length > MAX_EXCERPT_CHARS || right.length > MAX_EXCERPT_CHARS
-            ) {
+            if (wrong.isBlank()) {
                 skipped++
                 continue
             }
+            val usable = wrong != right && wrong.length <= MAX_EXCERPT_CHARS && right.length <= MAX_EXCERPT_CHARS
             var found = false
             var from = text.indexOf(wrong)
             while (from >= 0) {
                 val end = from + wrong.length
-                if (standsAlone(text, from, end)) {
+                named.add(from until end)
+                if (usable && standsAlone(text, from, end)) {
                     edits.add(Edit(from, end, correction))
                     found = true
                 }
@@ -177,7 +212,38 @@ object Proofreading {
         // An entry made in one place and overlapped in another was made; only one that lost every place
         // it had counts as skipped.
         skipped += dropped.count { it !in applied }
-        return Outcome(out.toString(), applied.toList(), skipped)
+        return Outcome(out.toString(), applied.toList(), skipped, wordsOutside(text, named))
+    }
+
+    /**
+     * The words of [text] that none of [ranges] touches, each spelling once, in the order they stand.
+     *
+     * A word is a run of letters, with an apostrophe or hyphen between two letters belonging to it
+     * (`geht's`, `E-Mail`). A run with a digit in it is no word (`mp3`, `2nd`). A word a range reaches
+     * into at all is left out whole: half of it was named as a mistake.
+     */
+    internal fun wordsOutside(text: String, ranges: List<IntRange>): List<String> {
+        val out = LinkedHashSet<String>()
+        var i = 0
+        while (i < text.length) {
+            if (!text[i].isLetterOrDigit()) {
+                i++
+                continue
+            }
+            var end = i
+            var digit = false
+            while (end < text.length) {
+                val c = text[end]
+                val joins = (c == '\'' || c == '\u2019' || c == '-') &&
+                    end + 1 < text.length && text[end + 1].isLetterOrDigit()
+                if (!c.isLetterOrDigit() && !joins) break
+                if (c.isDigit()) digit = true
+                end++
+            }
+            if (!digit && ranges.none { it.first < end && it.last >= i }) out.add(text.substring(i, end))
+            i = end
+        }
+        return out.toList()
     }
 
     /**

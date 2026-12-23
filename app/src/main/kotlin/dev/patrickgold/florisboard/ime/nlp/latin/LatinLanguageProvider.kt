@@ -2234,7 +2234,8 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         val trimmed = WordRun.trimTrailingPunctuation(word.trim())
         // Cheap refusals first — the common case by far is a word the dictionary already knows, and this
         // runs at every word boundary.
-        if (!enabled || origin != WordOrigin.TYPED || isPrivateSession) return LearnOutcome.NOTHING
+        val learnable = origin == WordOrigin.TYPED || origin == WordOrigin.PROOFREAD
+        if (!enabled || !learnable || isPrivateSession) return LearnOutcome.NOTHING
         if (!WordLearningGate.isLearnableForm(trimmed)) return LearnOutcome.NOTHING
         val lang = dictLangFor(subtype) ?: return LearnOutcome.NOTHING
         val index = lowerIndexFor(subtype)

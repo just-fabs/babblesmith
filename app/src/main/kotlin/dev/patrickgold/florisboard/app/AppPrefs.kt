@@ -984,6 +984,12 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__rewording_enabled",
             default = true,
         )
+        // Words the proofreading left alone and the keyboard does not know count as a sighting for word
+        // learning (NlpManager.learnProofreadWords). Does nothing while word learning itself is off.
+        val proofreadLearnsWords = boolean(
+            key = "dictate__proofread_learns_words",
+            default = true,
+        )
         // The spoken command word (issue #139): a dictation opening with it runs as a live prompt
         // instead of being inserted. Blank (the default) switches the whole recognition off — there is
         // no word everyone says rarely enough to be a safe default, so the user picks their own.
