@@ -155,10 +155,19 @@ def load_opus_counts(opus_lang: str, top: int, recode: tuple = None) -> dict:
     return merged
 
 
-def rank(counts: dict, top: int) -> list:
-    """Return [(word, count), ...], most frequent first, in this language's own script, capped at [top]."""
+def rank(counts: dict, top: int, min_count: int = 0) -> list:
+    """Return [(word, count), ...], most frequent first, in this language's own script, capped at [top].
+
+    With [min_count] the list does not stop at [top] but at the last word counted that often. A cap by
+    rank cuts through a run of words with the same count, and those are sorted by spelling: at the
+    600,000th German word every survivor of the count-2 run started with a letter before `t`. A cap by
+    count takes the whole run or none of it.
+    """
     ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
-    kept = drop_foreign_scripts(ranked[: top * 2])[:top]
+    if min_count > 0:
+        kept = drop_foreign_scripts([kv for kv in ranked if kv[1] >= min_count])
+    else:
+        kept = drop_foreign_scripts(ranked[: top * 2])[:top]
     sys.stderr.write(f"  frequencies: {len(counts)} distinct, keeping {len(kept)}\n")
     return kept
 
@@ -431,18 +440,49 @@ def build_case_oracle(words: list, dict_name: str, lo_dict: str = "", corpus_for
     return oracle
 
 
-def to_json(words: list, oracle: dict) -> dict:
+def to_json(words: list, oracle: dict, scale_top: int = 0) -> dict:
+    """word → frequency in [128,255], log-scaled between the rarest and the most frequent word kept.
+
+    [scale_top] fixes the lower end of that scale at the rarest kept word among the first [scale_top]
+    ranked ones; every rarer word gets 128. The scale is relative, so a list that only grew at its rare
+    end would otherwise move every word up (German `das` 249 → 250 going from 100,000 to 600,000 ranked
+    words), and the keyboard's thresholds are frequencies on this scale (AutoCommitGate.MIN_FREQ). With
+    the old cap as [scale_top], the words a list already had keep the value they had.
+    """
     # Keep only words the oracle recognised (drops OPUS noise / foreign spellings).
     kept = [(oracle[w], c) for w, c in words if w in oracle]
     if not kept:
         raise SystemExit("no words survived the Hunspell filter")
     counts = [c for _, c in kept]
+    if scale_top > 0:
+        counts = [c for w, c in words[:scale_top] if w in oracle] or counts
     lo, hi = math.log(min(counts)), math.log(max(counts))
     span = (hi - lo) or 1.0
     out = {}
     for form, c in kept:
         v = 128 + round(127 * (math.log(c) - lo) / span)
         out[form] = max(out.get(form, 0), max(128, min(255, v)))
+    return out
+
+
+def extend(existing: dict, data: dict) -> dict:
+    """[existing] as it stands, followed by the words of [data] it does not have in any casing.
+
+    For growing a list that ships: nothing in it changes, so nothing measured against it does. A rebuild
+    from scratch does not give the same list back — the Hunspell dictionary it is filtered with moves on
+    (German, 2026-12: 273 of 64,470 words gone, 219 others in their place).
+
+    Added words with a hyphen are left out. Where the list ends at 28 sightings they are compounds
+    (`u-bahnen`, `ex-freund`); below that the subtitles supply stutters and spelled-out letters
+    (`n-n-n-nein`, `c-r-o`) and compounds whose second part has lost its capital (`Zombie-plage`), which
+    Hunspell passes part by part.
+    """
+    have = {w.lower() for w in existing}
+    out = dict(existing)
+    for word, freq in data.items():
+        if word.lower() not in have and "-" not in word:
+            out[word] = freq
+    sys.stderr.write(f"  extend: {len(existing)} words kept as they were, {len(out) - len(existing)} added\n")
     return out
 
 
@@ -464,7 +504,16 @@ def main():
                          "takes precedence over --dict, for languages wooorm does not cover")
     ap.add_argument("--name", default="<DisplayName>")
     ap.add_argument("--top", type=int, default=50000)
+    ap.add_argument("--min-count", type=int, default=0,
+                    help="keep every word the frequency source counts at least this often, beyond --top "
+                         "(--top then only names where the frequency scale ends, see --scale-top)")
+    ap.add_argument("--scale-top", type=int, default=0,
+                    help="end the frequency scale at the rarest of the first N ranked words; rarer words "
+                         "get 128. Keeps the frequencies of a list that is being extended at its rare end")
     ap.add_argument("--out", default=".")
+    ap.add_argument("--extend", default="",
+                    help="an existing <lang>.json to grow: its words and frequencies stay as they are and "
+                         "only words it lacks are added (none with a hyphen); see extend()")
     ap.add_argument("--corpus-case", default="",
                     help="Leipzig package whose mid-sentence spellings decide the casing where the Hunspell "
                          "dictionary cannot (it accepts a name in lowercase); see build_case_oracle")
@@ -485,7 +534,7 @@ def main():
         raise SystemExit("--fix-opus-encoding takes 'STORED:READ', e.g. iso8859_4:latin1")
     opus = {} if args.no_opus else load_opus_counts(args.opus or args.lang, args.top, recode)
     leipzig = load_leipzig_counts(args.leipzig) if args.leipzig else {}
-    words = rank(merge_counts(opus, leipzig), args.top)
+    words = rank(merge_counts(opus, leipzig), args.top, args.min_count)
     if not words:
         raise SystemExit("no frequency data (wrong --opus code / --leipzig package?)")
     if args.no_hunspell:
@@ -498,7 +547,10 @@ def main():
         if args.accent_twins:
             words = settle_accent_twins(words, oracle, load_leipzig_counts(args.accent_twins),
                                         hunspell_checker(args.dict or args.lang, args.lo_dict))
-    data = to_json(words, oracle)
+    data = to_json(words, oracle, args.scale_top)
+    if args.extend:
+        with open(args.extend, encoding="utf-8") as f:
+            data = extend(json.load(f), data)
 
     os.makedirs(args.out, exist_ok=True)
     path = os.path.join(args.out, f"{args.lang}.json")

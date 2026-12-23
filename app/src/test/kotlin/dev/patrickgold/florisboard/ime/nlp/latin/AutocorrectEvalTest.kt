@@ -149,7 +149,11 @@ class AutocorrectEvalTest {
             "jannis", "sarahs", "pete", "dads", "linus", "mira", "tobi", "nadja", "lars", "svenja",
         ).filter { it !in en }
         val mustKeep = ArrayList<Pair<String, Decision?>>()
-        val keepSample = (foreign.shuffled(Random(SEED)).take(SAMPLE_SIZE) + names)
+        // All of them, not a sample. A draw of 1,500 put the default's harm anywhere between 0.5 % and
+        // 1.9 % depending on the seed (the list's own rate was 1.38 %, 351 of 25,381 words, and the seed in
+        // this file happened to draw 7), so the guard below was passing on a lucky draw and failed when
+        // de.json grew and the draw changed, with the rate itself down to 0.94 % (449 of 47,848).
+        val keepSample = foreign + names
         for (word in keepSample) {
             mustKeep.add(word to decide(tapsFor(word), word, index, en))
         }
