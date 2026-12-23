@@ -144,6 +144,7 @@ data class TextKeyData(
                 DICTATE_PROMPTS,
                 DICTATE_REINSERT,
                 DICTATE_SWITCH_PROVIDER,
+                DICTATE_PROOFREAD,
                 SYSTEM_INPUT_METHOD_PICKER,
                 SYSTEM_PREV_INPUT_METHOD,
                 SYSTEM_NEXT_INPUT_METHOD,
@@ -498,6 +499,12 @@ data class TextKeyData(
             type = KeyType.SYSTEM_GUI,
             code = KeyCode.DICTATE_REINSERT,
             label = "dictate_reinsert",
+        )
+        /** Predefined key data for [KeyCode.DICTATE_PROOFREAD] (proofread the field with the rewording model) */
+        val DICTATE_PROOFREAD = TextKeyData(
+            type = KeyType.SYSTEM_GUI,
+            code = KeyCode.DICTATE_PROOFREAD,
+            label = "dictate_proofread",
         )
         /** Predefined key data for [KeyCode.DICTATE_SWITCH_PROVIDER] (transcription provider picker, #431) */
         val DICTATE_SWITCH_PROVIDER = TextKeyData(
