@@ -2242,6 +2242,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 dev.patrickgold.florisboard.dictate.DictateController.refreshPrompts(appContext)
                 activeState.imeUiMode = ImeUiMode.DICTATE
             }
+            // Proofreading: the rewording model names the mistakes in the field and only those are changed.
+            KeyCode.DICTATE_PROOFREAD -> dev.patrickgold.florisboard.dictate.DictateController.proofread(appContext)
             // Repurposed for the transcription history panel (issue #140): opens the browsable list of
             // recent dictations to quickly re-insert or re-transcribe, superseding the one-shot reinsert.
             KeyCode.DICTATE_REINSERT -> {
@@ -2585,6 +2587,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                     val windowWidth = rootBounds?.width?.takeIf { it > 0.dp }
                         ?: appContext.resources.configuration.screenWidthDp.dp
                     windowWidth >= SplitLayoutMinWindowWidth
+                }
+                KeyCode.DICTATE_PROOFREAD -> {
+                    // Proofreading is a request to the rewording model: greyed out while AI rewording is
+                    // switched off, rather than hidden, like the history action below.
+                    dev.patrickgold.florisboard.dictate.DictateController.isRewordingEnabled()
                 }
                 KeyCode.DICTATE_REINSERT -> {
                     // Opens the transcription history panel (issue #140); greyed out only when the history

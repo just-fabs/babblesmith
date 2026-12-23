@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.KeyboardAlt
 import androidx.compose.material.icons.filled.KeyboardHide
 import androidx.compose.material.icons.filled.KeyboardVoice
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material.icons.filled.VerticalAlignTop
@@ -386,6 +387,14 @@ fun ComputingEvaluator.computeImageVector(data: KeyData): ImageVector? {
             when (dev.patrickgold.florisboard.dictate.DictateController.state.value) {
                 is dev.patrickgold.florisboard.dictate.DictateController.UiState.Rewording -> Icons.Default.HourglassEmpty
                 else -> Icons.Default.AutoFixHigh
+            }
+        }
+        KeyCode.DICTATE_PROOFREAD -> {
+            // Proofreads the field with the rewording model; an hourglass while the request is running,
+            // like the prompt panel opener above.
+            when (dev.patrickgold.florisboard.dictate.DictateController.state.value) {
+                is dev.patrickgold.florisboard.dictate.DictateController.UiState.Rewording -> Icons.Default.HourglassEmpty
+                else -> Icons.Default.Spellcheck
             }
         }
         KeyCode.DICTATE_REINSERT -> {

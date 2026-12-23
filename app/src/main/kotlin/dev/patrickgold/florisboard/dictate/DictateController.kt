@@ -75,6 +75,7 @@ import dev.patrickgold.florisboard.dictate.provider.LocalModelManager
 import dev.patrickgold.florisboard.dictate.provider.LocalRealtimeSession
 import dev.patrickgold.florisboard.dictate.provider.LocalTranscriptionProvider
 import dev.patrickgold.florisboard.dictate.provider.OpenAiCompatibleClient
+import dev.patrickgold.florisboard.dictate.provider.Proofreading
 import dev.patrickgold.florisboard.dictate.provider.RealtimeApi
 import dev.patrickgold.florisboard.dictate.provider.RealtimeCallbacks
 import dev.patrickgold.florisboard.dictate.provider.RealtimeClient
@@ -4163,6 +4164,9 @@ object DictateController {
     fun hasLastDictation(): Boolean =
         prefs.dictate.rememberLastDictation.get() && prefs.dictate.lastDictation.get().isNotEmpty()
 
+    /** Whether AI rewording is switched on — gates the proofreading action's enabled state. */
+    fun isRewordingEnabled(): Boolean = prefs.dictate.rewordingEnabled.get()
+
     /** Whether the history feature is enabled — gates the history Smartbar button's enabled state (#140). */
     fun isHistoryEnabled(): Boolean = prefs.dictate.historyEnabled.get()
 
@@ -4607,6 +4611,111 @@ object DictateController {
             }
         }
     }
+
+    /**
+     * Proofreads the text of the field with the rewording model and corrects what it names.
+     *
+     * Not a prompt: a prompt puts the model's answer in the text's place, and a proofreader that may
+     * replace everything can also rewrite a sentence nobody asked it to, or drop one. Here the model
+     * answers with a list of mistakes and [Proofreading.apply] makes only the ones that stand in the text
+     * as it named them. An answer that is no such list changes nothing.
+     *
+     * Works on the whole field like a prompt that requires text (see [applyPrompt]), goes through the same
+     * provider, key and model, and is refused in the same states. The notice afterwards says how many
+     * corrections were made; tapping it lists them.
+     */
+    fun proofread(context: Context, selectionOverride: String? = null, target: OutputTarget? = null) {
+        if (_state.value !is UiState.Idle && _state.value !is UiState.Error &&
+            _state.value !is UiState.Promo
+        ) {
+            return
+        }
+        if (!prefs.dictate.rewordingEnabled.get()) return
+        warmUpRewordingServer()
+        if (target != null) outputTarget = target else claimKeyboardOutput()
+        val appContext = context.applicationContext
+        val sink = sink(appContext)
+
+        val inputSource = promptInputSource(selectionOverride, requiresSelection = true) { sink.fullText() }
+        if (inputSource is PromptInputSource.Empty) return // empty field – nothing to proofread
+        val wholeField = inputSource is PromptInputSource.WholeField
+        val input: String? = (inputSource as? PromptInputSource.Override)?.text
+
+        currentRewordingBlocker()?.let { blocker ->
+            _state.value = UiState.Error(
+                message = rewordingBlockedMessage(appContext, blocker),
+                kind = if (blocker == RewordingBlocker.NO_KEY) {
+                    DictateApiException.Kind.INVALID_API_KEY
+                } else {
+                    DictateApiException.Kind.UNKNOWN
+                },
+                action = ErrorAction.OPEN_SETTINGS,
+            )
+            return
+        }
+
+        _state.value = UiState.Rewording(appContext.getString(R.string.dictate__status_proofreading))
+        rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                val source: String = if (wholeField) {
+                    sink.selectWholeField() ?: run {
+                        _state.value = UiState.Error(
+                            message = appContext.getString(R.string.dictate__error_prompt_field_unreadable),
+                        )
+                        return@launch
+                    }
+                } else {
+                    input.orEmpty()
+                }
+                val languageName = DictateLanguages.englishNameFor(prefs.dictate.activeInputLanguage.get())
+                val reply = requestRewordRaw(Proofreading.buildRequest(source, languageName))
+                val corrections = Proofreading.parse(reply)
+                val outcome = Proofreading.apply(source, corrections.orEmpty())
+                // Written back even when nothing changed: the field is selected as a whole, and a
+                // selection left standing is what the next key press replaces.
+                val committed = writeToSink(sink, outcome.text)
+                if (reportOverlayInsertFailure(appContext, committed, outcome.text)) return@launch
+                _state.value = when {
+                    corrections == null -> UiState.Error(
+                        message = appContext.getString(R.string.dictate__error_proofread_unreadable),
+                        detail = reply.take(PROOFREAD_DETAIL_CHARS).takeIf { it.isNotBlank() },
+                    )
+                    outcome.applied.isNotEmpty() -> UiState.Error(
+                        message = appContext.resources.getQuantityString(
+                            R.plurals.dictate__notice_proofread_fixed, outcome.applied.size, outcome.applied.size,
+                        ),
+                        detail = outcome.applied.joinToString("\n") { "${it.wrong} → ${it.right}" },
+                        neutral = true,
+                    )
+                    outcome.skipped > 0 -> UiState.Error(
+                        message = appContext.getString(R.string.dictate__notice_proofread_unmatched),
+                        detail = corrections.joinToString("\n") { "${it.wrong} → ${it.right}" }
+                            .take(PROOFREAD_DETAIL_CHARS),
+                        neutral = true,
+                    )
+                    else -> UiState.Error(
+                        message = appContext.getString(R.string.dictate__notice_proofread_clean),
+                        neutral = true,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e // stop button pressed: cancelRewording already reset the state, leave the field as-is
+            } catch (e: DictateApiException) {
+                _state.value = apiError(e, appContext, canResend = false, stage = Stage.REWORDING)
+            } catch (t: Throwable) {
+                _state.value = UiState.Error(
+                    message = appContext.getString(R.string.dictate__error_rewording_failed),
+                    kind = DictateApiException.Kind.UNKNOWN,
+                    detail = t.message?.takeIf { it.isNotBlank() },
+                )
+            } finally {
+                rewordJob = null
+            }
+        }
+    }
+
+    /** How much of a model's answer, or of a list of corrections, the notice's detail carries. */
+    private const val PROOFREAD_DETAIL_CHARS = 600
 
     /**
      * Starts (or stops) a *live prompt* recording: the spoken transcript is sent to the rewording

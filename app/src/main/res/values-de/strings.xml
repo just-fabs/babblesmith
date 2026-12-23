@@ -1268,6 +1268,14 @@
     <string name="dictate__error_rewording_failed">Umformulierung fehlgeschlagen.</string>
     <string name="dictate__error_prompt_field_unreadable">Text im Feld nicht vollständig lesbar</string>
     <string name="dictate__error_rewording_default_model">%1$s ist das eingebaute Standardmodell von %2$s, nicht deine Wahl. Wähle unter KI-Anbieter ein Modell für die Umformulierung.</string>
+    <string name="dictate__status_proofreading">Lese Korrektur…</string>
+    <plurals name="dictate__notice_proofread_fixed">
+        <item quantity="one">%d Korrektur</item>
+        <item quantity="other">%d Korrekturen</item>
+    </plurals>
+    <string name="dictate__notice_proofread_clean">Keine Fehler gefunden</string>
+    <string name="dictate__notice_proofread_unmatched">Korrekturen passten nicht – nichts geändert</string>
+    <string name="dictate__error_proofread_unreadable">Antwort nicht lesbar – nichts geändert</string>
     <string name="dictate__notice_rewording_failed">Umformulierung fehlgeschlagen – Rohtext eingefügt</string>
     <string name="dictate__error_overlay_insert_clipboard">Diese App hat den Text nicht angenommen. Er liegt in der Zwischenablage — Feld gedrückt halten und einfügen.</string>
     <string name="dictate__error_invalid_api_key">Überprüfe deinen API-Schlüssel</string>
@@ -1506,6 +1514,8 @@
     <string name="dictate__languages_follow_keyboard_summary">Wechselt das Diktat mit, wenn die Sprache ausgewählt ist</string>
     <string name="quick_action__dictate_switch_provider">Transkriptionsanbieter</string>
     <string name="quick_action__dictate_switch_provider__tooltip">Transkriptionsanbieter wechseln</string>
+    <string name="quick_action__dictate_proofread">Korrekturlesen</string>
+    <string name="quick_action__dictate_proofread__tooltip">Fehler im Text von der KI korrigieren lassen</string>
     <string name="enum__space_bar_mode__transcription_provider">Transkriptionsanbieter</string>
     <string name="dictate__prompt_selection_none">Keine</string>
     <string name="dictate__prompt_selection_predefined">Standard</string>

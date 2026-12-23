@@ -122,6 +122,10 @@ data class QuickActionArrangement(
                 // the grid — but in the grid and not the bar, because most people have one provider set up
                 // and would be giving a slot to a list of one.
                 QuickAction.InsertKey(TextKeyData.DICTATE_SWITCH_PROVIDER),
+                // Proofreading by the rewording model. In the grid and not the bar: it sends the field's
+                // text to the provider, so it should be a tap somebody goes looking for, and it does
+                // nothing for whoever has AI rewording switched off.
+                QuickAction.InsertKey(TextKeyData.DICTATE_PROOFREAD),
                 // --- Everything else that inserts something -----------------------------------------
                 // The text editing panel (issue #386) — cursor pad, select, clipboard. First tile of the
                 // overflow grid rather than a slot in the bar: it is the umbrella over fourteen of the
