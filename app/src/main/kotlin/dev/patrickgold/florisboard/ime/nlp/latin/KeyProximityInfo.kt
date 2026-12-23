@@ -42,6 +42,43 @@ object KeyProximityInfo {
 
         fun codeAt(index: Int): Int = codes[index]
 
+        /** Centre of the key at [index], in key widths. */
+        fun xAt(index: Int): Float = xs[index]
+
+        fun yAt(index: Int): Float = ys[index]
+
+        /**
+         * This layout with every key's centre moved by what [offsetOf] gives for its code (`dx, dy` in key
+         * widths, or null to leave the key where it is). For [TouchOffsets]: the decoder measures a tap
+         * against where this user's finger lands for a key rather than against the middle of the key.
+         */
+        fun shifted(offsetOf: (code: Int) -> FloatArray?): Layout {
+            val nx = xs.copyOf()
+            val ny = ys.copyOf()
+            for (i in codes.indices) {
+                val o = offsetOf(codes[i]) ?: continue
+                nx[i] += o[0]
+                ny[i] += o[1]
+            }
+            return Layout(codes, nx, ny)
+        }
+
+        /**
+         * Names this arrangement of keys: which keys, and how far apart the rows are in key widths. The row
+         * distance is what tells portrait from landscape and a tall keyboard from a flat one — the same
+         * letters, reached by the thumbs in a different way.
+         */
+        fun signature(): String {
+            var minY = Float.MAX_VALUE
+            var maxY = -Float.MAX_VALUE
+            for (y in ys) {
+                if (y < minY) minY = y
+                if (y > maxY) maxY = y
+            }
+            val height = if (codes.isEmpty()) 0f else maxY - minY
+            return "${codes.contentHashCode().toUInt().toString(16)}-${codes.size}-${(height * 4f).toInt()}"
+        }
+
         /** Squared distance from the normalized point ([x], [y]) to the key at [index], in key-width². */
         fun sqDistance(index: Int, x: Float, y: Float): Float {
             val dx = xs[index] - x

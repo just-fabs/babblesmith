@@ -221,6 +221,12 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "correction__auto_correct_strength",
             default = AutoCorrectStrength.BALANCED,
         )
+        // The autocorrect reads a tap against where this user's finger lands for a key instead of against
+        // the middle of the key (PersonalTouch). Switching it off deletes what was learned.
+        val personalTouchModel = boolean(
+            key = "correction__personal_touch_model",
+            default = true,
+        )
         val autoSpacePunctuation = boolean(
             key = "correction__auto_space_punctuation",
             default = false,

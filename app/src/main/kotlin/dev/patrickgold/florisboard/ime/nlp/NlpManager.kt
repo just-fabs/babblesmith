@@ -42,6 +42,7 @@ import dev.patrickgold.florisboard.ime.nlp.han.HanShapeBasedLanguageProvider
 import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptGate
 import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptTracker
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
+import dev.patrickgold.florisboard.ime.nlp.latin.PersonalTouch
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
 import dev.patrickgold.florisboard.ime.nlp.math.Calculator
 import dev.patrickgold.florisboard.ime.nlp.math.MathSuggestionCandidate
@@ -59,6 +60,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -897,6 +899,20 @@ class NlpManager(context: Context) {
         (getSuggestionProvider(subtype) as? LearningProvider)?.onPersonalVocabularyChanged()
     }
 
+    /**
+     * Hands the taps of a word that was typed and left as it stood to the personal touch model
+     * ([LatinLanguageProvider.learnTapPositions]). Nothing of the word is kept, but an incognito session
+     * teaches the keyboard nothing, so it is skipped there all the same.
+     */
+    fun learnTapPositions(word: String, tapPoints: FloatArray?) {
+        if (tapPoints == null || !prefs.correction.personalTouchModel.get()) return
+        if (keyboardManager.activeState.isIncognitoMode) return
+        val subtype = subtypeManager.activeSubtype
+        scope.launch {
+            (getSuggestionProvider(subtype) as? LatinLanguageProvider)?.learnTapPositions(subtype, word, tapPoints)
+        }
+    }
+
     /** Records that [word] followed [previousWord], for the personal half of next-word prediction. */
     fun learnWordPair(previousWord: String, word: String) {
         if (previousWord.isBlank() || word.isBlank() || !prefs.wordLearningIsOn) return
@@ -1225,6 +1241,10 @@ class NlpManager(context: Context) {
     init {
         clipboardManager.primaryClipFlow.collectLatestIn(scope) {
             assembleCandidates()
+        }
+        // Switched off means forgotten, not merely unused: the setting says so.
+        prefs.correction.personalTouchModel.asFlow().collectLatestIn(scope) { on ->
+            if (!on) withContext(Dispatchers.IO) { PersonalTouch.clear(appContext) }
         }
         prefs.suggestion.enabled.asFlow().collectLatestIn(scope) {
             // Cleared, not merely reassembled: the words from before the flip are still sitting in
