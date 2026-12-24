@@ -34,6 +34,7 @@ import dev.patrickgold.florisboard.appContext
 import dev.patrickgold.florisboard.clipboardManager
 import dev.patrickgold.florisboard.dictate.field.FieldAutoCorrection
 import dev.patrickgold.florisboard.dictate.field.FieldText
+import dev.patrickgold.florisboard.dictate.field.RewordingLock
 import dev.patrickgold.florisboard.dictate.snippet.SnippetTriggers
 import dev.patrickgold.florisboard.dictate.symbols.CustomSymbolsStore
 import dev.patrickgold.florisboard.dictate.translate.TranslateBarController
@@ -2590,8 +2591,14 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 }
                 KeyCode.DICTATE_PROOFREAD -> {
                     // Proofreading is a request to the rewording model: greyed out while AI rewording is
-                    // switched off, rather than hidden, like the history action below.
-                    dev.patrickgold.florisboard.dictate.DictateController.isRewordingEnabled()
+                    // switched off, rather than hidden, like the history action below. The same in password
+                    // and incognito fields, whose text it must not send.
+                    dev.patrickgold.florisboard.dictate.DictateController.isRewordingEnabled() &&
+                        RewordingLock.of(
+                            passwordField = state.keyVariation == KeyVariation.PASSWORD,
+                            incognito = state.isIncognitoMode,
+                            proofreading = true,
+                        ) == null
                 }
                 KeyCode.DICTATE_REINSERT -> {
                     // Opens the transcription history panel (issue #140); greyed out only when the history
