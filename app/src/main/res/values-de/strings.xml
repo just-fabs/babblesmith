@@ -1267,6 +1267,8 @@
     <string name="dictate__error_unknown">Unbekannter Fehler bei der Transkription.</string>
     <string name="dictate__error_rewording_failed">Umformulierung fehlgeschlagen.</string>
     <string name="dictate__error_prompt_field_unreadable">Text im Feld nicht vollständig lesbar</string>
+    <string name="dictate__notice_locked_password">In Passwortfeldern nicht verfügbar</string>
+    <string name="dictate__notice_proofread_locked_incognito">Kein Korrekturlesen im Inkognito-Modus</string>
     <string name="dictate__error_rewording_default_model">%1$s ist das eingebaute Standardmodell von %2$s, nicht deine Wahl. Wähle unter KI-Anbieter ein Modell für die Umformulierung.</string>
     <string name="dictate__status_proofreading">Lese Korrektur…</string>
     <plurals name="dictate__notice_proofread_fixed">

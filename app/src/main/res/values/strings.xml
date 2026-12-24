@@ -2020,6 +2020,8 @@
     <string name="dictate__error_unknown" comment="Unknown transcription error">Unknown error during transcription.</string>
     <string name="dictate__error_rewording_failed" comment="Generic rewording (GPT) failure">Rewording failed.</string>
     <string name="dictate__error_prompt_field_unreadable" comment="Short error: a prompt works on the whole text field, but the app did not hand over all of its text. Nothing was sent. A selection does not help, the prompt ignores it. One line on the keyboard, so keep it short.">Couldn’t read the whole text in this field</string>
+    <string name="dictate__notice_locked_password" comment="Neutral notice: a prompt or the proofreading was tapped in a password field. The AI is not available there, nothing was sent. One line on the keyboard, so keep it short.">Not available in password fields</string>
+    <string name="dictate__notice_proofread_locked_incognito" comment="Neutral notice: the proofreading was tapped in an incognito field. Nothing was sent. One line on the keyboard, so keep it short.">No proofreading in incognito mode</string>
     <string name="dictate__error_rewording_default_model" comment="Rewording error detail: the failing model was the built-in default of the provider preset, because the user never chose one">%1$s is %2$s\'s built-in default model, not one you picked. Choose a rewording model under AI providers.</string>
     <string name="dictate__status_proofreading" comment="Shown while the AI proofreads the text of the field">Proofreading…</string>
     <plurals name="dictate__notice_proofread_fixed" comment="Neutral notice after proofreading: how many mistakes were corrected in the field. One line on the keyboard, so keep it short.">

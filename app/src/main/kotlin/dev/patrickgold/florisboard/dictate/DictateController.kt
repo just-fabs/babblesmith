@@ -64,6 +64,7 @@ import dev.patrickgold.florisboard.dictate.data.stats.DictateStats
 import dev.patrickgold.florisboard.dictate.field.SEAM_CASE_CONTEXT
 import dev.patrickgold.florisboard.dictate.field.SeamCase
 import dev.patrickgold.florisboard.dictate.field.TranscriptHandover
+import dev.patrickgold.florisboard.dictate.field.RewordingLock
 import dev.patrickgold.florisboard.dictate.field.applySeamCase
 import dev.patrickgold.florisboard.dictate.field.continuesSentence
 import dev.patrickgold.florisboard.dictate.field.dropSeamFullStop
@@ -101,6 +102,7 @@ import dev.patrickgold.florisboard.dictate.provider.rewordingKeyFor
 import dev.patrickgold.florisboard.dictate.provider.singleCallApplies
 import dev.patrickgold.florisboard.dictate.recognition.RecognitionSink
 import dev.patrickgold.florisboard.dictate.snippet.SnippetTriggers
+import dev.patrickgold.florisboard.ime.keyboard.PrivateSession
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.lib.util.AppVersionUtils
@@ -4365,6 +4367,31 @@ object DictateController {
     }
 
     /**
+     * Whether the field a prompt or the proofreading was tapped in must not reach the model
+     * ([RewordingLock]). Says so in a notice when it is.
+     */
+    private fun refuseLockedField(context: Context, proofreading: Boolean): Boolean {
+        val passwordField = when (outputTarget) {
+            OutputTarget.IME -> runCatching {
+                context.keyboardManager().value.activeState.keyVariation == KeyVariation.PASSWORD
+            }.getOrDefault(false)
+            OutputTarget.OVERLAY -> runCatching { DictateAccessibilityService.focusedFieldIsPassword() }.getOrDefault(false)
+            OutputTarget.RECOGNITION_SERVICE -> recognitionFieldSensitive
+        }
+        val lock = RewordingLock.of(passwordField, PrivateSession.isActive(context), proofreading) ?: return false
+        _state.value = UiState.Error(
+            message = context.getString(
+                when (lock) {
+                    RewordingLock.PASSWORD -> R.string.dictate__notice_locked_password
+                    RewordingLock.INCOGNITO -> R.string.dictate__notice_proofread_locked_incognito
+                },
+            ),
+            neutral = true,
+        )
+        return true
+    }
+
+    /**
      * Commits a stored history entry's text into the focused field (issue #140), verbatim like
      * [reinsertLastDictation] — no auto-formatting/auto-enter (those already ran). Used by the in-keyboard
      * history panel's per-row insert. No-op while a recording/transcription/rewording is in flight.
@@ -4534,6 +4561,7 @@ object DictateController {
         // whichever surface dictated last — see [claimKeyboardOutput].
         if (target != null) outputTarget = target else claimKeyboardOutput()
         val appContext = context.applicationContext
+        if (refuseLockedField(appContext, proofreading = false)) return
         val sink = sink(appContext)
         val raw = prompt.prompt.orEmpty()
 
@@ -4634,6 +4662,7 @@ object DictateController {
         warmUpRewordingServer()
         if (target != null) outputTarget = target else claimKeyboardOutput()
         val appContext = context.applicationContext
+        if (refuseLockedField(appContext, proofreading = true)) return
         val sink = sink(appContext)
 
         val inputSource = promptInputSource(selectionOverride, requiresSelection = true) { sink.fullText() }
