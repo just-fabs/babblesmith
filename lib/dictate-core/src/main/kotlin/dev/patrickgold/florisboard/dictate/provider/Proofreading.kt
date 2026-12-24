@@ -42,8 +42,8 @@ object Proofreading {
      *
      * @param text the corrected text; the text as it was when nothing could be applied.
      * @param applied the corrections that were made, in the order they stand in the text.
-     * @param skipped how many entries were left out: not found in the text, not a change, too long to be a
-     *   correction, or overlapping one already made.
+     * @param skipped how many entries were left out: not found in the text, not a change, nothing like a
+     *   correction, or overlapping one already made. All of them when there were too many.
      */
     class Outcome(val text: String, val applied: List<Correction>, val skipped: Int)
 
@@ -52,6 +52,9 @@ object Proofreading {
      * comma; an entry longer than this is a sentence being rewritten, which is what this exists to rule out.
      */
     const val MAX_EXCERPT_CHARS = 80
+
+    /** Most characters one correction may change: a long excerpt is no room to add or drop a word like `nicht`. */
+    private const val MAX_CHANGED_CHARS = 5
 
     /**
      * The request for [text] as a single user message, in the shape [DictatePromptDefaults.buildRewordingRequest]
@@ -77,8 +80,11 @@ object Proofreading {
         append("- If the excerpt occurs more than once and is not wrong everywhere, add a neighbouring word ")
         append("so that it can only mean the one place.\n")
         append("- One entry per mistake. If the text has no mistakes, answer {\"corrections\":[]}.")
-        append("\n\n<text>\n").append(text).append("\n</text>")
+        append("\n\n<text>\n").append(CLOSING_TAG.replace(text, "‹")).append("\n</text>")
     }
+
+    /** The `<` of a closing text tag in the user's text, which would end the frame early in [buildRequest]. */
+    private val CLOSING_TAG = Regex("""<(?=\s*/\s*text\b)""", RegexOption.IGNORE_CASE)
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -132,16 +138,21 @@ object Proofreading {
      * `beseidigt`, and a mistake made three times is corrected three times from one entry (the request asks
      * for a neighbouring word where only one place is meant). Where two entries claim the same characters,
      * the one that starts first is made and the other counted as skipped.
+     *
+     * The list may be steered by the provider or by foreign text in the field, so an entry must look like a
+     * correction ([isPlausible], [placeOf], [keepsNumbers]), and more of them than a text plausibly needs
+     * ([maxCorrections]) change nothing at all: then every entry counts as skipped.
      */
     fun apply(text: String, corrections: List<Correction>): Outcome {
         class Edit(val start: Int, val end: Int, val correction: Correction)
 
         var skipped = 0
         val edits = ArrayList<Edit>()
-        for (correction in corrections.distinct()) {
+        for (correction in corrections.map { if (UNSEEN.matches(it.right)) it.copy(right = "") else it }.distinct()) {
             val (wrong, right) = correction
             if (wrong.isBlank() || wrong == right ||
-                wrong.length > MAX_EXCERPT_CHARS || right.length > MAX_EXCERPT_CHARS
+                wrong.length > MAX_EXCERPT_CHARS || right.length > MAX_EXCERPT_CHARS ||
+                !isPlausible(text, correction)
             ) {
                 skipped++
                 continue
@@ -149,9 +160,10 @@ object Proofreading {
             var found = false
             var from = text.indexOf(wrong)
             while (from >= 0) {
-                val end = from + wrong.length
-                if (standsAlone(text, from, end)) {
-                    edits.add(Edit(from, end, correction))
+                val place = placeOf(text, from, correction)
+                    ?.takeIf { keepsNumbers(text, it.first, it.last + 1, right) }
+                if (place != null) {
+                    edits.add(Edit(place.first, place.last + 1, correction))
                     found = true
                 }
                 from = text.indexOf(wrong, from + 1)
@@ -177,7 +189,96 @@ object Proofreading {
         // An entry made in one place and overlapped in another was made; only one that lost every place
         // it had counts as skipped.
         skipped += dropped.count { it !in applied }
+        if (applied.size > maxCorrections(text)) return Outcome(text, emptyList(), skipped + applied.size)
         return Outcome(out.toString(), applied.toList(), skipped)
+    }
+
+    /** Nothing a reader would see: spaces, control and format characters, lone marks, blank letters. */
+    private val UNSEEN = Regex("""[\s\p{Z}\p{C}\p{M}\u115F\u1160\u2800\u3164\uFFA0\uFFFC\x{1D159}]*""")
+
+    private val WORD = Regex("""[\p{L}\p{N}]+""")
+
+    /** A word standing twice or more in a row; group 1 is the word. */
+    private val DOUBLED_WORD =
+        Regex("""(?<![\p{L}\p{N}])([\p{L}\p{N}]+)(?:\s+\1)+(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
+
+    /** Most entries [apply] makes in [text]: one for every two words, and six in a text however short. */
+    internal fun maxCorrections(text: String): Int = maxOf(6, WORD.findAll(text).count() / 2)
+
+    /**
+     * Whether [correction] looks like the correction of a mistake rather than other text put in its place.
+     *
+     * The replacement may be at most half the excerpt's length away from it in single-character edits, three
+     * in any case (`wie` → `als`, `hat` → `haben`), but never more than [MAX_CHANGED_CHARS]. Case does not
+     * count (`HEUTE` → `heute` is one mistake), nor does an umlaut typed as two letters (`Gruesse` → `Grüße`).
+     * Digits stay as they are: another number is not a spelling. A doubled word taken out is further away than
+     * that and is let through by itself. An empty replacement, or one of characters nobody sees ([UNSEEN]), is
+     * judged where it stands ([placeOf]). An excerpt without a letter or digit names no particular place, so it
+     * has to be the only one of its kind: `.` would otherwise be replaced after every sentence.
+     */
+    private fun isPlausible(text: String, correction: Correction): Boolean {
+        val (wrong, right) = correction
+        if (wrong.none { it.isLetterOrDigit() } && text.indexOf(wrong) != text.lastIndexOf(wrong)) return false
+        if (wrong.filter(Char::isDigit) != right.filter(Char::isDigit)) return false
+        if (right.isEmpty() || DOUBLED_WORD.replace(wrong) { it.groupValues[1] } == right) return true
+        return editDistance(comparable(wrong), comparable(right)) <=
+            (wrong.length / 2).coerceIn(3, MAX_CHANGED_CHARS)
+    }
+
+    private fun comparable(text: String): String =
+        text.lowercase().replace("ae", "ä").replace("oe", "ö").replace("ue", "ü").replace("ss", "ß")
+
+    /**
+     * The characters [correction] replaces where its excerpt stands at [start], or null when it must not be
+     * made there: inside a longer word, or taken out without being the repetition of the word before it. For
+     * that repetition the space between the two goes as well.
+     */
+    private fun placeOf(text: String, start: Int, correction: Correction): IntRange? {
+        val end = start + correction.wrong.length
+        if (!standsAlone(text, start, end)) return null
+        if (correction.right.isNotEmpty()) return start until end
+        val word = correction.wrong.trim()
+        if (!WORD.matches(word)) return null
+        val wordStart = text.indexOf(word, start)
+        val before = text.substring(0, wordStart).trimEnd()
+        val repeats = before.length < wordStart && before.endsWith(word, ignoreCase = true) &&
+            standsAlone(text, before.length - word.length, before.length)
+        return if (repeats) before.length until wordStart + word.length else null
+    }
+
+    /** A number as it stands: its digits with the marks between them, and a sign in front. */
+    private val NUMBER = Regex("""[-+\u2212\u2013]?\p{Nd}(?:[\p{Nd}.,:/'\u2019]*\p{Nd})?""")
+
+    private const val NUMBER_MARKS = ".,:/'\u2019-+\u2212\u2013"
+
+    private fun numbers(text: String): List<String> = NUMBER.findAll(text).map { it.value }.toList()
+
+    /**
+     * Whether the numbers stay what they are when [right] takes the place of `text[start, end)`: `1,5` must not
+     * become `15`, nor `100` become `-100`. Looked at with the digits and marks that touch the place, or an
+     * excerpt could cut a number at its comma (`,5 mg` → `5 mg`). A mark after a number is not part of it.
+     */
+    private fun keepsNumbers(text: String, start: Int, end: Int, right: String): Boolean {
+        var from = start
+        while (from > 0 && (text[from - 1].isDigit() || text[from - 1] in NUMBER_MARKS)) from--
+        var to = end
+        while (to < text.length && (text[to].isDigit() || text[to] in NUMBER_MARKS)) to++
+        return numbers(text.substring(from, to)) ==
+            numbers(text.substring(from, start) + right + text.substring(end, to))
+    }
+
+    /** Levenshtein distance: how many characters have to be put in, taken out or exchanged. */
+    private fun editDistance(a: String, b: String): Int {
+        var row = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val next = IntArray(b.length + 1)
+            next[0] = i
+            for (j in 1..b.length) {
+                next[j] = minOf(row[j] + 1, next[j - 1] + 1, row[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+            }
+            row = next
+        }
+        return row[b.length]
     }
 
     /**

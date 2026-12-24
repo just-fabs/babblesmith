@@ -403,7 +403,7 @@ class FlorisImeService : LifecycleInputMethodService() {
             // the field it was opened on, so a new field ends it without a last write, which would land in
             // the wrong place. A restart of the same field (an app changing its input type) leaves them.
             if (!restarting) keyboardManager.closeInternalFields(finishTranslate = false)
-            if (!restarting) nlpManager.resetDictionaryPrompt() // E8: corrections belong to one field
+            if (!restarting) nlpManager.resetRejectedCorrections() // E8: corrections belong to one field
             if (activeState.imeUiMode != ImeUiMode.CLIPBOARD || prefs.clipboard.historyHideOnNextTextField.get()) {
                 activeState.imeUiMode = ImeUiMode.TEXT
             }
@@ -529,7 +529,7 @@ class FlorisImeService : LifecycleInputMethodService() {
     override fun onFinishInputView(finishingInput: Boolean) {
         flogInfo { "finishing=$finishingInput" }
         super.onFinishInputView(finishingInput)
-        nlpManager.resetDictionaryPrompt() // E8
+        nlpManager.resetRejectedCorrections() // E8
         editorInstance.handleFinishInputView()
     }
 

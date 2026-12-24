@@ -118,20 +118,16 @@ class AcceptFirstSuggestionTest {
     // Rot, wenn die erste Übernahme überhaupt (nichts gemerkt) blockiert wird.
     @Test fun firstAcceptanceNeedsNoMemory() = assertEquals("Hallo", decide(lastAcceptedVersion = null))
 
-    // Rot, wenn die Leiste mit Frage "Ins Wörterbuch?" oder Bestätigung, ausgeschaltet oder "nur Aktionen" als Vorschlagsleiste gilt.
+    // Rot, wenn die Leiste ausgeschaltet oder "nur Aktionen" als Vorschlagsleiste gilt.
     @Test fun stripLayoutQuestion() {
         fun shows(
             enabled: Boolean = true,
             layout: SmartbarLayout = SmartbarLayout.SUGGESTIONS_ACTIONS_SHARED,
             expanded: Boolean = false,
-            question: Boolean = false,
-            confirmation: Boolean = false,
         ) = stripShowsWordSuggestions(
-            enabled, layout, expanded, question, confirmation, dictating = false, inlineAutofillShown = false,
+            enabled, layout, expanded, dictating = false, inlineAutofillShown = false,
         )
         assertTrue(shows())
-        assertFalse(shows(question = true))
-        assertFalse(shows(confirmation = true))
         assertFalse(shows(enabled = false))
         assertFalse(shows(expanded = true))
         assertFalse(shows(layout = SmartbarLayout.ACTIONS_ONLY))

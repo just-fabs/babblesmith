@@ -12,6 +12,8 @@
 package dev.patrickgold.florisboard.dictate
 
 import android.content.Context
+import dev.patrickgold.florisboard.FlorisImeService
+import dev.patrickgold.florisboard.dictate.field.FieldText
 import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.ime.keyboard.KeyboardManager
 import dev.patrickgold.florisboard.ime.text.key.KeyCode
@@ -64,6 +66,23 @@ interface DictationSink {
         selectAll()
         return whole
     }
+
+    /**
+     * The field a [commitText] would go to now, and its cursor. Taken before [selectWholeField], it tells
+     * later whether the field is still the same and where the cursor goes back to. Null when there is no
+     * field, or on a path that cannot tell one from another.
+     */
+    fun mark(): FieldMark? = null
+
+    /** The field's text, read from the field just now, if all of it is selected; else null. */
+    fun wholeSelection(): String? = null
+
+    /**
+     * Takes back a [selectWholeField]: nothing is selected any more and the cursor is where [mark] saw it.
+     * Only in the field of [mark], and only while [source] is still selected there as a whole (any text, when
+     * [source] is null) — a cursor the user has moved since is theirs.
+     */
+    fun release(mark: FieldMark, source: String?) = Unit
 
     /**
      * Up to [length] characters in front of the cursor (in front of the selection, when there is one),
@@ -127,6 +146,9 @@ interface DictationSink {
     fun holdsPreview(prevText: String): Boolean = true
 }
 
+/** One field ([field] is equal for the same field only) and where its cursor stood, null when unknown. */
+class FieldMark(val field: Any, val cursor: Int?)
+
 /**
  * [DictationSink] backed by the keyboard's own editor — the active-IME path. Resolves the app-wide
  * [dev.patrickgold.florisboard.ime.editor.EditorInstance] and [dev.patrickgold.florisboard.ime.keyboard.KeyboardManager]
@@ -146,7 +168,7 @@ class ImeDictationSink(context: Context) : DictationSink {
     private fun field(): KeyboardManager.InternalField? = keyboardManager.activeInternalField()
 
     override fun commitText(text: String, verify: Boolean): Boolean {
-        nlpManager.endReworkingDictionaryPromptWord() // a dictation ends the editing of a word (E8b)
+        nlpManager.endReworkingWord() // a dictation ends the editing of a word (E8b)
         field()?.let { field ->
             keyboardManager.fieldText(field)?.let { keyboardManager.setFieldText(field, it.insert(text)) }
             keyboardManager.reevaluateInputShiftState()
@@ -176,6 +198,39 @@ class ImeDictationSink(context: Context) : DictationSink {
      */
     override suspend fun selectWholeField(): String? =
         if (field() != null) super.selectWholeField() else editorInstance.selectAllAndRead()
+
+    override fun mark(): FieldMark? {
+        field()?.let { field -> return FieldMark(field, keyboardManager.fieldText(field)?.cursor) }
+        if (FlorisImeService.currentInputConnection() == null) return null
+        val selection = editorInstance.activeContent.selection
+        return FieldMark(editorInstance.fieldSerial, selection.end.takeIf { selection.isValid })
+    }
+
+    override fun wholeSelection(): String? {
+        val field = field() ?: return editorInstance.wholeSelectionFromEditor()
+        return wholeSelectionOf(field)
+    }
+
+    private fun wholeSelectionOf(field: KeyboardManager.InternalField): String? =
+        keyboardManager.fieldText(field)?.takeIf { it.text.isNotEmpty() && it.selectedText == it.text }?.text
+
+    /**
+     * Goes to the field of [mark] itself, not to the one that has the keys: a search opened over the app's
+     * field would otherwise leave the app's text selected underneath it.
+     */
+    override fun release(mark: FieldMark, source: String?) {
+        val internal = mark.field as? KeyboardManager.InternalField
+        if (internal == null && mark.field != editorInstance.fieldSerial) return
+        val selected = (if (internal != null) wholeSelectionOf(internal) else editorInstance.wholeSelectionFromEditor())
+            ?: return
+        if (source != null && selected != source) return
+        val cursor = (mark.cursor ?: selected.length).coerceIn(0, selected.length)
+        if (internal != null) {
+            keyboardManager.setFieldText(internal, FieldText(selected, cursor))
+        } else {
+            editorInstance.collapseSelectionTo(cursor)
+        }
+    }
 
     override fun textBeforeCursor(length: Int): String? {
         field()?.let { field ->
@@ -229,7 +284,7 @@ class ImeDictationSink(context: Context) : DictationSink {
     }
 
     override fun commitDictationFinal(finalText: String, prevText: String): Boolean {
-        nlpManager.endReworkingDictionaryPromptWord() // a dictation ends the editing of a word (E8b)
+        nlpManager.endReworkingWord() // a dictation ends the editing of a word (E8b)
         val surface = previewSurface(prevText)
         activePreview = null
         if (surface is PreviewSurface.Field) {

@@ -182,8 +182,8 @@ endorsed by the authors of Dictate Keyboard or FlorisBoard.
 
 Changes in this version (summary; details in [`NOTICE`](NOTICE) and the git history): Dictate Cloud
 and the original's donation/rating links removed, renamed to Babblesmith, encrypted storage of API
-keys, a revised dictionary prompt, a space-bar swipe that accepts the first suggestion, bundled
-German word sequences, arm64-only builds. Files changed from the original carry a
+keys, a space-bar swipe that accepts the first suggestion, bundled German word sequences,
+arm64-only builds. Files changed from the original carry a
 "Modified by just-fabs (Babblesmith), 2026" line in their license header; the original copyright
 and license notices are retained.
 
