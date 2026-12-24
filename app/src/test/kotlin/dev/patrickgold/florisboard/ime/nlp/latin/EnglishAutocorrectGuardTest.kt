@@ -46,18 +46,21 @@ class EnglishAutocorrectGuardTest {
          *
          * | level      | measured (Seed 20261221, QWERTY) | band |
          * |------------|---------------------------------:|-----:|
-         * | CAUTIOUS   |                  60 of 1500 = 4.0 % |   60 |
-         * | BALANCED   |                  82 of 1500 = 5.5 % |   82 |
-         * | AGGRESSIVE |                 109 of 1500 = 7.3 % |  109 |
+         * | CAUTIOUS   |                  39 of 1500 = 2.6 % |   39 |
+         * | BALANCED   |                  52 of 1500 = 3.5 % |   52 |
+         * | AGGRESSIVE |                  71 of 1500 = 4.7 % |   71 |
+         *
+         * Measured again after `de.json` grew to 152,157 words, which changes the pool the sample is drawn
+         * from (before: 60 / 82 / 109).
          *
          * The sample is fixed, so the measurement is exact and there is no reserve: one more replaced word
          * turns this red and calls for a deliberate re-measurement, which is what the guard is for. The
          * figures differ from the review's probe (QWERTZ taps, other sample) and are not comparable with it.
          */
         val BANDS: Map<AutoCorrectStrength, Int> = mapOf(
-            AutoCorrectStrength.CAUTIOUS to 60,
-            AutoCorrectStrength.BALANCED to 82,
-            AutoCorrectStrength.AGGRESSIVE to 109,
+            AutoCorrectStrength.CAUTIOUS to 39,
+            AutoCorrectStrength.BALANCED to 52,
+            AutoCorrectStrength.AGGRESSIVE to 71,
         )
     }
 
