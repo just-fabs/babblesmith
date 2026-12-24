@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by just-fabs (Babblesmith), 2026
 """
 Generate a glide-typing dictionary (<lang>.json) with correct casing/diacritics.
 
