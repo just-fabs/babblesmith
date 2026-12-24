@@ -1808,13 +1808,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "suggestion__learn_typed_words",
             default = true,
         )
-        // E8: after a silent auto-correction was taken back (backspace, or the word typed again by hand),
-        // the strip asks whether to put the word into the personal dictionary. Off = no question; a word
-        // typed again by hand is still left alone, as it is part of the same feature.
-        val askDictionaryAfterRejectedCorrection = boolean(
-            key = "suggestion__ask_dictionary_after_rejected_correction",
-            default = true,
-        )
         // Guard for the one-time switch of existing users onto word learning (the new default above).
         //
         // Same shape and same reasoning as `dictate__push_to_talk_default_migrated`: a keyboard already in
@@ -1924,6 +1917,9 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
 
             // The GIF switch that never switched anything; see Gif.enabled.
             "gif__enabled" -> entry.reset()
+
+            // The switch for the "add to dictionary?" question in the suggestion strip, which was removed.
+            "suggestion__ask_dictionary_after_rejected_correction" -> entry.reset()
 
             // Migrate media prefs to emoji prefs
             // Keep migration rule until: 0.6 dev cycle

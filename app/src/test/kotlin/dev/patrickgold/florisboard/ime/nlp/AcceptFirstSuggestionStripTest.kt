@@ -29,8 +29,6 @@ class AcceptFirstSuggestionStripTest {
         smartbarEnabled = true,
         layout = layout,
         sharedActionsExpanded = false,
-        dictionaryQuestionOpen = false,
-        dictionaryConfirmationOpen = false,
         dictating = dictating,
         inlineAutofillShown = autofill,
     )
