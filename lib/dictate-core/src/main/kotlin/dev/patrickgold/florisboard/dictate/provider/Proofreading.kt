@@ -140,8 +140,8 @@ object Proofreading {
      * the one that starts first is made and the other counted as skipped.
      *
      * The list may be steered by the provider or by foreign text in the field, so an entry must look like a
-     * correction ([isPlausible], [placeOf]), and more of them than a text plausibly needs ([maxCorrections])
-     * change nothing at all: then every entry counts as skipped.
+     * correction ([isPlausible], [placeOf], [keepsNumbers]), and more of them than a text plausibly needs
+     * ([maxCorrections]) change nothing at all: then every entry counts as skipped.
      */
     fun apply(text: String, corrections: List<Correction>): Outcome {
         class Edit(val start: Int, val end: Int, val correction: Correction)
@@ -161,6 +161,7 @@ object Proofreading {
             var from = text.indexOf(wrong)
             while (from >= 0) {
                 val place = placeOf(text, from, correction)
+                    ?.takeIf { keepsNumbers(text, it.first, it.last + 1, right) }
                 if (place != null) {
                     edits.add(Edit(place.first, place.last + 1, correction))
                     found = true
@@ -243,6 +244,27 @@ object Proofreading {
         val repeats = before.length < wordStart && before.endsWith(word, ignoreCase = true) &&
             standsAlone(text, before.length - word.length, before.length)
         return if (repeats) before.length until wordStart + word.length else null
+    }
+
+    /** A number as it stands: its digits with the marks between them, and a sign in front. */
+    private val NUMBER = Regex("""[-+\u2212\u2013]?\p{Nd}(?:[\p{Nd}.,:/'\u2019]*\p{Nd})?""")
+
+    private const val NUMBER_MARKS = ".,:/'\u2019-+\u2212\u2013"
+
+    private fun numbers(text: String): List<String> = NUMBER.findAll(text).map { it.value }.toList()
+
+    /**
+     * Whether the numbers stay what they are when [right] takes the place of `text[start, end)`: `1,5` must not
+     * become `15`, nor `100` become `-100`. Looked at with the digits and marks that touch the place, or an
+     * excerpt could cut a number at its comma (`,5 mg` → `5 mg`). A mark after a number is not part of it.
+     */
+    private fun keepsNumbers(text: String, start: Int, end: Int, right: String): Boolean {
+        var from = start
+        while (from > 0 && (text[from - 1].isDigit() || text[from - 1] in NUMBER_MARKS)) from--
+        var to = end
+        while (to < text.length && (text[to].isDigit() || text[to] in NUMBER_MARKS)) to++
+        return numbers(text.substring(from, to)) ==
+            numbers(text.substring(from, start) + right + text.substring(end, to))
     }
 
     /** Levenshtein distance: how many characters have to be put in, taken out or exchanged. */

@@ -213,6 +213,23 @@ class ProofreadingTest : FunSpec({
             Proofreading.apply("Um 8 uhr", listOf(Correction("8 uhr", "8 Uhr"))).text shouldBe "Um 8 Uhr"
         }
 
+        for ((text, wrong, right) in listOf(
+            Triple("Nimm 1,5 mg davon", "1,5", "15"),
+            Triple("Nimm 15 mg davon", "15", "1,5"),
+            Triple("Termin am 10.5. um neun", "10.5.", "1.05."),
+            Triple("Um 12:30 Uhr", "12:30", "1:230"),
+            Triple("Das kostet 1.000 Euro", "1.000", "1,000"),
+            Triple("Saldo 100 Euro", "100", "-100"),
+            Triple("12 am 3", "12 am 3", "1 am 23"),
+            Triple("Saldo 100 Euro", "100", "1 00"),
+            Triple("Nimm 1,5 mg davon", ",5 mg", "5 mg"),
+            Triple("Termin am 10.5. um neun", ".5.", "5."),
+        )) {
+            test("the same digits, another number: $wrong → $right in $text") {
+                unchanged(text, Correction(wrong, right))
+            }
+        }
+
         test("a word is not taken out unless it repeats the one before it") {
             unchanged("Ich komme nicht.", Correction("nicht", ""))
             unchanged("Nicht heute, nicht morgen.", Correction("nicht", ""))
@@ -254,6 +271,22 @@ class ProofreadingTest : FunSpec({
             Triple("Die Die Katze", Correction("Die Die", "Die"), "Die Katze"),
         )) {
             test("${correction.wrong} → ${correction.right}") {
+                Proofreading.apply(text, listOf(correction)).text shouldBe expected
+            }
+        }
+
+        test("words and marks next to a number") {
+            for ((text, correction, expected) in listOf(
+                Triple("Um 8 uhr", Correction("8 uhr", "8 Uhr"), "Um 8 Uhr"),
+                Triple("Am 3.Mai", Correction("3.Mai", "3. Mai"), "Am 3. Mai"),
+                Triple("Seite 5-7 lesn", Correction("5-7 lesn", "5-7 lesen"), "Seite 5-7 lesen"),
+                Triple("Nur 9,99 euro", Correction("9,99 euro", "9,99 Euro"), "Nur 9,99 Euro"),
+                Triple("Im Mai 2026 kome ich", Correction("2026 kome", "2026 komme"), "Im Mai 2026 komme ich"),
+                Triple("Um 12:30 uhr.", Correction("12:30 uhr.", "12:30 Uhr."), "Um 12:30 Uhr."),
+                Triple("Das war 2026", Correction("2026", "2026."), "Das war 2026."),
+                Triple("Es kostet 9,99", Correction("kostet 9,99", "kostet 9,99."), "Es kostet 9,99."),
+                Triple("Kommst du um 8", Correction("8", "8?"), "Kommst du um 8?"),
+            )) {
                 Proofreading.apply(text, listOf(correction)).text shouldBe expected
             }
         }
