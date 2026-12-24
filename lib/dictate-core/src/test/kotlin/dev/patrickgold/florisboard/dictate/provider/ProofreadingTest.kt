@@ -194,6 +194,35 @@ class ProofreadingTest : FunSpec({
             }
         }
 
+        test("nothing of an address or a link") {
+            for (text in listOf(
+                "jannis.kowalczyk@posteo-firma.example", "jannis@firma", "(jannis@firma),", "https://intranet/anzeige",
+                "https://www.kleinanzeigen.example/s-anzeige/xKqZbvW/angebot?utm_source=newsletr",
+                "www.kleinanzeigen.example.", "kleinanzeigen.example",
+            )) {
+                Proofreading.apply("Schreib an $text heute", emptyList()).leftStanding shouldBe listOf("Schreib", "an", "heute")
+            }
+        }
+
+        test("nothing of a user name, a path or a value") {
+            for (text in listOf(
+                "jannis_kowalczyk", "/home/jannis/geheim", "C:\\Users\\Jannis\\Kuendigung", "token=AbCdEfGhXyZ", "user:jkowal",
+                "Kowalczyk&Soehne", "100%ig", "Haus--Garten",
+            )) {
+                Proofreading.apply("Schreib an $text heute", emptyList()).leftStanding shouldBe listOf("Schreib", "an", "heute")
+            }
+        }
+
+        test("marks around a word do not keep it out") {
+            for ((text, word) in listOf(
+                "Haus." to "Haus", "(Haus)" to "Haus", "„Haus“," to "Haus", "Haus…" to "Haus", "Haus\n" to "Haus",
+                "\u00A0Haus\u00A0" to "Haus", "*Haus*?!" to "Haus", "'geht’s'" to "geht’s", "E-Mail:" to "E-Mail",
+                "Müller-Lüdenscheidt." to "Müller-Lüdenscheidt", "Haus" to "Haus",
+            )) {
+                Proofreading.apply(text, emptyList()).leftStanding shouldBe listOf(word)
+            }
+        }
+
         test("a word named inexactly was not left alone either") {
             for ((text, wrong) in listOf(
                 "Die Terminverschibung  morgen" to "Terminverschibung morgen",

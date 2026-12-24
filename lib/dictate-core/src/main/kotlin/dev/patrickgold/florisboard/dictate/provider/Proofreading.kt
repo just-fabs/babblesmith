@@ -245,9 +245,11 @@ object Proofreading {
      * The words of [text] that none of [excerpts] names, each spelling once, in the order they stand. What
      * became of the entry does not matter: a word the proofreader pointed at is not one it left alone.
      *
-     * A word is a run of letters, with an apostrophe or hyphen between two letters belonging to it
-     * (`geht's`, `E-Mail`). A run with a digit in it is no word (`mp3`, `2nd`). A word an excerpt reaches
-     * into at all is left out whole: half of it was named as a mistake.
+     * A word is what stands between two spaces, without the marks around it (`Haus.`, `(Haus)`), when that is
+     * letters only, with single apostrophes or hyphens between them (`geht's`, `E-Mail`). Anything else is
+     * left out whole, not taken apart: the pieces of an address, a link, a path, a user name or `key=value`
+     * are no words, and neither are `mp3` and `2nd`. A word an excerpt reaches into at all is left out whole
+     * as well: half of it was named as a mistake.
      *
      * An excerpt that does not stand in the text as it was quoted (another case, one space for two) still
      * names its words, wherever they are: they are compared without case, apostrophes and the way umlauts
@@ -269,29 +271,20 @@ object Proofreading {
             if (!stands) misquoted.addAll(looseWords(excerpt))
         }
         val out = LinkedHashSet<String>()
-        var i = 0
-        while (i < text.length) {
-            if (!text[i].isLetterOrDigit()) {
-                i++
-                continue
-            }
-            var end = i
-            var digit = false
-            while (end < text.length) {
-                val c = text[end]
-                val joins = (c == '\'' || c == '\u2019' || c == '-') &&
-                    end + 1 < text.length && text[end + 1].isLetterOrDigit()
-                if (!c.isLetterOrDigit() && !joins) break
-                if (c.isDigit()) digit = true
-                end++
-            }
-            val word = text.substring(i, end)
-            if (!digit && (i until end).none { named[it] } &&
+        var next = 0
+        while (next < text.length) {
+            var start = next
+            while (next < text.length && !text[next].isWhitespace()) next++
+            var end = next++
+            while (start < end && !text[start].isLetterOrDigit()) start++
+            while (start < end && !text[end - 1].isLetterOrDigit()) end--
+            val word = text.substring(start, end)
+            if (word.split('\'', '\u2019', '-').all { it.isNotEmpty() && it.all(Char::isLetter) } &&
+                (start until end).none { named[it] } &&
                 (misquoted.isEmpty() || looseWords(word).none { it in misquoted })
             ) {
                 out.add(word)
             }
-            i = end
         }
         return out.toList()
     }
