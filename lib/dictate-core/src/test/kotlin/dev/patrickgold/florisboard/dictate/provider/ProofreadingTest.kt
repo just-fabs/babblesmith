@@ -174,13 +174,22 @@ class ProofreadingTest : FunSpec({
             val text = "eins zwei drei vier fünf sechs sieben acht neun zehn"
             val all = text.split(" ").map { Correction(it, it + "x") }
             unchanged(text, *all.toTypedArray())
-            unchanged(text, *all.take(6).toTypedArray())
-            Proofreading.apply(text, all.take(5)).applied.size shouldBe 5
+            val longer = "$text elf zwölf dreizehn vierzehn fünfzehn sechzehn"
+            val more = longer.split(" ").map { Correction(it, it + "x") }
+            unchanged(longer, *more.take(9).toTypedArray())
+            Proofreading.apply(longer, more.take(8)).applied.size shouldBe 8
         }
 
-        test("a short text may still have three mistakes") {
-            Proofreading.apply("ich weis nich", listOf(Correction("ich", "Ich"), Correction("weis", "weiß"), Correction("nich", "nicht")))
-                .text shouldBe "Ich weiß nicht"
+        test("a short text may still have six mistakes, not seven") {
+            val text = "eins zwei drei vier fünf sechs sieben"
+            val all = text.split(" ").map { Correction(it, it + "x") }
+            unchanged(text, *all.toTypedArray())
+            Proofreading.apply(text, all.take(6)).applied.size shouldBe 6
+        }
+
+        test("three hundred long entries") {
+            val text = (1..300).joinToString(" ") { "wort" }
+            unchanged(text, *(1..300).map { Correction("wort", "x".repeat(77) + (100 + it % 900)) }.distinct().toTypedArray())
         }
 
         test("a replacement that is nothing like the excerpt") {
@@ -256,5 +265,15 @@ class ProofreadingTest : FunSpec({
             }
         }
 
+        test("a short text typed in a hurry") {
+            fun corrected(text: String, vararg pairs: Pair<String, String>) =
+                Proofreading.apply(text, pairs.map { Correction(it.first, it.second) }).text
+            corrected(
+                "ich weis nich wen er komt",
+                "ich" to "Ich", "weis" to "weiß", "nich" to "nicht,", "wen" to "wenn", "komt" to "kommt",
+            ) shouldBe "Ich weiß nicht, wenn er kommt"
+            corrected("hallo wi gets dir", "hallo" to "Hallo,", "wi" to "wie", "gets" to "geht's", "dir" to "dir?") shouldBe
+                "Hallo, wie geht's dir?"
+        }
     }
 })

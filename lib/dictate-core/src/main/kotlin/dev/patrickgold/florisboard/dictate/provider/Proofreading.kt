@@ -201,8 +201,8 @@ object Proofreading {
     private val DOUBLED_WORD =
         Regex("""(?<![\p{L}\p{N}])([\p{L}\p{N}]+)(?:\s+\1)+(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
 
-    /** Most entries [apply] makes in [text]: one for every two words, and three in a text however short. */
-    internal fun maxCorrections(text: String): Int = maxOf(3, WORD.findAll(text).count() / 2)
+    /** Most entries [apply] makes in [text]: one for every two words, and six in a text however short. */
+    internal fun maxCorrections(text: String): Int = maxOf(6, WORD.findAll(text).count() / 2)
 
     /**
      * Whether [correction] looks like the correction of a mistake rather than other text put in its place.
