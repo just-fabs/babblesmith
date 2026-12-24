@@ -217,6 +217,14 @@ class ProofreadWiringTest {
     }
 
     @Test
+    fun everythingTheModelCalledWrongIsKeptFromLearning() {
+        assertOrder(
+            body("proofread"), "val corrections = Proofreading.parse(reply)",
+            "Proofreading.apply(source, corrections.orEmpty(), Proofreading.excerpts(reply))",
+        )
+    }
+
+    @Test
     fun nothingIsLearnedFromAPrivateFieldAndNothingOfTheTextIsLogged() {
         val learn = read("ime/nlp/NlpManager.kt").substringAfter("fun learnProofreadWords(").substringBefore("\n    }\n")
         assertOrder(

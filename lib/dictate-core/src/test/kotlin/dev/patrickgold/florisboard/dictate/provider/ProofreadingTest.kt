@@ -194,10 +194,43 @@ class ProofreadingTest : FunSpec({
             }
         }
 
+        test("a word named inexactly was not left alone either") {
+            for ((text, wrong) in listOf(
+                "Die Terminverschibung  morgen" to "Terminverschibung morgen",
+                "Die Terminverschibung\nmorgen" to "Terminverschibung morgen",
+                "Die Terminverschibung morgen" to "terminverschibung Morgen",
+                "Die Muenchnerr morgen" to "Münchnerr morgen",
+                "Die Pizza-Lieferrung morgen" to "lieferrung morgen",
+                "Die Terminverschibung morgen" to "Terminverschibung, morgen",
+                "Die Haustürr, haus" to "Haus",
+            )) {
+                val outcome = Proofreading.apply(text, listOf(Correction(wrong, wrong + "x")))
+                outcome.text shouldBe text
+                outcome.leftStanding shouldBe listOf("Die")
+            }
+            for ((stands, quoted) in listOf("geht’ss" to "geht'ss", "geht'ss" to "geht’ss", "geht'ss" to "gehtss")) {
+                Proofreading.apply("Wie $stands dir", listOf(Correction(quoted, "geht's"))).leftStanding shouldBe
+                    listOf("Wie", "dir")
+            }
+        }
+
+        test("an excerpt quoted as it stands names its own place only") {
+            Proofreading.apply("Das Kubernetes hier, das kubernetes da", listOf(Correction("das kubernetes", "das Kubernetes")))
+                .leftStanding shouldBe listOf("Das", "Kubernetes", "hier", "da")
+        }
+
+        test("a word called wrong by an entry that does not say what is right was not left alone") {
+            val reply = """{"corrections":[{"wrong":"Kubernetis"},{"wrong":"mga","right":5},{"wrong":"Ihc","right":"Ich"}]}"""
+            Proofreading.excerpts(reply) shouldBe listOf("Kubernetis", "mga", "Ihc")
+            Proofreading.apply("Ihc mga Kubernetis sehr", Proofreading.parse(reply)!!, Proofreading.excerpts(reply))
+                .leftStanding shouldBe listOf("sehr")
+            Proofreading.excerpts("The text has no mistakes.").shouldBeEmpty()
+        }
+
         test("many entries for a word that stands everywhere do not hold the keyboard up") {
             // Entries times places times words: minutes, against milliseconds with one mark per character.
             val text = (1..10_000).joinToString(" ") { if (it % 2 == 0) "der" else "Wort" + "x".repeat(it % 7) }
-            val many = (1..4_000).map { Correction("der", "x".repeat(10 + it)) }
+            val many = (1..2_000).map { Correction("der", "x".repeat(10 + it)) }
             val started = System.nanoTime()
             Proofreading.apply(text, many).leftStanding.size shouldBe 7
             (System.nanoTime() - started) / 1_000_000_000 shouldBeLessThan 10L

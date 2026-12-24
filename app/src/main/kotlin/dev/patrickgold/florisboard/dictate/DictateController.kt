@@ -4745,7 +4745,7 @@ object DictateController {
                 val languageName = DictateLanguages.englishNameFor(prefs.dictate.activeInputLanguage.get())
                 val reply = requestRewordRaw(Proofreading.buildRequest(source, languageName))
                 val corrections = Proofreading.parse(reply)
-                val outcome = Proofreading.apply(source, corrections.orEmpty())
+                val outcome = Proofreading.apply(source, corrections.orEmpty(), Proofreading.excerpts(reply))
                 val landing = when {
                     outcome.text == source -> ProofreadLanding.RELEASE
                     !wholeField || mark == null || sink.mark()?.field != mark.field -> ProofreadLanding.REFUSE
