@@ -2011,6 +2011,12 @@
         <item quantity="one">%d correction</item>
         <item quantity="other">%d corrections</item>
     </plurals>
+    <string name="dictate__notice_proofread_undone" comment="Neutral notice: every correction of the last proofreading was taken back, the text is as it was before. One line on the keyboard, so keep it short.">Corrections taken back</string>
+    <string name="dictate__notice_proofread_changed" comment="Neutral notice: the user asked to take a correction back, but the text has been edited since the proofreading, so nothing was changed. One line on the keyboard, so keep it short.">Text has changed – nothing taken back</string>
+    <string name="dictate__action_undo_proofread" comment="Content description of the button next to the proofreading notice that takes all corrections back">Take back all corrections</string>
+    <string name="dictate__proofread_review_title" comment="Heading of the list of corrections the proofreading made. Each line below it can be tapped to take that one correction back.">Tap a correction to take it back</string>
+    <string name="dictate__proofread_learns_words_title" comment="Preference title. Words that stood in a proofread text, that the AI did not correct and that the keyboard does not know, are noted once by the keyboard's word learning.">Learn words from proofreading</string>
+    <string name="dictate__proofread_learns_words_summary" comment="Preference summary. Only has an effect while the keyboard's own word learning is switched on.">Unknown words the proofreading leaves alone are noted once. They only reach your dictionary when you type them</string>
     <string name="dictate__notice_proofread_clean" comment="Neutral notice after proofreading: the AI found nothing to correct. One line on the keyboard, so keep it short.">No mistakes found</string>
     <string name="dictate__notice_proofread_unmatched" comment="Neutral notice after proofreading: the AI named mistakes, but none of them stands in the text as it named it, so the text was left as it was. One line on the keyboard, so keep it short.">Corrections did not fit – nothing changed</string>
     <string name="dictate__error_proofread_unreadable" comment="Short error after proofreading: the AI answered with something other than the list of corrections that was asked for, so the text was left as it was. One line on the keyboard, so keep it short.">Unreadable answer – nothing changed</string>

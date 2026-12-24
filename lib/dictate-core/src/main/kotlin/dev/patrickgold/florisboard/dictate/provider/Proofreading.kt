@@ -44,8 +44,42 @@ object Proofreading {
      * @param applied the corrections that were made, in the order they stand in the text.
      * @param skipped how many entries were left out: not found in the text, not a change, nothing like a
      *   correction, or overlapping one already made. All of them when there were too many.
+     * @param leftStanding the words of the text that no entry of the list touches, each once, in the order
+     *   they stand: what the proofreader read and had nothing to say about. See [wordsOutside]. None when
+     *   there were too many entries.
      */
-    class Outcome(val text: String, val applied: List<Correction>, val skipped: Int)
+    class Outcome(
+        val text: String,
+        val applied: List<Correction>,
+        val skipped: Int,
+        val leftStanding: List<String> = emptyList(),
+    )
+
+    /**
+     * A proofread text with the corrections that still stand in it, for taking them back one at a time.
+     *
+     * Always worked out from [source], the text as it was before: taking a correction back is the text
+     * proofread again without that entry, not an edit of the corrected text — so it does not matter what a
+     * correction's replacement happens to look like or how often it occurs.
+     */
+    class Review private constructor(val source: String, private val outcome: Outcome) {
+        /** The text with [standing] made in it. */
+        val text: String get() = outcome.text
+
+        /** The corrections that are in [text], in the order they stand there. */
+        val standing: List<Correction> get() = outcome.applied
+
+        /** This review with [correction] taken back; the same review when it does not stand. */
+        fun without(correction: Correction): Review =
+            if (correction !in outcome.applied) this else Review(source, apply(source, outcome.applied - correction))
+
+        /** This review with every correction taken back: [text] is [source] again. */
+        fun withoutAll(): Review = Review(source, apply(source, emptyList()))
+
+        companion object {
+            fun of(source: String, corrections: List<Correction>): Review = Review(source, apply(source, corrections))
+        }
+    }
 
     /**
      * Longest excerpt one correction may replace or put in. A mistake is a word or the few words around a
@@ -97,7 +131,19 @@ object Proofreading {
      * a sentence before it) and of a bare array, strict about the entries: one without both strings is
      * dropped.
      */
-    fun parse(reply: String): List<Correction>? {
+    fun parse(reply: String): List<Correction>? = entries(reply)?.mapNotNull { entry ->
+        val wrong = entry.string("wrong") ?: return@mapNotNull null
+        val right = entry.string("right") ?: return@mapNotNull null
+        Correction(wrong, right)
+    }
+
+    /**
+     * Every excerpt the [reply] calls wrong, with those of the entries [parse] drops because they do not say
+     * what would be right: no correction, but not a word that was left alone either.
+     */
+    fun excerpts(reply: String): List<String> = entries(reply).orEmpty().mapNotNull { it.string("wrong") }
+
+    private fun entries(reply: String): List<JsonObject>? {
         // Whichever opens first is the answer's own bracket: a bare array has objects inside it, and read
         // from its first brace to its last it would be two objects side by side or one without the list.
         val brace = reply.indexOf('{')
@@ -112,12 +158,7 @@ object Proofreading {
             is JsonObject -> root["corrections"] as? JsonArray ?: return null
             else -> return null
         }
-        return entries.mapNotNull { entry ->
-            val obj = entry as? JsonObject ?: return@mapNotNull null
-            val wrong = obj.string("wrong") ?: return@mapNotNull null
-            val right = obj.string("right") ?: return@mapNotNull null
-            Correction(wrong, right)
-        }
+        return entries.filterIsInstance<JsonObject>()
     }
 
     private fun decode(reply: String, open: Char, close: Char): JsonElement? {
@@ -142,8 +183,14 @@ object Proofreading {
      * The list may be steered by the provider or by foreign text in the field, so an entry must look like a
      * correction ([isPlausible], [placeOf], [keepsNumbers]), and more of them than a text plausibly needs
      * ([maxCorrections]) change nothing at all: then every entry counts as skipped.
+     *
+     * @param named everything the proofreader called wrong ([excerpts]), for [Outcome.leftStanding].
      */
-    fun apply(text: String, corrections: List<Correction>): Outcome {
+    fun apply(
+        text: String,
+        corrections: List<Correction>,
+        named: List<String> = corrections.map { it.wrong },
+    ): Outcome {
         class Edit(val start: Int, val end: Int, val correction: Correction)
 
         var skipped = 0
@@ -189,9 +236,64 @@ object Proofreading {
         // An entry made in one place and overlapped in another was made; only one that lost every place
         // it had counts as skipped.
         skipped += dropped.count { it !in applied }
+        // An answer thrown away as a whole teaches nothing either: no word counts as left standing.
         if (applied.size > maxCorrections(text)) return Outcome(text, emptyList(), skipped + applied.size)
-        return Outcome(out.toString(), applied.toList(), skipped)
+        return Outcome(out.toString(), applied.toList(), skipped, wordsOutside(text, named))
     }
+
+    /**
+     * The words of [text] that none of [excerpts] names, each spelling once, in the order they stand. What
+     * became of the entry does not matter: a word the proofreader pointed at is not one it left alone.
+     *
+     * A word is what stands between two spaces, without the marks around it (`Haus.`, `(Haus)`), when that is
+     * letters only, with single apostrophes or hyphens between them (`geht's`, `E-Mail`). Anything else is
+     * left out whole, not taken apart: the pieces of an address, a link, a path, a user name or `key=value`
+     * are no words, and neither are `mp3` and `2nd`. A word an excerpt reaches into at all is left out whole
+     * as well: half of it was named as a mistake.
+     *
+     * An excerpt that does not stand in the text as it was quoted (another case, one space for two) still
+     * names its words, wherever they are: they are compared without case, apostrophes and the way umlauts
+     * are typed.
+     */
+    private fun wordsOutside(text: String, excerpts: List<String>): List<String> {
+        // One mark per character, not a list of places: an answer may name a common word hundreds of times.
+        val named = BooleanArray(text.length)
+        val misquoted = HashSet<String>()
+        for (excerpt in excerpts.toSet()) {
+            if (excerpt.isBlank()) continue
+            var stands = false
+            var from = text.indexOf(excerpt)
+            while (from >= 0) {
+                named.fill(true, from, from + excerpt.length)
+                if (standsAlone(text, from, from + excerpt.length)) stands = true
+                from = text.indexOf(excerpt, from + 1)
+            }
+            if (!stands) misquoted.addAll(looseWords(excerpt))
+        }
+        val out = LinkedHashSet<String>()
+        var next = 0
+        while (next < text.length) {
+            var start = next
+            while (next < text.length && !text[next].isWhitespace()) next++
+            var end = next++
+            while (start < end && !text[start].isLetterOrDigit()) start++
+            while (start < end && !text[end - 1].isLetterOrDigit()) end--
+            val word = text.substring(start, end)
+            if (word.split('\'', '\u2019', '-').all { it.isNotEmpty() && it.all(Char::isLetter) } &&
+                (start until end).none { named[it] } &&
+                (misquoted.isEmpty() || looseWords(word).none { it in misquoted })
+            ) {
+                out.add(word)
+            }
+        }
+        return out.toList()
+    }
+
+    private val APOSTROPHE = Regex("""['\u2018\u2019\u02BC`\u00B4]""")
+
+    /** The words of [text] as [wordsOutside] compares them; the parts of a hyphenated one each by itself. */
+    private fun looseWords(text: String): List<String> =
+        WORD.findAll(APOSTROPHE.replace(text, "")).map { comparable(it.value) }.toList()
 
     /** Nothing a reader would see: spaces, control and format characters, lone marks, blank letters. */
     private val UNSEEN = Regex("""[\s\p{Z}\p{C}\p{M}\u115F\u1160\u2800\u3164\uFFA0\uFFFC\x{1D159}]*""")

@@ -246,7 +246,7 @@ internal object WordLearningGate {
      *
      * @param enabled the user switched word learning on. Off by default.
      * @param isPrivateField incognito, a password field, or a field that asked for no suggestions.
-     * @param origin how the word reached the editor; only [WordOrigin.TYPED] may be learned.
+     * @param origin how the word reached the editor; only [WordOrigin.TYPED] and [WordOrigin.PROOFREAD] may be learned.
      * @param word the word as it was typed, trimmed of its trailing separator.
      * @param isKnownWord any configured language's dictionary knows it, or it is already personal.
      * @param cheapCorrectionExists the verdict of [looksLikeASlip].
@@ -261,7 +261,7 @@ internal object WordLearningGate {
     ): Boolean {
         if (!enabled) return false
         if (isPrivateField) return false
-        if (origin != WordOrigin.TYPED) return false
+        if (origin != WordOrigin.TYPED && origin != WordOrigin.PROOFREAD) return false
         if (!isLearnableForm(word)) return false
         if (isKnownWord) return false
         if (cheapCorrectionExists) return false

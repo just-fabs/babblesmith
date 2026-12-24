@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
  * decision test ([LearnedWordWithdrawalTest]) cannot.
  */
 class LearnedWordsDaoWithdrawTest {
-    /** Only the queries `withdrawWord` uses do anything; every other query is not expected to be called. */
+    /** Only the queries `withdrawWord`, `noteWord` and `noteWordOnce` use do anything; every other query is not expected to be called. */
     private class MemoryDao(vararg rows: LearnedWordEntry) : LearnedWordsDao() {
         val words = rows.toMutableList()
 
@@ -50,9 +50,16 @@ class LearnedWordsDaoWithdrawTest {
         override fun allAsFlow(): Flow<List<LearnedWordEntry>> = flowOf(words)
         override suspend fun allWords(): List<LearnedWordEntry> = TODO()
         override suspend fun findWord(lang: String, word: String): LearnedWordEntry? = TODO()
-        override suspend fun retitleWord(id: Long, word: String) = TODO()
-        override suspend fun insertWord(entry: LearnedWordEntry): Long = TODO()
-        override suspend fun bumpWord(id: Long, weight: Int, now: Long) = TODO()
+        override suspend fun retitleWord(id: Long, word: String) {
+            val i = words.indexOfFirst { it.id == id }
+            words[i] = words[i].copy(word = word)
+        }
+        override suspend fun insertWord(entry: LearnedWordEntry): Long {
+            words.add(entry.copy(id = words.size + 1L))
+            return words.last().id
+        }
+        override suspend fun bumpWord(id: Long, weight: Int, now: Long) =
+            row(id)!!.let { setWordCount(id, it.count + weight, now) }
         override suspend fun deleteAllWords() = TODO()
         override suspend fun deleteUnpromotedWords() = TODO()
         override suspend fun deleteWords(lang: String, ids: List<Long>) = TODO()
@@ -113,5 +120,34 @@ class LearnedWordsDaoWithdrawTest {
         assertEquals(Decision.Nothing, dao.withdrawWord("de", "nope", w, promotedByThisCount = false))
         assertEquals(Decision.Nothing, dao.withdrawWord("en", "yoko", w, promotedByThisCount = false))
         assertEquals(3, dao.row(1)!!.count)
+    }
+
+    // ── A word from proofreading (WordOrigin.PROOFREAD) ──────────────────────────────────────────
+
+    @Test
+    fun `any number of proofreadings and spellings are one sighting`() = runBlocking {
+        val dao = MemoryDao()
+        assertEquals(1, dao.noteWordOnce("verschibung", "verschibung", "de", 100L)!!.count)
+        for (spelling in listOf("verschibung", "Verschibung", "VERSCHIBUNG")) {
+            assertNull(dao.noteWordOnce(spelling, "verschibung", "de", 200L))
+        }
+        assertEquals(listOf(entry(1, "verschibung", 1)), dao.words)
+    }
+
+    @Test
+    fun `proofreading adds nothing to a word that was typed`() = runBlocking {
+        for (typed in 1..3) {
+            val dao = MemoryDao(entry(1, "yoko", typed))
+            repeat(5) { assertNull(dao.noteWordOnce("Yoko", "yoko", "de", 200L)) }
+            assertEquals(listOf(entry(1, "yoko", typed)), dao.words, "typed $typed times")
+        }
+    }
+
+    @Test
+    fun `typing counts on from the sighting a proofreading left`() = runBlocking {
+        val dao = MemoryDao()
+        dao.noteWordOnce("yoko", "yoko", "de", 100L)
+        assertEquals(2, dao.noteWord("Yoko", "yoko", "de", 1, 200L)!!.count)
+        assertEquals(4, dao.noteWord("Yoko", "yoko", "de", w, 300L)!!.count)
     }
 }

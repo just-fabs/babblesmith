@@ -129,6 +129,139 @@ class ProofreadWiringTest {
     }
 
     @Test
+    fun aTakeBackIsComparedLikeTheWriteBeforeAnythingIsSelected() {
+        val body = body("takeBackCorrection")
+        assertOrder(
+            body, "val landing = when {", "sink.mark()?.field != session.field -> ProofreadLanding.REFUSE",
+            "!ProofreadLanding.stillShows(",
+            "review.text, sink.mark()?.cursor, sink.textBeforeCursor(256), sink.textAfterCursor(128),",
+            ") -> ProofreadLanding.REFUSE", "sink.selectWholeField() == null", "ProofreadLanding.of(",
+            "if (landing == ProofreadLanding.WRITE) {", "writeToSink(sink, next.text)",
+        )
+        assertOrder(
+            body.onOneLine(),
+            "ProofreadLanding.of( review.text, next.text, readFrom = session.field, fieldNow = sink.mark()?.field, " +
+                "selectedNow = sink.wholeSelection(), )",
+        )
+        for (once in listOf("writeToSink(", "sink.selectWholeField()")) {
+            assertEquals(body.indexOf(once), body.lastIndexOf(once), "$once once, behind the check")
+        }
+    }
+
+    /** A tap on a line of the list takes back that correction, the button all of them; never the other way round. */
+    @Test
+    fun oneCorrectionIsTakenBackAloneAndAllOnlyByTheButton() {
+        assertOrder(
+            body("takeBackCorrection"),
+            "val next = if (correction == null) review.withoutAll() else review.without(correction)",
+            "writeToSink(sink, next.text)",
+        )
+        val ui = read("dictate/ui/DictateSmartbarUi.kt")
+        assertOrder(
+            ui.onOneLine(),
+            "ProofreadReviewPopup( corrections = review, onTakeBack = { DictateController.takeBackCorrection(context, it) },",
+            "DictateController.ErrorAction.UNDO_PROOFREAD -> {",
+            "onClick = { DictateController.takeBackCorrection(context, null) },",
+            "private fun ProofreadReviewPopup(", "for (correction in corrections) {", ".clickable { onTakeBack(correction) }",
+        )
+        assertEquals(2, ui.split("takeBackCorrection(").size - 1, "one call for a line, one for the button")
+    }
+
+    @Test
+    fun aTakeBackKnowsTheFieldTheCorrectionsWereWrittenInto() {
+        assertOrder(body("proofread"), "val mark = sink.mark()", "ProofreadSession(review, outputTarget, mark.field)")
+        assertOrder(body("takeBackCorrection"), "ProofreadSession(next, session.target, session.field)")
+    }
+
+    @Test
+    fun aRefusedTakeBackSaysSoAndLeavesNothingSelected() {
+        assertOrder(
+            body("takeBackCorrection"), "selectedFrom = sink.mark()", "sink.selectWholeField()",
+            "landing == ProofreadLanding.REFUSE ->", "R.string.dictate__notice_proofread_changed",
+            "} finally {", "sink.release(it, null)",
+        )
+    }
+
+    /** A recording started in the moment the app takes to select its text keeps the field and its state. */
+    @Test
+    fun aTakeBackGivesWayToWhatTheUserStartedMeanwhile() {
+        assertOrder(
+            body("takeBackCorrection"),
+            "fun superseded() = _state.value !== notice && _state.value !is UiState.Idle",
+            "sink.selectWholeField() == null || superseded()", "writeToSink(",
+            "if (superseded()) return@launch", "_state.value = when {",
+        )
+    }
+
+    @Test
+    fun nothingIsTakenBackInALockedField() {
+        assertOrder(
+            body("takeBackCorrection").onOneLine(), "outputTarget = session.target",
+            "if (refuseLockedField(appContext, proofreading = true)) { proofreadSession = null return }",
+            "sink(appContext)", "sink.selectWholeField()",
+        )
+    }
+
+    @Test
+    fun wordsAreLearnedOnlyBehindTheComparisonAndInTheSameField() {
+        assertOrder(
+            body("proofread").onOneLine(),
+            "ProofreadLanding.REFUSE -> { _state.value = proofreadFieldChanged(appContext) return@launch }",
+            "if (corrections != null && mark != null && sink.mark()?.field == mark.field) { " +
+                "learnFromProofreading(appContext, outcome.leftStanding) }",
+        )
+        assertOrder(
+            body("learnFromProofreading"), "if (outputTarget != OutputTarget.IME || words.isEmpty()) return",
+            "if (!prefs.dictate.proofreadLearnsWords.get()) return", "learnProofreadWords(words)",
+        )
+    }
+
+    @Test
+    fun everythingTheModelCalledWrongIsKeptFromLearning() {
+        assertOrder(
+            body("proofread"), "val corrections = Proofreading.parse(reply)",
+            "Proofreading.apply(source, corrections.orEmpty(), Proofreading.excerpts(reply))",
+        )
+    }
+
+    @Test
+    fun nothingIsLearnedFromAPrivateFieldAndNothingOfTheTextIsLogged() {
+        val learn = read("ime/nlp/NlpManager.kt").substringAfter("fun learnProofreadWords(").substringBefore("\n    }\n")
+        assertOrder(
+            learn.onOneLine(), "!prefs.wordLearningIsOn) return",
+            "keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted() || " +
+                "editorInstance.activeInfo.inputAttributes.variation in PASSWORD_VARIATIONS || " +
+                "editorInstance.activeInfo.inputAttributes.flagTextNoSuggestions if (isPrivate) return",
+            "scope.launch", "learnTypedWord(",
+        )
+        assertEquals(
+            listOf("android.util.Log.e(LEARN_LOG_TAG, \"learnProofreadWords failed: \${e.javaClass.name}\")"),
+            learn.lines().filter { "Log." in it || "flog" in it }.map { it.trim() },
+        )
+        for (name in listOf("proofread", "takeBackCorrection", "learnFromProofreading")) {
+            assertTrue("Log." !in body(name) && "flog" !in body(name), "$name writes nothing to the log")
+        }
+    }
+
+    /** Whether a sighting counts is decided at the row (`LearnedWordsDaoWithdrawTest`); here, that it is asked. */
+    @Test
+    fun proofreadingGivesAWordItsFirstSightingOnlyAndNeverPromotesIt() {
+        assertOrder(
+            read("ime/nlp/latin/LatinLanguageProvider.kt").substringAfter("override suspend fun learnTypedWord(").onOneLine(),
+            "val entry = if (origin == WordOrigin.PROOFREAD) { " +
+                "LearnedWordsStore.noteOnce(appContext, trimmed, folded, lang) } else { " +
+                "LearnedWordsStore.note(appContext, trimmed, folded, lang, weight) }",
+        )
+        assertOrder(
+            read("ime/dictionary/LearnedWordsStore.kt").substringAfter("suspend fun noteOnce(").substringBefore("\n    }\n"),
+            "dao().noteWordOnce(word, key, lang, nowSeconds())",
+        )
+        val learn = read("ime/nlp/NlpManager.kt").substringAfter("fun learnProofreadWords(").substringBefore("\n    }\n")
+        assertOrder(learn, "origin = WordOrigin.PROOFREAD")
+        assertTrue("promote" !in learn, "a proofreading puts nothing into the personal dictionary")
+    }
+
+    @Test
     fun theActionIsGreyedOutInPasswordAndIncognitoFields() {
         val enabled = read("ime/keyboard/KeyboardManager.kt")
             .substringAfter("override fun evaluateEnabled(").substringBefore("override fun evaluateVisible(")

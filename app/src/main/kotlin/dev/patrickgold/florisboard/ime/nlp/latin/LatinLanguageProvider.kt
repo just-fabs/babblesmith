@@ -2234,7 +2234,8 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         val trimmed = WordRun.trimTrailingPunctuation(word.trim())
         // Cheap refusals first — the common case by far is a word the dictionary already knows, and this
         // runs at every word boundary.
-        if (!enabled || origin != WordOrigin.TYPED || isPrivateSession) return LearnOutcome.NOTHING
+        val learnable = origin == WordOrigin.TYPED || origin == WordOrigin.PROOFREAD
+        if (!enabled || !learnable || isPrivateSession) return LearnOutcome.NOTHING
         if (!WordLearningGate.isLearnableForm(trimmed)) return LearnOutcome.NOTHING
         val lang = dictLangFor(subtype) ?: return LearnOutcome.NOTHING
         val index = lowerIndexFor(subtype)
@@ -2286,8 +2287,12 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         )
         if (!mayLearn) return LearnOutcome.NOTHING
 
-        val entry = LearnedWordsStore.note(appContext, trimmed, folded, lang, weight)
-            ?: return LearnOutcome.NOTHING
+        // The same text can be proofread any number of times, so a proofreading is a first sighting or none.
+        val entry = if (origin == WordOrigin.PROOFREAD) {
+            LearnedWordsStore.noteOnce(appContext, trimmed, folded, lang)
+        } else {
+            LearnedWordsStore.note(appContext, trimmed, folded, lang, weight)
+        } ?: return LearnOutcome.NOTHING
         val score = WordLearningGate.decayedScore(entry.count, entry.lastUsed, System.currentTimeMillis() / 1000L)
         val ready = !entry.promoted && WordLearningGate.stageOf(score) == WordLearningGate.Stage.PROMOTED
         return LearnOutcome(

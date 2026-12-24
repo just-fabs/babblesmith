@@ -14,6 +14,7 @@ import dev.patrickgold.florisboard.dictate.provider.Proofreading.Correction
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
@@ -159,6 +160,161 @@ class ProofreadingTest : FunSpec({
             outcome.text shouldBe "Alles gut."
             outcome.applied.shouldBeEmpty()
             outcome.skipped shouldBe 0
+        }
+    }
+
+    context("the words left standing") {
+        test("every word no entry touches, once, in order") {
+            Proofreading.apply("Der Hund und der Hund bellt.", emptyList()).leftStanding shouldBe
+                listOf("Der", "Hund", "und", "der", "bellt")
+        }
+
+        test("a word an entry names is not one that was left alone, whether the entry could be made or not") {
+            val outcome = Proofreading.apply(
+                "Ich weis das Kubernetes läuft",
+                listOf(Correction("weis das", "weiß, dass"), Correction("läuft", "läuft")),
+            )
+            outcome.leftStanding shouldBe listOf("Ich", "Kubernetes")
+        }
+
+        test("a word an entry reaches into is left out whole") {
+            Proofreading.apply("Hallo ,Welt", listOf(Correction("o ,W", "o, W"))).leftStanding.shouldBeEmpty()
+        }
+
+        test("apostrophes and hyphens inside a word belong to it, digits make it no word") {
+            Proofreading.apply("Wie geht's der E-Mail vom 2nd mp3 - gut", emptyList()).leftStanding shouldBe
+                listOf("Wie", "geht's", "der", "E-Mail", "vom", "gut")
+        }
+
+        test("a word named by an entry that is no correction was not left alone either") {
+            for ((wrong, right) in listOf("Kubernetes" to "Rechnung", "Kubernetes" to "", "Kubernetes" to "x".repeat(81))) {
+                val outcome = Proofreading.apply("Ich mag Kubernetes", listOf(Correction(wrong, right)))
+                outcome.text shouldBe "Ich mag Kubernetes"
+                outcome.leftStanding shouldBe listOf("Ich", "mag")
+            }
+        }
+
+        test("nothing of an address or a link") {
+            for (text in listOf(
+                "jannis.kowalczyk@posteo-firma.example", "jannis@firma", "(jannis@firma),", "https://intranet/anzeige",
+                "https://www.kleinanzeigen.example/s-anzeige/xKqZbvW/angebot?utm_source=newsletr",
+                "www.kleinanzeigen.example.", "kleinanzeigen.example",
+            )) {
+                Proofreading.apply("Schreib an $text heute", emptyList()).leftStanding shouldBe listOf("Schreib", "an", "heute")
+            }
+        }
+
+        test("nothing of a user name, a path or a value") {
+            for (text in listOf(
+                "jannis_kowalczyk", "/home/jannis/geheim", "C:\\Users\\Jannis\\Kuendigung", "token=AbCdEfGhXyZ", "user:jkowal",
+                "Kowalczyk&Soehne", "100%ig", "Haus--Garten",
+            )) {
+                Proofreading.apply("Schreib an $text heute", emptyList()).leftStanding shouldBe listOf("Schreib", "an", "heute")
+            }
+        }
+
+        test("marks around a word do not keep it out") {
+            for ((text, word) in listOf(
+                "Haus." to "Haus", "(Haus)" to "Haus", "„Haus“," to "Haus", "Haus…" to "Haus", "Haus\n" to "Haus",
+                "\u00A0Haus\u00A0" to "Haus", "*Haus*?!" to "Haus", "'geht’s'" to "geht’s", "E-Mail:" to "E-Mail",
+                "Müller-Lüdenscheidt." to "Müller-Lüdenscheidt", "Haus" to "Haus",
+            )) {
+                Proofreading.apply(text, emptyList()).leftStanding shouldBe listOf(word)
+            }
+        }
+
+        test("a word named inexactly was not left alone either") {
+            for ((text, wrong) in listOf(
+                "Die Terminverschibung  morgen" to "Terminverschibung morgen",
+                "Die Terminverschibung\nmorgen" to "Terminverschibung morgen",
+                "Die Terminverschibung morgen" to "terminverschibung Morgen",
+                "Die Muenchnerr morgen" to "Münchnerr morgen",
+                "Die Pizza-Lieferrung morgen" to "lieferrung morgen",
+                "Die Terminverschibung morgen" to "Terminverschibung, morgen",
+                "Die Haustürr, haus" to "Haus",
+            )) {
+                val outcome = Proofreading.apply(text, listOf(Correction(wrong, wrong + "x")))
+                outcome.text shouldBe text
+                outcome.leftStanding shouldBe listOf("Die")
+            }
+            for ((stands, quoted) in listOf("geht’ss" to "geht'ss", "geht'ss" to "geht’ss", "geht'ss" to "gehtss")) {
+                Proofreading.apply("Wie $stands dir", listOf(Correction(quoted, "geht's"))).leftStanding shouldBe
+                    listOf("Wie", "dir")
+            }
+        }
+
+        test("an excerpt quoted as it stands names its own place only") {
+            Proofreading.apply("Das Kubernetes hier, das kubernetes da", listOf(Correction("das kubernetes", "das Kubernetes")))
+                .leftStanding shouldBe listOf("Das", "Kubernetes", "hier", "da")
+        }
+
+        test("a word called wrong by an entry that does not say what is right was not left alone") {
+            val reply = """{"corrections":[{"wrong":"Kubernetis"},{"wrong":"mga","right":5},{"wrong":"Ihc","right":"Ich"}]}"""
+            Proofreading.excerpts(reply) shouldBe listOf("Kubernetis", "mga", "Ihc")
+            Proofreading.apply("Ihc mga Kubernetis sehr", Proofreading.parse(reply)!!, Proofreading.excerpts(reply))
+                .leftStanding shouldBe listOf("sehr")
+            Proofreading.excerpts("The text has no mistakes.").shouldBeEmpty()
+        }
+
+        test("many entries for a word that stands everywhere do not hold the keyboard up") {
+            // Entries times places times words: minutes, against milliseconds with one mark per character.
+            val text = (1..10_000).joinToString(" ") { if (it % 2 == 0) "der" else "Wort" + "x".repeat(it % 7) }
+            val many = (1..2_000).map { Correction("der", "x".repeat(10 + it)) }
+            val started = System.nanoTime()
+            Proofreading.apply(text, many).leftStanding.size shouldBe 7
+            (System.nanoTime() - started) / 1_000_000_000 shouldBeLessThan 10L
+        }
+
+        test("an answer with too many entries teaches nothing") {
+            val text = "eins zwei drei vier fünf sechs sieben acht"
+            val outcome = Proofreading.apply(text, text.split(" ").take(7).map { Correction(it, it + "x") })
+            outcome.text shouldBe text
+            outcome.leftStanding.shouldBeEmpty()
+        }
+    }
+
+    context("taking corrections back") {
+        val source = "Ich weis das es seid gestern regnet"
+        val weiss = Correction("weis das", "weiß, dass")
+        val seit = Correction("seid", "seit")
+
+        test("a review starts with every correction that could be made") {
+            val review = Proofreading.Review.of(source, listOf(weiss, seit, Correction("fehlt", "x")))
+            review.text shouldBe "Ich weiß, dass es seit gestern regnet"
+            review.standing shouldBe listOf(weiss, seit)
+        }
+
+        test("one correction taken back leaves the others") {
+            val review = Proofreading.Review.of(source, listOf(weiss, seit)).without(weiss)
+            review.text shouldBe "Ich weis das es seit gestern regnet"
+            review.standing shouldBe listOf(seit)
+        }
+
+        test("the last one taken back gives the text as it was") {
+            val review = Proofreading.Review.of(source, listOf(weiss, seit)).without(seit).without(weiss)
+            review.text shouldBe source
+            review.standing.shouldBeEmpty()
+        }
+
+        test("all at once") {
+            Proofreading.Review.of(source, listOf(weiss, seit)).withoutAll().text shouldBe source
+        }
+
+        test("a correction that does not stand changes nothing") {
+            val review = Proofreading.Review.of(source, listOf(seit))
+            review.without(weiss).text shouldBe review.text
+        }
+
+        test("a replacement that also occurs elsewhere in the text is not confused with it") {
+            val review = Proofreading.Review.of("seit wann seid ihr da", listOf(seit))
+            review.text shouldBe "seit wann seit ihr da"
+            review.without(seit).text shouldBe "seit wann seid ihr da"
+        }
+
+        test("a doubled word comes back with its space") {
+            val review = Proofreading.Review.of("Das ist ist gut", listOf(Correction("ist", "\u200B")))
+            review.text shouldBe "Das ist gut"
+            review.without(review.standing.single()).text shouldBe "Das ist ist gut"
         }
     }
 

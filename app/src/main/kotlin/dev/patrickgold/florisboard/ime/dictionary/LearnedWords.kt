@@ -212,6 +212,20 @@ abstract class LearnedWordsDao {
     }
 
     /**
+     * Records the first sighting of [word] and returns its row, or null when there is one for [key] already,
+     * which is then left exactly as it is. For evidence that must not add up ([noteWord] is for the rest).
+     *
+     * Asked of the row in the same transaction, for the reason [noteWord] is one: the word may be typed at
+     * this very moment.
+     */
+    @Transaction
+    open suspend fun noteWordOnce(word: String, key: String, lang: String, now: Long): LearnedWordEntry? {
+        if (findWordByKey(lang, key) != null) return null
+        insertWord(LearnedWordEntry(word = word, key = key, lang = lang, count = 1, lastUsed = now))
+        return findWordByKey(lang, key)
+    }
+
+    /**
      * Takes [weight] back off the count of the row for [key], deleting it when nothing is left (E8b).
      * What to do is decided by [LearnedWordWithdrawal.decide]; this only carries it out, in one transaction
      * so a sighting noted at the same moment is not lost between the read and the write.

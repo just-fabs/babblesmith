@@ -181,6 +181,13 @@ object LearnedWordsStore {
         return entry
     }
 
+    /** Like [note] with a weight of one, but only for a word never seen before: null, and nothing written, otherwise. */
+    suspend fun noteOnce(context: Context, word: String, key: String, lang: String): LearnedWordEntry? {
+        val entry = db(context).dao().noteWordOnce(word, key, lang, nowSeconds()) ?: return null
+        invalidate(lang)
+        return entry
+    }
+
     /**
      * Takes [weight] back off the count of the row for [key] (E8b); see [LearnedWordWithdrawal]. Returns
      * what was done, so the caller can remove the dictionary entry a promotion had created.

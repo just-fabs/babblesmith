@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -73,6 +74,20 @@ class WordLearningGateTest {
         assertFalse(learns(origin = WordOrigin.OTHER))
         assertFalse(learns(origin = WordOrigin.GESTURE))
         assertFalse(learns(origin = WordOrigin.CANDIDATE))
+    }
+
+    /**
+     * The one origin besides typing that counts: a word that stood in a text the user had proofread and
+     * that the proofreader left alone. It passes the same tests as a typed word — a slip, a known word and
+     * a private field are refused all the same.
+     */
+    @Test
+    fun `a word the proofreading left alone is learned like a typed one, and refused like one`() {
+        assertTrue(learns(origin = WordOrigin.PROOFREAD))
+        assertFalse(learns(origin = WordOrigin.PROOFREAD, cheapCorrectionExists = true))
+        assertFalse(learns(origin = WordOrigin.PROOFREAD, isKnownWord = true))
+        assertFalse(learns(origin = WordOrigin.PROOFREAD, isPrivateField = true))
+        assertFalse(learns(origin = WordOrigin.PROOFREAD, enabled = false))
     }
 
     @Test
