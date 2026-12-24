@@ -42,7 +42,6 @@ import dev.patrickgold.florisboard.ime.nlp.han.HanShapeBasedLanguageProvider
 import dev.patrickgold.florisboard.ime.nlp.latin.RejectedCorrectionGate
 import dev.patrickgold.florisboard.ime.nlp.latin.RejectedCorrectionTracker
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
-import dev.patrickgold.florisboard.ime.nlp.latin.PersonalTouch
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
 import dev.patrickgold.florisboard.ime.nlp.math.Calculator
 import dev.patrickgold.florisboard.ime.nlp.math.MathSuggestionCandidate
@@ -60,7 +59,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -1138,10 +1136,6 @@ class NlpManager(context: Context) {
     init {
         clipboardManager.primaryClipFlow.collectLatestIn(scope) {
             assembleCandidates()
-        }
-        // Switched off means forgotten, not merely unused: the setting says so.
-        prefs.correction.personalTouchModel.asFlow().collectLatestIn(scope) { on ->
-            if (!on) withContext(Dispatchers.IO) { PersonalTouch.clear(appContext) }
         }
         prefs.suggestion.enabled.asFlow().collectLatestIn(scope) {
             // Cleared, not merely reassembled: the words from before the flip are still sitting in

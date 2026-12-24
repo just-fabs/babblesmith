@@ -369,6 +369,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     // Used to enumerate the user's configured keyboard languages for multilingual typing (issue #190).
     // Fully lazy so nothing is touched during construction (cf. issue #193).
     private val subtypeManager by lazy { appContext.subtypeManager().value }
+    private val personalTouch by lazy { appContext.personalTouch.value }
 
     private val ioScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -1119,10 +1120,8 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
      * The keys a tap is read against: as drawn, or — with [AppPrefs.Correction.personalTouchModel] — as this
      * user's taps have shown them to be ([PersonalTouch]). Null while no keyboard has been laid out.
      */
-    private fun tapLayout(): KeyProximityInfo.Layout? {
-        val drawn = KeyProximityInfo.snapshot() ?: return null
-        return if (prefs.correction.personalTouchModel.get()) PersonalTouch.layoutFor(appContext, drawn) else drawn
-    }
+    private fun tapLayout(): KeyProximityInfo.Layout? =
+        KeyProximityInfo.snapshot()?.let { personalTouch.layoutFor(it) }
 
     /**
      * Counts where the fingers landed for [word], for [PersonalTouch] — if it is a word of the bundled or
@@ -1135,7 +1134,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         val drawn = KeyProximityInfo.snapshot() ?: return
         val index = lowerIndexFor(subtype)
         if (!index.freq.containsKey(index.fold(word))) return
-        withContext(Dispatchers.IO) { PersonalTouch.learn(appContext, drawn, word, points) }
+        withContext(Dispatchers.IO) { personalTouch.learn(drawn, word, points) }
     }
 
     /**
