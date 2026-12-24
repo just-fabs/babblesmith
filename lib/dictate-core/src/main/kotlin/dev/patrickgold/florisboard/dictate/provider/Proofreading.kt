@@ -182,21 +182,19 @@ object Proofreading {
 
         var skipped = 0
         val edits = ArrayList<Edit>()
-        // Every place an entry names, made or not: a word the proofreader pointed at is not one it left alone.
-        val named = ArrayList<IntRange>()
         for (correction in corrections.map { if (UNSEEN.matches(it.right)) it.copy(right = "") else it }.distinct()) {
             val (wrong, right) = correction
-            if (wrong.isBlank()) {
+            if (wrong.isBlank() || wrong == right ||
+                wrong.length > MAX_EXCERPT_CHARS || right.length > MAX_EXCERPT_CHARS ||
+                !isPlausible(text, correction)
+            ) {
                 skipped++
                 continue
             }
-            val usable = wrong != right && wrong.length <= MAX_EXCERPT_CHARS &&
-                right.length <= MAX_EXCERPT_CHARS && isPlausible(text, correction)
             var found = false
             var from = text.indexOf(wrong)
             while (from >= 0) {
-                named.add(from until from + wrong.length)
-                val place = if (!usable) null else placeOf(text, from, correction)
+                val place = placeOf(text, from, correction)
                     ?.takeIf { keepsNumbers(text, it.first, it.last + 1, right) }
                 if (place != null) {
                     edits.add(Edit(place.first, place.last + 1, correction))
@@ -227,17 +225,28 @@ object Proofreading {
         skipped += dropped.count { it !in applied }
         // An answer thrown away as a whole teaches nothing either: no word counts as left standing.
         if (applied.size > maxCorrections(text)) return Outcome(text, emptyList(), skipped + applied.size)
-        return Outcome(out.toString(), applied.toList(), skipped, wordsOutside(text, named))
+        return Outcome(out.toString(), applied.toList(), skipped, wordsOutside(text, corrections.map { it.wrong }))
     }
 
     /**
-     * The words of [text] that none of [ranges] touches, each spelling once, in the order they stand.
+     * The words of [text] that none of [excerpts] names, each spelling once, in the order they stand. What
+     * became of the entry does not matter: a word the proofreader pointed at is not one it left alone.
      *
      * A word is a run of letters, with an apostrophe or hyphen between two letters belonging to it
-     * (`geht's`, `E-Mail`). A run with a digit in it is no word (`mp3`, `2nd`). A word a range reaches
+     * (`geht's`, `E-Mail`). A run with a digit in it is no word (`mp3`, `2nd`). A word an excerpt reaches
      * into at all is left out whole: half of it was named as a mistake.
      */
-    internal fun wordsOutside(text: String, ranges: List<IntRange>): List<String> {
+    private fun wordsOutside(text: String, excerpts: List<String>): List<String> {
+        // One mark per character, not a list of places: an answer may name a common word hundreds of times.
+        val named = BooleanArray(text.length)
+        for (excerpt in excerpts.toSet()) {
+            if (excerpt.isBlank()) continue
+            var from = text.indexOf(excerpt)
+            while (from >= 0) {
+                named.fill(true, from, from + excerpt.length)
+                from = text.indexOf(excerpt, from + 1)
+            }
+        }
         val out = LinkedHashSet<String>()
         var i = 0
         while (i < text.length) {
@@ -255,7 +264,7 @@ object Proofreading {
                 if (c.isDigit()) digit = true
                 end++
             }
-            if (!digit && ranges.none { it.first < end && it.last >= i }) out.add(text.substring(i, end))
+            if (!digit && (i until end).none { named[it] }) out.add(text.substring(i, end))
             i = end
         }
         return out.toList()

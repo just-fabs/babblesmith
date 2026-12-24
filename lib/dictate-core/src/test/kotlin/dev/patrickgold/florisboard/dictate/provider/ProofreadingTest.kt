@@ -14,6 +14,7 @@ import dev.patrickgold.florisboard.dictate.provider.Proofreading.Correction
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
@@ -191,6 +192,15 @@ class ProofreadingTest : FunSpec({
                 outcome.text shouldBe "Ich mag Kubernetes"
                 outcome.leftStanding shouldBe listOf("Ich", "mag")
             }
+        }
+
+        test("many entries for a word that stands everywhere do not hold the keyboard up") {
+            // Entries times places times words: minutes, against milliseconds with one mark per character.
+            val text = (1..10_000).joinToString(" ") { if (it % 2 == 0) "der" else "Wort" + "x".repeat(it % 7) }
+            val many = (1..4_000).map { Correction("der", "x".repeat(10 + it)) }
+            val started = System.nanoTime()
+            Proofreading.apply(text, many).leftStanding.size shouldBe 7
+            (System.nanoTime() - started) / 1_000_000_000 shouldBeLessThan 10L
         }
 
         test("an answer with too many entries teaches nothing") {
