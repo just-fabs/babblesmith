@@ -205,7 +205,8 @@ object Proofreading {
      * Whether [correction] looks like the correction of a mistake rather than other text put in its place.
      *
      * The replacement may be at most half the excerpt's length away from it in single-character edits, and
-     * two in any case (`das` → `dass`, `mir` → `mich`). Case does not count: `HEUTE` → `heute` is one mistake.
+     * three in any case (`wie` → `als`, `hat` → `haben`). Case does not count (`HEUTE` → `heute` is one
+     * mistake), nor does an umlaut typed as two letters (`Gruesse` → `Grüße`).
      * A doubled word taken out is further away than that and is let through by itself. An empty replacement,
      * or one of characters nobody sees ([UNSEEN]), is judged where it stands ([placeOf]). An excerpt without a letter or digit names no particular place,
      * so it has to be the only one of its kind: `.` would otherwise be replaced after every sentence.
@@ -214,8 +215,11 @@ object Proofreading {
         val (wrong, right) = correction
         if (wrong.none { it.isLetterOrDigit() } && text.indexOf(wrong) != text.lastIndexOf(wrong)) return false
         if (right.isEmpty() || DOUBLED_WORD.replace(wrong) { it.groupValues[1] } == right) return true
-        return editDistance(wrong.lowercase(), right.lowercase()) <= maxOf(2, wrong.length / 2)
+        return editDistance(comparable(wrong), comparable(right)) <= maxOf(3, wrong.length / 2)
     }
+
+    private fun comparable(text: String): String =
+        text.lowercase().replace("ae", "ä").replace("oe", "ö").replace("ue", "ü").replace("ss", "ß")
 
     /**
      * The characters [correction] replaces where its excerpt stands at [start], or null when it must not be

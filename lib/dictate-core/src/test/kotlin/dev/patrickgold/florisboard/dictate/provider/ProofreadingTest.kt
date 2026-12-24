@@ -222,10 +222,22 @@ class ProofreadingTest : FunSpec({
             Triple("Komm HEUTE vorbei", Correction("HEUTE", "heute"), "Komm heute vorbei"),
             Triple("Mit den Mann", Correction("den", "dem"), "Mit dem Mann"),
             Triple("Er hilft mich", Correction("mich", "mir"), "Er hilft mir"),
+            Triple("Er ist größer wie sein Bruder", Correction("wie", "als"), "Er ist größer als sein Bruder"),
+            Triple("Die Gruppe sind schon da", Correction("sind", "ist"), "Die Gruppe ist schon da"),
+            Triple("Meine Eltern hat angerufen", Correction("hat", "haben"), "Meine Eltern haben angerufen"),
+            Triple("Viele Gruesse aus Muenchen", Correction("Gruesse", "Grüße"), "Viele Grüße aus Muenchen"),
+            Triple("Schoene Gruesse, Joerg", Correction("Schoene Gruesse, Joerg", "Schöne Grüße, Jörg"), "Schöne Grüße, Jörg"),
             Triple("Die Die Katze", Correction("Die Die", "Die"), "Die Katze"),
         )) {
             test("${correction.wrong} → ${correction.right}") {
                 Proofreading.apply(text, listOf(correction)).text shouldBe expected
+            }
+        }
+
+        test("umlauts and ß typed as two letters") {
+            for ((typed, meant) in listOf("ae" to "ä", "oe" to "ö", "ue" to "ü", "ss" to "ß")) {
+                val word = "b$typed".repeat(3)
+                Proofreading.apply(word, listOf(Correction(word, "b$meant".repeat(3)))).text shouldBe "b$meant".repeat(3)
             }
         }
 
