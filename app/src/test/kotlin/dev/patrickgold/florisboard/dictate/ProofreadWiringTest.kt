@@ -105,8 +105,30 @@ class ProofreadWiringTest {
         assertEquals(body.indexOf("writeToSink("), body.lastIndexOf("writeToSink("), "one write, behind the check")
     }
 
+    /** With the field or the text as they were read, the comparison would always agree. */
+    @Test
+    fun whatIsComparedIsReadJustThen() {
+        assertOrder(
+            body("proofread").onOneLine(),
+            "ProofreadLanding.of( source, outcome.text, readFrom = mark.field, fieldNow = sink.mark()?.field, " +
+                "selectedNow = sink.wholeSelection(), )",
+        )
+    }
+
     @Test
     fun theSelectionIsTakenBackOnEveryWayOut() {
         assertOrder(body("proofread"), "catch (e: CancellationException)", "} finally {", "sink.release(it, null)")
+    }
+
+    @Test
+    fun theActionIsGreyedOutInPasswordAndIncognitoFields() {
+        val enabled = read("ime/keyboard/KeyboardManager.kt")
+            .substringAfter("override fun evaluateEnabled(").substringBefore("override fun evaluateVisible(")
+        assertOrder(
+            enabled.substringAfter("KeyCode.DICTATE_PROOFREAD -> {").substringBefore("KeyCode.").onOneLine(),
+            "DictateController.isRewordingEnabled() && RewordingLock.of( " +
+                "passwordField = state.keyVariation == KeyVariation.PASSWORD, " +
+                "incognito = state.isIncognitoMode, proofreading = true, ) == null",
+        )
     }
 }
