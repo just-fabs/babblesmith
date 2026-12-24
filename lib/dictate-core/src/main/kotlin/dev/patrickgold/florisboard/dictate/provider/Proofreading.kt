@@ -53,6 +53,9 @@ object Proofreading {
      */
     const val MAX_EXCERPT_CHARS = 80
 
+    /** Most characters one correction may change: a long excerpt is no room to add or drop a word like `nicht`. */
+    private const val MAX_CHANGED_CHARS = 5
+
     /**
      * The request for [text] as a single user message, in the shape [DictatePromptDefaults.buildRewordingRequest]
      * gives a rewording: the text between tags and named as the user's, so a question in it is proofread
@@ -204,18 +207,21 @@ object Proofreading {
     /**
      * Whether [correction] looks like the correction of a mistake rather than other text put in its place.
      *
-     * The replacement may be at most half the excerpt's length away from it in single-character edits, and
-     * three in any case (`wie` → `als`, `hat` → `haben`). Case does not count (`HEUTE` → `heute` is one
-     * mistake), nor does an umlaut typed as two letters (`Gruesse` → `Grüße`).
-     * A doubled word taken out is further away than that and is let through by itself. An empty replacement,
-     * or one of characters nobody sees ([UNSEEN]), is judged where it stands ([placeOf]). An excerpt without a letter or digit names no particular place,
-     * so it has to be the only one of its kind: `.` would otherwise be replaced after every sentence.
+     * The replacement may be at most half the excerpt's length away from it in single-character edits, three
+     * in any case (`wie` → `als`, `hat` → `haben`), but never more than [MAX_CHANGED_CHARS]. Case does not
+     * count (`HEUTE` → `heute` is one mistake), nor does an umlaut typed as two letters (`Gruesse` → `Grüße`).
+     * Digits stay as they are: another number is not a spelling. A doubled word taken out is further away than
+     * that and is let through by itself. An empty replacement, or one of characters nobody sees ([UNSEEN]), is
+     * judged where it stands ([placeOf]). An excerpt without a letter or digit names no particular place, so it
+     * has to be the only one of its kind: `.` would otherwise be replaced after every sentence.
      */
     private fun isPlausible(text: String, correction: Correction): Boolean {
         val (wrong, right) = correction
         if (wrong.none { it.isLetterOrDigit() } && text.indexOf(wrong) != text.lastIndexOf(wrong)) return false
+        if (wrong.filter(Char::isDigit) != right.filter(Char::isDigit)) return false
         if (right.isEmpty() || DOUBLED_WORD.replace(wrong) { it.groupValues[1] } == right) return true
-        return editDistance(comparable(wrong), comparable(right)) <= maxOf(3, wrong.length / 2)
+        return editDistance(comparable(wrong), comparable(right)) <=
+            (wrong.length / 2).coerceIn(3, MAX_CHANGED_CHARS)
     }
 
     private fun comparable(text: String): String =

@@ -189,6 +189,21 @@ class ProofreadingTest : FunSpec({
             unchanged("Ja.", Correction("Ja", "Nein"))
         }
 
+        test("more than five characters, however long the excerpt") {
+            unchanged("Ich komme heute nicht.", Correction("Ich komme heute nicht", "Ich komme heute"))
+            unchanged("Ich stimme dem Vertrag zu.", Correction("stimme dem Vertrag zu", "stimme dem Vertrag nicht zu"))
+            val greeting = "Viele Grüße aus dem schönen Köln und bis bald, dein Max"
+            unchanged(greeting, Correction(greeting, "$greeting Mehr: http://x.example"))
+            Proofreading.apply("Wir bin Hause", listOf(Correction("bin Hause", "bin zu Hause"))).text shouldBe "Wir bin zu Hause"
+        }
+
+        test("another number") {
+            unchanged("Bitte 100 Euro senden.", Correction("100", "900"))
+            unchanged("Bitte 100 Euro senden.", Correction("100 Euro", "10 Euro"))
+            unchanged("An DE02120300000000202051", Correction("DE02120300000000202051", "DE02120300000000909051"))
+            Proofreading.apply("Um 8 uhr", listOf(Correction("8 uhr", "8 Uhr"))).text shouldBe "Um 8 Uhr"
+        }
+
         test("a word is not taken out unless it repeats the one before it") {
             unchanged("Ich komme nicht.", Correction("nicht", ""))
             unchanged("Nicht heute, nicht morgen.", Correction("nicht", ""))
