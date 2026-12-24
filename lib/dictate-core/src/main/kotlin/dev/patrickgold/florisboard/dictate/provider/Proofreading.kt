@@ -145,7 +145,7 @@ object Proofreading {
 
         var skipped = 0
         val edits = ArrayList<Edit>()
-        for (correction in corrections.distinct()) {
+        for (correction in corrections.map { if (UNSEEN.matches(it.right)) it.copy(right = "") else it }.distinct()) {
             val (wrong, right) = correction
             if (wrong.isBlank() || wrong == right ||
                 wrong.length > MAX_EXCERPT_CHARS || right.length > MAX_EXCERPT_CHARS ||
@@ -189,6 +189,9 @@ object Proofreading {
         return Outcome(out.toString(), applied.toList(), skipped)
     }
 
+    /** Nothing a reader would see: spaces, control and format characters, lone marks, blank letters. */
+    private val UNSEEN = Regex("""[\s\p{Z}\p{C}\p{M}\u115F\u1160\u2800\u3164\uFFA0]*""")
+
     private val WORD = Regex("""[\p{L}\p{N}]+""")
 
     /** A word standing twice or more in a row; group 1 is the word. */
@@ -203,8 +206,8 @@ object Proofreading {
      *
      * The replacement may be at most half the excerpt's length away from it in single-character edits, and
      * two in any case (`das` → `dass`, `mir` → `mich`). Case does not count: `HEUTE` → `heute` is one mistake.
-     * A doubled word taken out is further away than that and is let through by itself. An empty replacement
-     * is judged where it stands ([placeOf]). An excerpt without a letter or digit names no particular place,
+     * A doubled word taken out is further away than that and is let through by itself. An empty replacement,
+     * or one of characters nobody sees ([UNSEEN]), is judged where it stands ([placeOf]). An excerpt without a letter or digit names no particular place,
      * so it has to be the only one of its kind: `.` would otherwise be replaced after every sentence.
      */
     private fun isPlausible(text: String, correction: Correction): Boolean {

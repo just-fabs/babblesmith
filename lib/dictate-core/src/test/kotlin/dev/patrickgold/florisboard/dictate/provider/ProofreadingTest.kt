@@ -198,6 +198,13 @@ class ProofreadingTest : FunSpec({
             }
         }
 
+        test("a replacement nobody can see is an empty one") {
+            for (unseen in listOf(" ", "\n", "\u00A0", "\u200B", "\u200B \uFEFF", "\u00AD", "\u3164", "\u2800")) {
+                unchanged("Wir gehen zu dir oder zu mir.", Correction("zu", unseen))
+                Proofreading.apply("Das ist ist gut", listOf(Correction("ist", unseen))).text shouldBe "Das ist gut"
+            }
+        }
+
         test("a mark that stands more than once names no place") {
             unchanged("Eins. Zwei. Drei.", Correction(".", "!"))
             Proofreading.apply("Kommst du.", listOf(Correction(".", "?"))).text shouldBe "Kommst du?"
@@ -221,5 +228,6 @@ class ProofreadingTest : FunSpec({
                 Proofreading.apply(text, listOf(correction)).text shouldBe expected
             }
         }
+
     }
 })
