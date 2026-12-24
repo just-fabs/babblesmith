@@ -787,7 +787,8 @@ class NlpManager(context: Context) {
     fun learnProofreadWords(words: List<String>) {
         if (words.isEmpty() || !prefs.wordLearningIsOn) return
         val subtype = subtypeManager.activeSubtype
-        val isPrivate = keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted()
+        val isPrivate = keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted() ||
+            editorInstance.activeInfo.inputAttributes.variation in PASSWORD_VARIATIONS
         if (isPrivate) return
         scope.launch {
             try {
@@ -809,7 +810,7 @@ class NlpManager(context: Context) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                flogError { "learnProofreadWords failed: $e" }
+                // Class name only, as in [learnFinishedWord]: nothing the user wrote in the system log.
                 android.util.Log.e(LEARN_LOG_TAG, "learnProofreadWords failed: ${e.javaClass.name}")
             }
         }

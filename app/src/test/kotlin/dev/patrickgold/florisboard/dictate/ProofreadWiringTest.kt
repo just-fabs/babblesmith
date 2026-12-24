@@ -175,6 +175,47 @@ class ProofreadWiringTest {
     }
 
     @Test
+    fun nothingIsTakenBackInALockedField() {
+        assertOrder(
+            body("takeBackCorrection").onOneLine(), "outputTarget = session.target",
+            "if (refuseLockedField(appContext, proofreading = true)) { proofreadSession = null return }",
+            "sink(appContext)", "sink.selectWholeField()",
+        )
+    }
+
+    @Test
+    fun wordsAreLearnedOnlyBehindTheComparisonAndInTheSameField() {
+        assertOrder(
+            body("proofread").onOneLine(),
+            "ProofreadLanding.REFUSE -> { _state.value = proofreadFieldChanged(appContext) return@launch }",
+            "if (corrections != null && mark != null && sink.mark()?.field == mark.field) { " +
+                "learnFromProofreading(appContext, outcome.leftStanding) }",
+        )
+        assertOrder(
+            body("learnFromProofreading"), "if (outputTarget != OutputTarget.IME || words.isEmpty()) return",
+            "if (!prefs.dictate.proofreadLearnsWords.get()) return", "learnProofreadWords(words)",
+        )
+    }
+
+    @Test
+    fun nothingIsLearnedFromAPrivateFieldAndNothingOfTheTextIsLogged() {
+        val learn = read("ime/nlp/NlpManager.kt").substringAfter("fun learnProofreadWords(").substringBefore("\n    }\n")
+        assertOrder(
+            learn.onOneLine(), "!prefs.wordLearningIsOn) return",
+            "keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted() || " +
+                "editorInstance.activeInfo.inputAttributes.variation in PASSWORD_VARIATIONS if (isPrivate) return",
+            "scope.launch", "learnTypedWord(",
+        )
+        assertEquals(
+            listOf("android.util.Log.e(LEARN_LOG_TAG, \"learnProofreadWords failed: \${e.javaClass.name}\")"),
+            learn.lines().filter { "Log." in it || "flog" in it }.map { it.trim() },
+        )
+        for (name in listOf("proofread", "takeBackCorrection", "learnFromProofreading")) {
+            assertTrue("Log." !in body(name) && "flog" !in body(name), "$name writes nothing to the log")
+        }
+    }
+
+    @Test
     fun theActionIsGreyedOutInPasswordAndIncognitoFields() {
         val enabled = read("ime/keyboard/KeyboardManager.kt")
             .substringAfter("override fun evaluateEnabled(").substringBefore("override fun evaluateVisible(")

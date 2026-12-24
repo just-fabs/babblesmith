@@ -4775,7 +4775,10 @@ object DictateController {
                         return@launch
                     }
                 }
-                if (corrections != null) learnFromProofreading(appContext, outcome.leftStanding)
+                // Whether words may be learned is asked of the field that has the keys, so it has to be this one.
+                if (corrections != null && mark != null && sink.mark()?.field == mark.field) {
+                    learnFromProofreading(appContext, outcome.leftStanding)
+                }
                 _state.value = when {
                     corrections == null -> UiState.Error(
                         message = appContext.getString(R.string.dictate__error_proofread_unreadable),
