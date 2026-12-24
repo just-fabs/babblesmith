@@ -535,10 +535,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="pref__spelling__active_spellchecker__summary_disabled">Dinonaktifkan di sistem. Tidak ada lagi garis merah di kolom teks atau kata-kata yang tidak benar. Ketuk untuk mengubahnya.</string>
     <string name="pref__spelling__active_spellchecker__summary_none">Tidak ada pemeriksa ejaan teks inline yang diatur. Ketuk untuk mengubahnya.</string>
     <string name="pref__spelling__language_mode__label" comment="Label of Language mode pref">Bahasa</string>
-    <string name="pref__spelling__use_contacts__label" comment="Label of Use contact list pref">Gunakan nama dari kontak</string>
-    <string name="pref__spelling__use_contacts__summary" comment="Summary of Use contact list pref">Lihat nama dari daftar kontak Anda</string>
-    <string name="pref__spelling__use_udm_entries__label" comment="Label of Use user dictionary entries pref">Gunakan entri kamus pengguna</string>
-    <string name="pref__spelling__use_udm_entries__summary" comment="Summary of Use user dictionary entries pref">Lihat entri dari kamus pengguna</string>
     <string name="settings__dictionary__title" comment="Title of the User dictionaries screen">Kamus pengguna</string>
     <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">Aktifkan kamus pengguna sistem</string>
     <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">Sarankan kata-kata tersimpan di kamus pengguna sistem</string>

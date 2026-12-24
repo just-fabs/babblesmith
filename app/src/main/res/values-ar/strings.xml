@@ -431,10 +431,6 @@
     <string name="pref__spelling__active_spellchecker__summary_disabled">معطل على مستوى النظام. لن تظهر أي خطوط حمراء في الحقول النصية للكلمات غير الصحيحة. انقر للتغيير.</string>
     <string name="pref__spelling__active_spellchecker__summary_none">لم يتم تعيين خدمة المدقق الإملائي للنص المضمّن. انقر للتغيير.</string>
     <string name="pref__spelling__language_mode__label" comment="Label of Language mode pref">اللغات</string>
-    <string name="pref__spelling__use_contacts__label" comment="Label of Use contact list pref">استخدم الأسماء من جهات الاتصال</string>
-    <string name="pref__spelling__use_contacts__summary" comment="Summary of Use contact list pref">استخدم الأسماء من جهات الاتصال</string>
-    <string name="pref__spelling__use_udm_entries__label" comment="Label of Use user dictionary entries pref">استخدم إدخالات قاموس المستخدم</string>
-    <string name="pref__spelling__use_udm_entries__summary" comment="Summary of Use user dictionary entries pref">النظر إلى المدخلات من قاموس المستخدم</string>
     <string name="settings__dictionary__title" comment="Title of the User dictionaries screen">قاموس المستخدم</string>
     <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">تفعيل قاموس مستخدم النظام</string>
     <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">اقترح كلمات مخزنة في قاموس مستخدم النظام</string>
