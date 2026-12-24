@@ -78,7 +78,8 @@ class ProofreadWiringTest {
 
     @Test
     fun theVoiceInputTellsAPasswordFieldFromAnIncognitoOne() {
-        assertOrder(body("refuseLockedField"), "OutputTarget.RECOGNITION_SERVICE -> recognitionFieldPassword")
+        assertOrder(body("refuseLockedField"), "RewordingLock.of(isPasswordField(context)")
+        assertOrder(body("isPasswordField"), "OutputTarget.RECOGNITION_SERVICE -> recognitionFieldPassword")
         assertOrder(
             read("dictate/recognition/DictateVoiceInputMethodService.kt").onOneLine(),
             "sensitiveField = keepsOutOfHistory(info), passwordField = isPasswordField(info)",
@@ -88,6 +89,17 @@ class ProofreadWiringTest {
             "DictateController.startRecognition(appContext, sensitiveField, passwordField)",
         )
         assertOrder(body("startRecognition"), "recognitionFieldPassword = passwordField", "startRecording(context)")
+    }
+
+    /** Formatting, automatic prompts and queued ones would send a dictated password to the model as well. */
+    @Test
+    fun aDictatedPasswordSkipsTheAutomaticSteps() {
+        assertOrder(body("rewordingLockedForDictation"), "RewordingLock.of(", "isPasswordField(context)", "proofreading = false")
+        assertOrder(
+            body("finalizeAndCommit"), "if (rewordingLockedForDictation(appContext)) {", "_pendingPrompts.value = emptyList()",
+            "} else {", "appendAutoApplySnippets(", "postProcessTranscript(", "applyPendingPrompts(",
+        )
+        assertOrder(body("buildChatAudioInstruction"), "!rewordingLockedForDictation(context)", "AUTO_FORMATTING_PROMPT")
     }
 
     /** What stays selected while the model answers is replaced by the next key press. */

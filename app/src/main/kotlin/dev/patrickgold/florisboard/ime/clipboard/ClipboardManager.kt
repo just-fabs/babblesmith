@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2025 The FlorisBoard Contributors
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +28,7 @@ import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardHistoryDao
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardHistoryDatabase
 import dev.patrickgold.florisboard.ime.clipboard.provider.ClipboardItem
 import dev.patrickgold.florisboard.ime.clipboard.provider.ItemType
+import dev.patrickgold.florisboard.ime.keyboard.PrivateSession
 import dev.patrickgold.florisboard.lib.devtools.flogError
 import java.io.Closeable
 import kotlinx.coroutines.CoroutineScope
@@ -80,6 +82,19 @@ internal data class SystemClipFingerprint(
     val uri: String?,
     val timestamp: Long,
 )
+
+/**
+ * Whether a clip goes into the history: not while the keyboard is in incognito mode, which promises to
+ * remember nothing. It can still be pasted, it is only not kept.
+ */
+internal fun keepsInHistory(historyEnabled: Boolean, incognito: Boolean): Boolean = historyEnabled && !incognito
+
+/**
+ * The clips of [items] marked sensitive that are older than [maxAgeSeconds] at [nowMs]. A pinned one stays:
+ * the user asked for exactly that clip to be kept.
+ */
+internal fun expiredSensitiveClips(items: List<ClipboardItem>, maxAgeSeconds: Int, nowMs: Long): List<ClipboardItem> =
+    items.filter { it.isSensitive && !it.isPinned && it.creationTimestampMs <= nowMs - maxAgeSeconds * 1000L }
 
 /** @see SystemClipEvent */
 internal fun classifySystemClipEvent(
@@ -215,6 +230,8 @@ class ClipboardManager(
         val syncBehavior = prefs.clipboard.syncToFloris.get()
         if (!prefs.clipboard.useInternalClipboard.get() || syncBehavior != ClipboardSyncBehavior.NO_EVENTS) {
             val systemPrimaryClip = systemClipboardManager.primaryClip
+            // Asked now, while the field it was copied in is still the current one.
+            val incognito = PrivateSession.isActive(appContext)
             ioScope.launch {
                 val event: SystemClipEvent
                 primaryClipLastFromCallbackGuard.withLock {
@@ -259,7 +276,7 @@ class ClipboardManager(
                 if (!isEqual) {
                     val item = ClipboardItem.fromClipData(appContext, systemPrimaryClip, cloneUri = true)
                     primaryClip = item
-                    insertOrMoveBeginning(item)
+                    insertOrMoveBeginning(item, incognito)
                 }
             }
         }
@@ -336,7 +353,7 @@ class ClipboardManager(
      * Change the current text on clipboard, update history (if enabled).
      */
     private fun addNewClip(item: ClipboardItem) {
-        insertOrMoveBeginning(item)
+        insertOrMoveBeginning(item, PrivateSession.isActive(appContext))
         updatePrimaryClip(item)
     }
 
@@ -370,10 +387,11 @@ class ClipboardManager(
     }
 
     /**
-     * Adds a new item to the clipboard history (if enabled).
+     * Adds a new item to the clipboard history (if enabled, and not in incognito mode).
      */
-    private fun insertOrMoveBeginning(newItem: ClipboardItem) {
-        if (prefs.clipboard.historyEnabled.get()) {
+    private fun insertOrMoveBeginning(newItem: ClipboardItem, incognito: Boolean) {
+        if (keepsInHistory(prefs.clipboard.historyEnabled.get(), incognito)) {
+            if (newItem.isSensitive) scheduleSensitiveCleanUp()
             val historyElement = currentHistory.all.firstOrNull { item ->
                 item.type == ItemType.TEXT && item.text == newItem.text && item.isSensitive == newItem.isSensitive
             }
@@ -403,6 +421,19 @@ class ClipboardManager(
         }
     }
 
+    /**
+     * Looks again when the clip just added is due. The clean-up loop alone comes by once a minute, which
+     * would keep a password three times as long as the setting says.
+     */
+    private fun scheduleSensitiveCleanUp() {
+        if (!prefs.clipboard.historyAutoCleanSensitiveEnabled.get()) return
+        ioScope.launch {
+            // A little over, so that the row is in the database and past its age when it is looked at.
+            delay(prefs.clipboard.historyAutoCleanSensitiveAfter.get() * 1000L + 500L)
+            enforceExpiryDate(currentHistory)
+        }
+    }
+
     private fun enforceExpiryDate(clipHistory: ClipboardHistory) {
         val itemsToRemove = mutableSetOf<ClipboardItem>()
         if (prefs.clipboard.historyAutoCleanOldEnabled.get()) {
@@ -411,9 +442,11 @@ class ClipboardManager(
             itemsToRemove.addAll(nonPinnedItems.filter { it.creationTimestampMs < expiryTime })
         }
         if (prefs.clipboard.historyAutoCleanSensitiveEnabled.get()) {
-            val sensitiveData = clipHistory.all.filter { it.isSensitive }
-            val expiryTime = System.currentTimeMillis() - (prefs.clipboard.historyAutoCleanSensitiveAfter.get() * 1000)
-            itemsToRemove.addAll(sensitiveData.filter { it.creationTimestampMs < expiryTime })
+            itemsToRemove.addAll(
+                expiredSensitiveClips(
+                    clipHistory.all, prefs.clipboard.historyAutoCleanSensitiveAfter.get(), System.currentTimeMillis(),
+                ),
+            )
         }
         deleteWithMedia(itemsToRemove.toList())
     }

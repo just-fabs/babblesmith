@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
  * [AutocorrectEvalTest] only runs the beam and could not see that. This test can.
  *
  * Sample (fixed): the plain a–z, three-or-more-letter words of `de.json` that `en.json` does not hold,
- * 1500 drawn with `Random(SEED)`, typed dead-centre on the keys. German words are the stand-in for
+ * 1500 drawn by a number each word gets from SEED, typed dead-centre on the keys. German words are the stand-in for
  * "valid words the English dictionary lacks" (names, foreign words, new words), the same stand-in the
  * review used. Not a product test: no bigram context, no user dictionary, synthetic QWERTY.
  *
@@ -46,21 +46,21 @@ class EnglishAutocorrectGuardTest {
          *
          * | level      | measured (Seed 20261221, QWERTY) | band |
          * |------------|---------------------------------:|-----:|
-         * | CAUTIOUS   |                  39 of 1500 = 2.6 % |   39 |
-         * | BALANCED   |                  52 of 1500 = 3.5 % |   52 |
-         * | AGGRESSIVE |                  71 of 1500 = 4.7 % |   71 |
+         * | CAUTIOUS   |                  20 of 1500 = 1.3 % |   20 |
+         * | BALANCED   |                  33 of 1500 = 2.2 % |   33 |
+         * | AGGRESSIVE |                  53 of 1500 = 3.5 % |   53 |
          *
-         * Measured again after `de.json` grew to 152,157 words, which changes the pool the sample is drawn
-         * from (before: 60 / 82 / 109).
+         * Measured again when the sample stopped depending on the size of `de.json` (before: 39 / 52 / 71, from
+         * another sample). The same figures come out with 154 words more in that list.
          *
          * The sample is fixed, so the measurement is exact and there is no reserve: one more replaced word
          * turns this red and calls for a deliberate re-measurement, which is what the guard is for. The
          * figures differ from the review's probe (QWERTZ taps, other sample) and are not comparable with it.
          */
         val BANDS: Map<AutoCorrectStrength, Int> = mapOf(
-            AutoCorrectStrength.CAUTIOUS to 39,
-            AutoCorrectStrength.BALANCED to 52,
-            AutoCorrectStrength.AGGRESSIVE to 71,
+            AutoCorrectStrength.CAUTIOUS to 20,
+            AutoCorrectStrength.BALANCED to 33,
+            AutoCorrectStrength.AGGRESSIVE to 53,
         )
     }
 
@@ -74,7 +74,9 @@ class EnglishAutocorrectGuardTest {
             .distinct()
             .sorted()
         assertTrue(pool.size > SAMPLE, "the pool must be larger than the sample, got ${pool.size}")
-        val sample = pool.shuffled(Random(SEED)).take(SAMPLE)
+        // Each word draws its own number, so a few words more or less in `de.json` swap a few words of the sample.
+        // Shuffling the pool drew a wholly different sample each time, which moved the result by several words.
+        val sample = pool.sortedBy { Random(SEED xor it.hashCode().toLong()).nextInt() }.take(SAMPLE)
 
         val replaced = IntArray(AutoCorrectStrength.entries.size)
         val examples = Array(AutoCorrectStrength.entries.size) { ArrayList<String>() }

@@ -250,15 +250,18 @@ def corpus_spelling(word: str, forms: dict):
     return form
 
 
-def hunspell_checker(dict_name: str, lo_dict: str = ""):
+def hunspell_checker(dict_name: str, lo_dict: str = "", compounds: bool = True):
     """A function returning the set of its words the language's Hunspell dictionary rejects, or None when
-    that dictionary cannot be fetched."""
+    that dictionary cannot be fetched. Without [compounds] it also rejects every word the dictionary does
+    not list but only puts together from others."""
     source = lo_dict or dict_name
     try:
         dic, aff = fetch_hunspell(dict_name, lo_dict)
     except Exception as e:
         sys.stderr.write(f"  WARN no Hunspell dict '{source}' ({e}); keeping all words lowercase\n")
         return None
+    if not compounds:
+        aff = b"\n".join(line for line in aff.split(b"\n") if not line.startswith(b"COMPOUND"))
     tmp = tempfile.mkdtemp()
     open(os.path.join(tmp, "d.dic"), "wb").write(dic)
     open(os.path.join(tmp, "d.aff"), "wb").write(aff)
@@ -487,6 +490,73 @@ def extend(existing: dict, data: dict) -> dict:
     return out
 
 
+# Run-together phrases and fragments Hunspell also takes for German compounds (`erst` + `einmal`), found by
+# reading the added compounds made of two frequent words. near_miss_compounds cannot see them: what they
+# stand for is two words, not one a letter away.
+NOT_COMPOUNDS = {
+    "de": {"angstlos", "bleibein", "einpaar", "ersteinmal", "erstrecht", "nichtweg", "schaumal", "schuldach",
+           "standall", "vielmal", "vielzeit", "vorhab", "wiedergut", "wiederhab"},
+}
+
+
+# Words near_miss_compounds would take that are real ones, found by reading its whole German list (222).
+REAL_COMPOUNDS = {
+    "de": set("""
+        amtsmann anzeigentafel autofahrten bauchladen bauhaus beigaben beinbrüche blaumann braumeister einweg
+        eisenberg erdarbeiten erdinnere erdteile fahrtgeld feinarbeiten feinseligkeit geigenspieler geldgeier goldadler
+        großsiegel hauptjob hausmacht hausverkauf hausübung hintergassen jahreswende kassenraum kaufladen kaufsucht
+        kuchenmesser ladenfläche ladeplatz landbau landefläche landerampe landleute lebenslage liebespakt maifest
+        mittelmann mittelmänner nachtbar nachtbars ohrloch punktezahl richtfest sachlagen sachwert schweinerippe
+        spendenauktion spielarten suchlicht superaffe traumzeit triebsand unterebene vornahme wachraum weinkellner
+        weinladen weinlieferung weinreise wunschraum zweitschrift überbein überfahrten übername
+    """.split()),
+}
+
+# How much more lopsided the counts have to be where one letter stands for another. Two compounds that differ
+# in a letter are mostly two words (`Stadtbahn`, `Startbahn`); a letter too many or too few mostly is not.
+SUBSTITUTION_FACTOR = 40
+UMLAUTS = {"ä": "a", "ö": "o", "ü": "u"}
+
+
+def near_miss_compounds(added: dict, listed: dict, counts: dict, ratio: float, listed_only) -> set:
+    """The words of [added] that are most likely misspellings Hunspell let through as compounds.
+
+    A dictionary that builds compounds accepts `Wiederrum` (wieder + Rum), `Weihachten` (Weih + Achten) and
+    `Unterstutzen` (unter + stutzen), and a misspelling in the word list is worse than a missing word: it is
+    neither underlined nor corrected any more. A word goes when all of this holds:
+     - Hunspell does not list it but only puts it together ([listed_only] rejects it),
+     - a letter added, missing or swapped, or an umlaut's dots missing, makes it another word of the finished
+       list, and people write that other word at least [ratio] times as often. For any other changed letter
+       it has to be SUBSTITUTION_FACTOR times that,
+     - and the difference is neither in the last two letters nor an umlaut the other word lacks. Those are
+       inflection: `Bergsteigern` beside `bergsteigen`, `Backöfen` beside `Backofen`.
+    What it takes has to be read: the real words among it go into REAL_COMPOUNDS.
+    """
+    alphabet = sorted({ch for w in listed for ch in w.lower()})
+    known = {w.lower() for w in listed} | {w.lower() for w in added}
+
+    def neighbours(w):
+        """(other word, factor on the ratio)"""
+        for i in range(len(w) - 2):
+            yield w[:i] + w[i + 1:], 1
+            if i + 3 < len(w):
+                yield w[:i] + w[i + 1] + w[i] + w[i + 2:], 1
+            for ch in alphabet:
+                yield w[:i] + ch + w[i:], 1
+                if UMLAUTS.get(w[i]) != ch:
+                    yield w[:i] + ch + w[i + 1:], 1 if UMLAUTS.get(ch) == w[i] else SUBSTITUTION_FACTOR
+        for ch in alphabet:
+            yield w[:-2] + ch + w[-2:], 1
+
+    out = set()
+    for word in listed_only(list(added)):
+        w = word.lower()
+        best = max((counts.get(n, 0) / factor for n, factor in neighbours(w) if n != w and n in known), default=0)
+        if best >= ratio * max(counts.get(w, 0), 1):
+            out.add(word)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("lang")
@@ -515,6 +585,9 @@ def main():
     ap.add_argument("--extend", default="",
                     help="an existing <lang>.json to grow: its words and frequencies stay as they are and "
                          "only words it lacks are added (none with a hyphen); see extend()")
+    ap.add_argument("--near-miss-ratio", type=float, default=0,
+                    help="with --extend: leave out an added compound that is one letter away from a word "
+                         "written this many times as often; see near_miss_compounds()")
     ap.add_argument("--corpus-case", default="",
                     help="Leipzig package whose mid-sentence spellings decide the casing where the Hunspell "
                          "dictionary cannot (it accepts a name in lowercase); see build_case_oracle")
@@ -551,7 +624,18 @@ def main():
     data = to_json(words, oracle, args.scale_top)
     if args.extend:
         with open(args.extend, encoding="utf-8") as f:
-            data = extend(json.load(f), data)
+            existing = json.load(f)
+        data = extend(existing, data)
+        if args.near_miss_ratio > 0:
+            listed_only = hunspell_checker(args.dict or args.lang, args.lo_dict, compounds=False)
+            if listed_only is None:
+                raise SystemExit("error: --near-miss-ratio needs the Hunspell dictionary")
+            added = {w: f for w, f in data.items() if w not in existing}
+            drop = near_miss_compounds(added, existing, dict(words), args.near_miss_ratio, listed_only)
+            drop = {w for w in drop if w.lower() not in REAL_COMPOUNDS.get(args.lang, ())}
+            drop |= {w for w in added if w.lower() in NOT_COMPOUNDS.get(args.lang, ())}
+            data = {w: f for w, f in data.items() if w not in drop}
+            sys.stderr.write(f"  near misses: {len(drop)} added compounds left out\n")
 
     os.makedirs(args.out, exist_ok=True)
     path = os.path.join(args.out, f"{args.lang}.json")

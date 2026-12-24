@@ -90,18 +90,22 @@ has not reached yet.
 
 ## German: the list was extended at its rare end (2026-12-23)
 The bundled `de.json` used to stop at the 100,000th word of the OpenSubtitles list (28 sightings), which
-left 64,470 words after the Hunspell filter. It now takes every word seen at least 5 times: 152,157 words.
+left 64,470 words after the Hunspell filter. It now takes every word seen at least 5 times: 152,003 words.
 Same two sources, no new one.
 
 ```
 python3 generate.py de --opus de --dict de --top 100000 --min-count 5 --scale-top 100000 \
-    --extend ../../app/src/main/assets/ime/dict/de.json --out <dir>
+    --extend <the 64,470-word de.json, as of commit 308d0a6> --near-miss-ratio 8 --out <dir>
 ```
 
 - `--extend` keeps the 64,470 words and their frequencies exactly as they were and only adds the words
-  the list lacked, 87,687 of them, none with a hyphen (see `extend()` in `generate.py` for both reasons).
+  the list lacked, 87,533 of them, none with a hyphen (see `extend()` in `generate.py` for both reasons).
 - `--scale-top 100000` keeps the frequency scale where it was, so every added word is at 128, the value
   of the rarest word the list already had. They are not ranked among themselves.
+- `--near-miss-ratio 8` leaves out 154 misspellings that Hunspell takes for compounds (`Wiederrum` as
+  wieder + Rum, `Weihachten`, `Einkaufzentrum`); see `near_miss_compounds()`. The first version of the
+  extension, 2026-12-23 to 12-24, still had them, and the keyboard then neither underlined nor corrected
+  them. The filter only sees misspellings one letter away from a much more common word, so others may be left.
 - Why 5: measured on the 400,000 most frequent words of German Wikipedia (word counts from
   IlyaSemenov/wikipedia-word-frequency, 2022-08-29 — used for this measurement only, nothing of it is in
   the list). Of the running words Hunspell takes as German, the keyboard did not know 6.3 %; at 10

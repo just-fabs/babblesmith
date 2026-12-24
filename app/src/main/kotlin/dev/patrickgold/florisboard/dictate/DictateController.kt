@@ -2519,12 +2519,18 @@ object DictateController {
             // tapping the prompt row while recording, in tap order; then commit. [alreadyFormatted] skips
             // the rewording pass (single-call multimodal #130 already returns finished text) except for
             // the automatic snippets, which the single call leaves out.
-            val processed = if (alreadyFormatted) {
-                appendAutoApplySnippets(appContext, text)
+            // In a password field the transcript goes in as it was heard.
+            if (rewordingLockedForDictation(appContext)) {
+                _pendingPrompts.value = emptyList()
+                text
             } else {
-                postProcessTranscript(appContext, text)
+                val processed = if (alreadyFormatted) {
+                    appendAutoApplySnippets(appContext, text)
+                } else {
+                    postProcessTranscript(appContext, text)
+                }
+                applyPendingPrompts(appContext, processed)
             }
-            applyPendingPrompts(appContext, processed)
         }
         // Paragraph splitting (issue #225): break a long *pure* transcript into paragraphs at sentence
         // boundaries. Only when nothing reworded/auto-formatted the text (a live prompt, single-call
@@ -4393,19 +4399,33 @@ object DictateController {
         OutputTarget.RECOGNITION_SERVICE -> recognitionFieldSensitive
     }
 
+    /** Whether the text goes into a password field. Off the main thread for the overlay, which has to ask it. */
+    private fun isPasswordField(context: Context): Boolean = when (outputTarget) {
+        OutputTarget.IME -> runCatching {
+            context.keyboardManager().value.activeState.keyVariation == KeyVariation.PASSWORD
+        }.getOrDefault(false)
+        OutputTarget.OVERLAY -> runCatching { DictateAccessibilityService.focusedFieldIsPassword() }.getOrDefault(false)
+        OutputTarget.RECOGNITION_SERVICE -> recognitionFieldPassword
+    }
+
+    /**
+     * [isPasswordField] for the automatic steps after a dictation: formatting, automatic prompts and the ones
+     * queued while recording. In such a field they are left out without a word ([RewordingLock]): the
+     * dictation itself is fine, and a snippet added to a password would only spoil it.
+     */
+    private suspend fun rewordingLockedForDictation(context: Context): Boolean =
+        RewordingLock.of(
+            passwordField = withContext(Dispatchers.IO) { isPasswordField(context) },
+            incognito = PrivateSession.isActive(context),
+            proofreading = false,
+        ) != null
+
     /**
      * Whether the field a prompt, a live prompt or the proofreading is for must not reach the model
      * ([RewordingLock]). Says so in a notice when it is.
      */
     private fun refuseLockedField(context: Context, proofreading: Boolean): Boolean {
-        val passwordField = when (outputTarget) {
-            OutputTarget.IME -> runCatching {
-                context.keyboardManager().value.activeState.keyVariation == KeyVariation.PASSWORD
-            }.getOrDefault(false)
-            OutputTarget.OVERLAY -> runCatching { DictateAccessibilityService.focusedFieldIsPassword() }.getOrDefault(false)
-            OutputTarget.RECOGNITION_SERVICE -> recognitionFieldPassword
-        }
-        val lock = RewordingLock.of(passwordField, PrivateSession.isActive(context), proofreading) ?: return false
+        val lock = RewordingLock.of(isPasswordField(context), PrivateSession.isActive(context), proofreading) ?: return false
         _state.value = UiState.Error(
             message = context.getString(
                 when (lock) {
@@ -5297,7 +5317,7 @@ object DictateController {
         transcriptionStylePrompt(prefs)?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
         // Formatting/rewording is folded in only when the user has rewording enabled (mirrors
         // postProcessTranscript's gating), so single-call output matches the two-call output.
-        if (prefs.dictate.rewordingEnabled.get()) {
+        if (prefs.dictate.rewordingEnabled.get() && !rewordingLockedForDictation(context)) {
             if (prefs.dictate.autoFormattingEnabled.get()) {
                 parts.add(DictatePromptDefaults.AUTO_FORMATTING_PROMPT)
             }

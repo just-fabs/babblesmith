@@ -179,9 +179,11 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "clipboard__history_auto_clean_old_after",
             default = 20,
         )
+        // On by default: an app marks a clip sensitive because it is a password or a code, and that has no
+        // business staying in a list. Pinned clips are left alone.
         val historyAutoCleanSensitiveEnabled = boolean(
             key = "clipboard__history_auto_clean_sensitive_enabled",
-            default = false,
+            default = true,
         )
         val historyAutoCleanSensitiveAfter = int(
             key = "clipboard__history_auto_clean_sensitive_after",
@@ -1762,14 +1764,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "spelling__language_mode",
             default = SpellingLanguageMode.USE_KEYBOARD_SUBTYPES,
         )
-        val useContacts = boolean(
-            key = "spelling__use_contacts",
-            default = true,
-        )
-        val useUdmEntries = boolean(
-            key = "spelling__use_udm_entries",
-            default = true,
-        )
     }
 
     val suggestion = Suggestion()
@@ -1929,6 +1923,9 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
 
             // The GIF switch that never switched anything; see Gif.enabled.
             "gif__enabled" -> entry.reset()
+
+            // Two spell checker switches that were never shown and never did anything.
+            "spelling__use_contacts", "spelling__use_udm_entries" -> entry.reset()
 
             // The switch for the "add to dictionary?" question in the suggestion strip, which was removed.
             "suggestion__ask_dictionary_after_rejected_correction" -> entry.reset()
