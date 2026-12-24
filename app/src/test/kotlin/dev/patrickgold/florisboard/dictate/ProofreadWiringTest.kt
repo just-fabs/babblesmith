@@ -53,6 +53,11 @@ class ProofreadWiringTest {
     }
 
     @Test
+    fun aSnippetSendsNothingAndIsNotLocked() {
+        assertOrder(body("applyPrompt"), "prompt.snippetBody()", "writeToSink(sink, snippet)", "return", "refuseLockedField(")
+    }
+
+    @Test
     fun aLivePromptIsRefusedBeforeItRecords() {
         assertOrder(
             body("startLivePrompt"), "else ->", "outputTarget = target",

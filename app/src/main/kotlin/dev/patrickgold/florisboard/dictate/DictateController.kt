@@ -4578,7 +4578,6 @@ object DictateController {
         // whichever surface dictated last — see [claimKeyboardOutput].
         if (target != null) outputTarget = target else claimKeyboardOutput()
         val appContext = context.applicationContext
-        if (refuseLockedField(appContext, proofreading = false)) return
         val sink = sink(appContext)
         val raw = prompt.prompt.orEmpty()
 
@@ -4592,6 +4591,9 @@ object DictateController {
             }
             return
         }
+
+        // After the snippet, which sends nothing and is as welcome in such a field as anything typed there.
+        if (refuseLockedField(appContext, proofreading = false)) return
 
         // A prompt that requires text works on the whole field, selection or not (see promptInputSource).
         // The field is selected (so the user sees what gets reworded) and read in the job below, once the
