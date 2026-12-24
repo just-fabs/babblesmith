@@ -194,7 +194,7 @@ object Proofreading {
     }
 
     /** Nothing a reader would see: spaces, control and format characters, lone marks, blank letters. */
-    private val UNSEEN = Regex("""[\s\p{Z}\p{C}\p{M}\u115F\u1160\u2800\u3164\uFFA0]*""")
+    private val UNSEEN = Regex("""[\s\p{Z}\p{C}\p{M}\u115F\u1160\u2800\u3164\uFFA0\uFFFC\x{1D159}]*""")
 
     private val WORD = Regex("""[\p{L}\p{N}]+""")
 

@@ -83,6 +83,11 @@ class ProofreadWiringTest {
             read("dictate/recognition/DictateVoiceInputMethodService.kt").onOneLine(),
             "sensitiveField = keepsOutOfHistory(info), passwordField = isPasswordField(info)",
         )
+        assertOrder(
+            read("dictate/recognition/RecognitionSession.kt"),
+            "DictateController.startRecognition(appContext, sensitiveField, passwordField)",
+        )
+        assertOrder(body("startRecognition"), "recognitionFieldPassword = passwordField", "startRecording(context)")
     }
 
     /** What stays selected while the model answers is replaced by the next key press. */

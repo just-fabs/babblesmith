@@ -240,7 +240,10 @@ class ProofreadingTest : FunSpec({
         }
 
         test("a replacement nobody can see is an empty one") {
-            for (unseen in listOf(" ", "\n", "\u00A0", "\u200B", "\u200B \uFEFF", "\u00AD", "\u3164", "\u2800")) {
+            for (unseen in listOf(
+                " ", "\n", "\u00A0", "\u200B", "\u200B \uFEFF", "\u00AD", "\u3164", "\u2800",
+                "\u034F", "\u115F", "\u1160", "\uFFA0", "\uFFFC", "\uD834\uDD59",
+            )) {
                 unchanged("Wir gehen zu dir oder zu mir.", Correction("zu", unseen))
                 Proofreading.apply("Das ist ist gut", listOf(Correction("ist", unseen))).text shouldBe "Das ist gut"
             }
