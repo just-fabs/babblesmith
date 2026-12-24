@@ -52,6 +52,34 @@ class ProofreadWiringTest {
         assertOrder(body("applyPrompt"), "refuseLockedField(appContext, proofreading = false)", "sink.fullText()", "requestReword(")
     }
 
+    @Test
+    fun aLivePromptIsRefusedBeforeItRecords() {
+        assertOrder(
+            body("startLivePrompt"), "else ->", "outputTarget = target",
+            "if (refuseLockedField(context.applicationContext, proofreading = false)) return",
+            "livePromptArmed = true", "startRecording(context)",
+        )
+    }
+
+    /** Every recording ends here: the chip tapped while dictating, the spoken command word, a resend. */
+    @Test
+    fun aSpokenInstructionIsRefusedBeforeTheSelectionIsRead() {
+        assertOrder(
+            body("finalizeAndCommit"), "val wantsLive = live || spokenCommand != null",
+            "if (wantsLive && refuseLockedField(appContext, proofreading = false)) {", "return",
+            ".selectedText()", "requestReword(",
+        )
+    }
+
+    @Test
+    fun theVoiceInputTellsAPasswordFieldFromAnIncognitoOne() {
+        assertOrder(body("refuseLockedField"), "OutputTarget.RECOGNITION_SERVICE -> recognitionFieldPassword")
+        assertOrder(
+            read("dictate/recognition/DictateVoiceInputMethodService.kt").onOneLine(),
+            "sensitiveField = keepsOutOfHistory(info), passwordField = isPasswordField(info)",
+        )
+    }
+
     /** What stays selected while the model answers is replaced by the next key press. */
     @Test
     fun nothingStaysSelectedWhileTheModelAnswers() {

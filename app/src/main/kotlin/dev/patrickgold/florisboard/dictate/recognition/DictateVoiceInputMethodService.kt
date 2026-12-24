@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -171,8 +172,9 @@ class DictateVoiceInputMethodService : InputMethodService() {
         showCapturing(R.string.dictate__voice_input_listening)
         val s = CoroutineScope(Dispatchers.Main + Job())
         scope = s
-        session = RecognitionSession(applicationContext, host, sensitiveField = keepsOutOfHistory(info))
-            .also { it.start() }
+        session = RecognitionSession(
+            applicationContext, host, sensitiveField = keepsOutOfHistory(info), passwordField = isPasswordField(info),
+        ).also { it.start() }
         s.launch { DictateController.audioLevel.collect { orb?.setLevel(it) } }
         s.launch { DictateController.state.collect { updateUi(it) } }
     }
@@ -189,14 +191,6 @@ class DictateVoiceInputMethodService : InputMethodService() {
      */
     private fun keepsOutOfHistory(info: EditorInfo?): Boolean {
         if (info == null) return false
-        val variation = info.inputType and InputType.TYPE_MASK_VARIATION
-        val password = when (info.inputType and InputType.TYPE_MASK_CLASS) {
-            InputType.TYPE_CLASS_TEXT -> variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
-            InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            else -> false
-        }
         val incognito = when (prefs.suggestion.incognitoMode.get()) {
             IncognitoMode.FORCE_OFF -> false
             IncognitoMode.FORCE_ON -> true
@@ -204,7 +198,19 @@ class DictateVoiceInputMethodService : InputMethodService() {
                 info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0 ||
                     prefs.suggestion.forceIncognitoModeFromDynamic.get()
         }
-        return password || incognito
+        return isPasswordField(info) || incognito
+    }
+
+    private fun isPasswordField(info: EditorInfo?): Boolean {
+        if (info == null) return false
+        val variation = info.inputType and InputType.TYPE_MASK_VARIATION
+        return when (info.inputType and InputType.TYPE_MASK_CLASS) {
+            InputType.TYPE_CLASS_TEXT -> variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+            InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            else -> false
+        }
     }
 
     override fun onDestroy() {

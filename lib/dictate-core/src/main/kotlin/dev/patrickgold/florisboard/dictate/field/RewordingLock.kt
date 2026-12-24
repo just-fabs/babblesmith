@@ -17,7 +17,7 @@ enum class RewordingLock {
 
     companion object {
         /**
-         * What locks a prompt, or the proofreading, in the field it was tapped in; null when nothing does.
+         * What locks a prompt, live or not, or the proofreading, in the field it is for; null when nothing does.
          * A password never goes out. In an incognito field a prompt stays available, because the user picked
          * that prompt for that text; the proofreading does not.
          */

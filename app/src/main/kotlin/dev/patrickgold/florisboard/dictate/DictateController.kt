@@ -1302,9 +1302,10 @@ object DictateController {
      * plain batch (no realtime/segmented) — see [openRealtimeSession] / [isSegmentedMode].
      *
      * [sensitiveField] keeps the dictation out of the history (#383). Only the voice IME can say so, because
-     * it is the one entry point that sees the caller's field.
+     * it is the one entry point that sees the caller's field. [passwordField] locks the spoken command word
+     * there ([refuseLockedField]).
      */
-    fun startRecognition(context: Context, sensitiveField: Boolean = false) {
+    fun startRecognition(context: Context, sensitiveField: Boolean = false, passwordField: Boolean = false) {
         // Busy with another dictation → ignore; the service will time out and report an error.
         if (_state.value is UiState.Recording ||
             _state.value is UiState.Transcribing ||
@@ -1312,6 +1313,7 @@ object DictateController {
         ) return
         outputTarget = OutputTarget.RECOGNITION_SERVICE
         recognitionFieldSensitive = sensitiveField
+        recognitionFieldPassword = passwordField
         startRecording(context)
     }
 
@@ -1321,6 +1323,10 @@ object DictateController {
      */
     @Volatile
     private var recognitionFieldSensitive = false
+
+    /** The same for a password field alone: an incognito one does not lock a live prompt. */
+    @Volatile
+    private var recognitionFieldPassword = false
 
     /** Stops the recognition recording and transcribes it; the result flows to the recognition callback. */
     fun stopRecognition(context: Context) {
@@ -2459,6 +2465,16 @@ object DictateController {
         // transcription needed a key (e-mail, 2026-10-19). Turning the chip away before the recording was
         // the alternative; it saves the user nothing they wanted, while the transcript is exactly that.
         val wantsLive = live || spokenCommand != null
+        // Not in a password field, like a tapped prompt: nothing is sent and nothing written. Asked here, of
+        // the field the answer would go to, because every recording ends here, whichever way it became a live
+        // prompt. An instruction typed out into a field that shows dots would only spoil the password.
+        if (wantsLive && refuseLockedField(appContext, proofreading = false)) {
+            _pendingPrompts.value = emptyList()
+            withdrawPreview(appContext)
+            realtimeTranscript.setLength(0)
+            discardRetainedAudio()
+            return
+        }
         val blocker = if (wantsLive) currentRewordingBlocker() else null
         val isLive = wantsLive && blocker == null
         if (blocker != null) {
@@ -4368,7 +4384,7 @@ object DictateController {
     }
 
     /**
-     * Whether the field a prompt or the proofreading was tapped in must not reach the model
+     * Whether the field a prompt, a live prompt or the proofreading is for must not reach the model
      * ([RewordingLock]). Says so in a notice when it is.
      */
     private fun refuseLockedField(context: Context, proofreading: Boolean): Boolean {
@@ -4377,7 +4393,7 @@ object DictateController {
                 context.keyboardManager().value.activeState.keyVariation == KeyVariation.PASSWORD
             }.getOrDefault(false)
             OutputTarget.OVERLAY -> runCatching { DictateAccessibilityService.focusedFieldIsPassword() }.getOrDefault(false)
-            OutputTarget.RECOGNITION_SERVICE -> recognitionFieldSensitive
+            OutputTarget.RECOGNITION_SERVICE -> recognitionFieldPassword
         }
         val lock = RewordingLock.of(passwordField, PrivateSession.isActive(context), proofreading) ?: return false
         _state.value = UiState.Error(
@@ -4795,7 +4811,8 @@ object DictateController {
 
     /**
      * Starts (or stops) a *live prompt* recording: the spoken transcript is sent to the rewording
-     * model as an instruction instead of being inserted verbatim. Toggles like the mic button.
+     * model as an instruction instead of being inserted verbatim. Toggles like the mic button. Refused in
+     * password fields; a dictation already running is asked in [finalizeAndCommit].
      */
     fun startLivePrompt(context: Context, target: OutputTarget = OutputTarget.IME) {
         when (_state.value) {
@@ -4808,6 +4825,7 @@ object DictateController {
                 // Latch where the reworded result goes — the keyboard editor, or the accessibility-injected
                 // field for the floating button's freeform voice command (issue #230). Same as onMicClick.
                 outputTarget = target
+                if (refuseLockedField(context.applicationContext, proofreading = false)) return
                 livePromptArmed = true
                 startRecording(context)
             }
