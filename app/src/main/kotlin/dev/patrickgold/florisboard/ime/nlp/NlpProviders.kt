@@ -305,7 +305,8 @@ enum class WordOrigin {
     /**
      * Stood in a text the user had proofread, and the proofreader had nothing to say about it. Not typing
      * either, and it may have been pasted — but a second reader has gone over it, which is a different kind
-     * of evidence for the same question: is this a word, or a slip? Counts like a typed word without taps.
+     * of evidence for the same question: is this a word, or a slip? Good for a word's first sighting only,
+     * never for another one: whatever the reader overlooks, it overlooks again in the next reading.
      */
     PROOFREAD,
 }

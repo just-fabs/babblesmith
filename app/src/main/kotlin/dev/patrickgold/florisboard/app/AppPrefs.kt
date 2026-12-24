@@ -984,8 +984,8 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__rewording_enabled",
             default = true,
         )
-        // Words the proofreading left alone and the keyboard does not know count as a sighting for word
-        // learning (NlpManager.learnProofreadWords). Does nothing while word learning itself is off.
+        // Words the proofreading left alone and the keyboard does not know get their first sighting for word
+        // learning, never another (NlpManager.learnProofreadWords). Does nothing while word learning itself is off.
         val proofreadLearnsWords = boolean(
             key = "dictate__proofread_learns_words",
             default = true,

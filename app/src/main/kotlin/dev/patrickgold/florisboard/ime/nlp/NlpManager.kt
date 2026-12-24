@@ -672,10 +672,12 @@ class NlpManager(context: Context) {
     }
 
     /**
-     * Offers the words a proofreading left alone for learning, one sighting each ([WordOrigin.PROOFREAD]).
+     * Offers the words a proofreading left alone for learning ([WordOrigin.PROOFREAD]).
      *
-     * They go up the same ladder as typed words and past the same gate, without tap evidence: a word one
-     * edit away from a frequent dictionary word is still taken for a slip, whatever the proofreader thought.
+     * A word never seen before gets its first sighting, any other nothing, and none is promoted from here:
+     * a mistake the proofreader overlooks is overlooked every time, so reading a text again proves nothing.
+     * They pass the same gate as typed words, without tap evidence: a word one edit away from a frequent
+     * dictionary word is still taken for a slip, whatever the proofreader thought.
      * A word the keyboard knows is refused at the first step, which is nearly all of any text.
      *
      * One after the other in one job rather than a job per word through [learnFinishedWord]: that one
@@ -699,9 +701,7 @@ class NlpManager(context: Context) {
                         tapPoints = null,
                         isPrivateSession = false,
                     )
-                    if (!outcome.learned) continue
-                    learned = true
-                    if (outcome.readyForPromotion) promoteLearnedWord(subtype, outcome)
+                    if (outcome.learned) learned = true
                 }
                 if (learned) suggest(subtype, editorInstance.activeContent)
             } catch (e: CancellationException) {

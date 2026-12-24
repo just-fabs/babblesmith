@@ -215,6 +215,24 @@ class ProofreadWiringTest {
         }
     }
 
+    /** Whether a sighting counts is decided at the row (`LearnedWordsDaoWithdrawTest`); here, that it is asked. */
+    @Test
+    fun proofreadingGivesAWordItsFirstSightingOnlyAndNeverPromotesIt() {
+        assertOrder(
+            read("ime/nlp/latin/LatinLanguageProvider.kt").substringAfter("override suspend fun learnTypedWord(").onOneLine(),
+            "val entry = if (origin == WordOrigin.PROOFREAD) { " +
+                "LearnedWordsStore.noteOnce(appContext, trimmed, folded, lang) } else { " +
+                "LearnedWordsStore.note(appContext, trimmed, folded, lang, weight) }",
+        )
+        assertOrder(
+            read("ime/dictionary/LearnedWordsStore.kt").substringAfter("suspend fun noteOnce(").substringBefore("\n    }\n"),
+            "dao().noteWordOnce(word, key, lang, nowSeconds())",
+        )
+        val learn = read("ime/nlp/NlpManager.kt").substringAfter("fun learnProofreadWords(").substringBefore("\n    }\n")
+        assertOrder(learn, "origin = WordOrigin.PROOFREAD")
+        assertTrue("promote" !in learn, "a proofreading puts nothing into the personal dictionary")
+    }
+
     @Test
     fun theActionIsGreyedOutInPasswordAndIncognitoFields() {
         val enabled = read("ime/keyboard/KeyboardManager.kt")

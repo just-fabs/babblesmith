@@ -1272,7 +1272,7 @@
     <string name="dictate__action_undo_proofread">Alle Korrekturen zurücknehmen</string>
     <string name="dictate__proofread_review_title">Antippen nimmt eine Korrektur zurück</string>
     <string name="dictate__proofread_learns_words_title">Wörter aus dem Korrekturlesen lernen</string>
-    <string name="dictate__proofread_learns_words_summary">Unbekannte Wörter, die das Korrekturlesen stehen lässt, zählen für das Wörterlernen wie getippte Wörter</string>
+    <string name="dictate__proofread_learns_words_summary">Unbekannte Wörter, die das Korrekturlesen stehen lässt, werden einmal vorgemerkt. Ins Wörterbuch kommen sie erst, wenn du sie tippst</string>
     <string name="dictate__notice_proofread_clean">Keine Fehler gefunden</string>
     <string name="dictate__notice_proofread_unmatched">Korrekturen passten nicht – nichts geändert</string>
     <string name="dictate__error_proofread_unreadable">Antwort nicht lesbar – nichts geändert</string>
