@@ -4652,6 +4652,10 @@ object DictateController {
      * Works on the whole field like a prompt that requires text (see [applyPrompt]), goes through the same
      * provider, key and model, and is refused in the same states. The notice afterwards says how many
      * corrections were made; tapping it lists them.
+     *
+     * Writes only over the text it read, in the field it read it from ([ProofreadLanding]).
+     * shortcut: a sink without [DictationSink.mark] (the overlay) and [selectionOverride] are always refused
+     * there; give them a mark once something calls this with them.
      */
     fun proofread(context: Context, selectionOverride: String? = null, target: OutputTarget? = null) {
         if (_state.value !is UiState.Idle && _state.value !is UiState.Error &&
@@ -4687,6 +4691,7 @@ object DictateController {
         _state.value = UiState.Rewording(appContext.getString(R.string.dictate__status_proofreading))
         rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val mark = sink.mark()
+            var selected: String? = null // the text of the field once it is read and selected
             try {
                 val source: String = if (wholeField) {
                     sink.selectWholeField() ?: run {
@@ -4698,6 +4703,7 @@ object DictateController {
                 } else {
                     input.orEmpty()
                 }
+                selected = source
                 // Reading waits for the app. If the keys went to another field meanwhile, this may be that
                 // field's text, and nobody asked for it to be sent.
                 if (sink.mark()?.field != mark?.field) {
@@ -4717,9 +4723,8 @@ object DictateController {
                         val committed = writeToSink(sink, outcome.text)
                         if (reportOverlayInsertFailure(appContext, committed, outcome.text)) return@launch
                     }
-                    ProofreadLanding.RELEASE -> mark?.let { sink.release(it, source) }
+                    ProofreadLanding.RELEASE -> Unit // see finally
                     ProofreadLanding.REFUSE -> {
-                        mark?.let { sink.release(it, source) }
                         _state.value = proofreadFieldChanged(appContext)
                         return@launch
                     }
@@ -4748,7 +4753,7 @@ object DictateController {
                     )
                 }
             } catch (e: CancellationException) {
-                throw e // stop button pressed: cancelRewording already reset the state, leave the field as-is
+                throw e // stop button pressed: cancelRewording already reset the state
             } catch (e: DictateApiException) {
                 _state.value = apiError(e, appContext, canResend = false, stage = Stage.REWORDING)
             } catch (t: Throwable) {
@@ -4758,6 +4763,9 @@ object DictateController {
                     detail = t.message?.takeIf { it.isNotBlank() },
                 )
             } finally {
+                // On every way out: a selection left standing is what the next key press replaces. After a
+                // write there is none, and this does nothing.
+                mark?.let { sink.release(it, selected) }
                 rewordJob = null
             }
         }

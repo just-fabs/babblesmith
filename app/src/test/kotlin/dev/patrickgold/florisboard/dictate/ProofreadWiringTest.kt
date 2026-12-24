@@ -54,4 +54,9 @@ class ProofreadWiringTest {
         )
         assertEquals(body.indexOf("writeToSink("), body.lastIndexOf("writeToSink("), "one write, behind the check")
     }
+
+    @Test
+    fun theSelectionIsTakenBackOnEveryWayOut() {
+        assertOrder(body("proofread"), "catch (e: CancellationException)", "} finally {", "sink.release(it, selected)")
+    }
 }
