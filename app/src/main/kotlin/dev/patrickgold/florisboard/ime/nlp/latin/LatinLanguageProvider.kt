@@ -1130,11 +1130,11 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
      * was typed twice.
      */
     suspend fun learnTapPositions(subtype: Subtype, word: String, points: FloatArray) {
-        if (!prefs.correction.personalTouchModel.get() || word.length < 2) return
+        if (word.length < 2) return
         val drawn = KeyProximityInfo.snapshot() ?: return
         val index = lowerIndexFor(subtype)
-        if (!index.freq.containsKey(index.fold(word))) return
-        withContext(Dispatchers.IO) { personalTouch.learn(drawn, word, points) }
+        val isKnownWord = index.freq.containsKey(index.fold(word))
+        withContext(Dispatchers.IO) { personalTouch.learn(drawn, word, points, isKnownWord) }
     }
 
     /**

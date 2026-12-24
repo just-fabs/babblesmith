@@ -78,10 +78,13 @@ class PersonalTouch(private val dir: File, private val isOn: () -> Boolean) {
         }
     }
 
-    /** Counts the taps of [word], which was typed as it stands and is a word. Reads and writes a file: not for the UI thread. */
+    /**
+     * Counts the taps of [word], which passed [mayLearn] — unless it is not a word of the dictionary
+     * ([isKnownWord]): then nobody knows which keys were meant. Reads and writes a file: not for the UI thread.
+     */
     @Synchronized
-    fun learn(base: KeyProximityInfo.Layout, word: String, points: FloatArray) {
-        if (!isOn()) return
+    fun learn(base: KeyProximityInfo.Layout, word: String, points: FloatArray, isKnownWord: Boolean) {
+        if (!isKnownWord || !isOn()) return
         load()
         val signature = base.signature()
         val offsets = models[signature] ?: TouchOffsets()
@@ -102,10 +105,16 @@ class PersonalTouch(private val dir: File, private val isOn: () -> Boolean) {
         runCatching { tempFile.delete() }
     }
 
-    private companion object {
-        const val FILE_NAME = "touch_offsets.txt"
+    companion object {
+        /**
+         * Whether a finished word may teach anything: every letter came from a key press, and the session is
+         * not an incognito one. Asked when the word ends, before anything is handed to a coroutine.
+         */
+        fun mayLearn(wasTyped: Boolean, isIncognito: Boolean): Boolean = wasTyped && !isIncognito
+
+        private const val FILE_NAME = "touch_offsets.txt"
 
         /** Words between two writes of the file. What is lost when the process dies before is that many words. */
-        const val SAVE_EVERY = 25
+        private const val SAVE_EVERY = 25
     }
 }

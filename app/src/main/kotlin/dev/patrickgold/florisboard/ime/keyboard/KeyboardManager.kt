@@ -862,7 +862,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             origin = if (wasTyped) WordOrigin.TYPED else WordOrigin.OTHER,
             tapPoints = tapPoints,
         )
-        if (wasTyped) nlpManager.learnTapPositions(word, tapPoints)
+        nlpManager.learnTapPositions(word, tapPoints, wasTyped)
         if (wasTyped) {
             lastTypedWord
                 ?.takeIf { textBefore.trimEnd().endsWith(it, ignoreCase = true) }
