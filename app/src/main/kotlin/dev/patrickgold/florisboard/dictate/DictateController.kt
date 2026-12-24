@@ -64,6 +64,7 @@ import dev.patrickgold.florisboard.dictate.data.stats.DictateStats
 import dev.patrickgold.florisboard.dictate.field.SEAM_CASE_CONTEXT
 import dev.patrickgold.florisboard.dictate.field.SeamCase
 import dev.patrickgold.florisboard.dictate.field.TranscriptHandover
+import dev.patrickgold.florisboard.dictate.field.ProofreadLanding
 import dev.patrickgold.florisboard.dictate.field.RewordingLock
 import dev.patrickgold.florisboard.dictate.field.applySeamCase
 import dev.patrickgold.florisboard.dictate.field.continuesSentence
@@ -4685,6 +4686,7 @@ object DictateController {
 
         _state.value = UiState.Rewording(appContext.getString(R.string.dictate__status_proofreading))
         rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val mark = sink.mark()
             try {
                 val source: String = if (wholeField) {
                     sink.selectWholeField() ?: run {
@@ -4696,14 +4698,32 @@ object DictateController {
                 } else {
                     input.orEmpty()
                 }
+                // Reading waits for the app. If the keys went to another field meanwhile, this may be that
+                // field's text, and nobody asked for it to be sent.
+                if (sink.mark()?.field != mark?.field) {
+                    _state.value = proofreadFieldChanged(appContext)
+                    return@launch
+                }
                 val languageName = DictateLanguages.englishNameFor(prefs.dictate.activeInputLanguage.get())
                 val reply = requestRewordRaw(Proofreading.buildRequest(source, languageName))
                 val corrections = Proofreading.parse(reply)
                 val outcome = Proofreading.apply(source, corrections.orEmpty())
-                // Written back even when nothing changed: the field is selected as a whole, and a
-                // selection left standing is what the next key press replaces.
-                val committed = writeToSink(sink, outcome.text)
-                if (reportOverlayInsertFailure(appContext, committed, outcome.text)) return@launch
+                val landing = ProofreadLanding.of(
+                    source, outcome.text, readFrom = mark?.field, fieldNow = sink.mark()?.field,
+                    selectedNow = sink.wholeSelection(),
+                )
+                when (landing) {
+                    ProofreadLanding.WRITE -> {
+                        val committed = writeToSink(sink, outcome.text)
+                        if (reportOverlayInsertFailure(appContext, committed, outcome.text)) return@launch
+                    }
+                    ProofreadLanding.RELEASE -> mark?.let { sink.release(it, source) }
+                    ProofreadLanding.REFUSE -> {
+                        mark?.let { sink.release(it, source) }
+                        _state.value = proofreadFieldChanged(appContext)
+                        return@launch
+                    }
+                }
                 _state.value = when {
                     corrections == null -> UiState.Error(
                         message = appContext.getString(R.string.dictate__error_proofread_unreadable),
@@ -4742,6 +4762,11 @@ object DictateController {
             }
         }
     }
+
+    private fun proofreadFieldChanged(context: Context) = UiState.Error(
+        message = context.getString(R.string.dictate__notice_proofread_field_changed),
+        neutral = true,
+    )
 
     /** How much of a model's answer, or of a list of corrections, the notice's detail carries. */
     private const val PROOFREAD_DETAIL_CHARS = 600

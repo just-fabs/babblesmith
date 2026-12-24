@@ -1278,6 +1278,7 @@
     <string name="dictate__notice_proofread_clean">Keine Fehler gefunden</string>
     <string name="dictate__notice_proofread_unmatched">Korrekturen passten nicht – nichts geändert</string>
     <string name="dictate__error_proofread_unreadable">Antwort nicht lesbar – nichts geändert</string>
+    <string name="dictate__notice_proofread_field_changed">Text wurde inzwischen geändert, nichts korrigiert</string>
     <string name="dictate__notice_rewording_failed">Umformulierung fehlgeschlagen – Rohtext eingefügt</string>
     <string name="dictate__error_overlay_insert_clipboard">Diese App hat den Text nicht angenommen. Er liegt in der Zwischenablage — Feld gedrückt halten und einfügen.</string>
     <string name="dictate__error_invalid_api_key">Überprüfe deinen API-Schlüssel</string>

@@ -280,6 +280,18 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
 
     private fun currentInputConnection() = FlorisImeService.currentInputConnection()
 
+    /**
+     * Counts the connections to a field, restarts included: a browser moves between two inputs of a page
+     * with a restart. The same number at two moments means the same field.
+     */
+    var fieldSerial = 0
+        private set
+
+    override fun handleStartInput(editorInfo: FlorisEditorInfo) {
+        fieldSerial++
+        super.handleStartInput(editorInfo)
+    }
+
     override fun handleStartInputView(editorInfo: FlorisEditorInfo, isRestart: Boolean) {
         if (!prefs.correction.rememberCapsLockState.get()) {
             activeState.inputShiftState = InputShiftState.UNSHIFTED
@@ -1034,6 +1046,26 @@ class EditorInstance(context: Context) : AbstractEditorInstance(context) {
         }
         Log.i("DictateLatency", "phase=wholeFieldRead chars=${whole.length} ms=$ms")
         return whole
+    }
+
+    /**
+     * The field's text if all of it is selected at this moment, else null. Asked of the app itself, unlike
+     * [activeContent], which can lag behind it.
+     */
+    fun wholeSelectionFromEditor(): String? {
+        val ic = currentInputConnection() ?: return null
+        val selected = ic.getSelectedText(0)
+        if (selected.isNullOrEmpty() ||
+            !ic.getTextBeforeCursor(1, 0).isNullOrEmpty() || !ic.getTextAfterCursor(1, 0).isNullOrEmpty()
+        ) {
+            return null
+        }
+        return selected.toString()
+    }
+
+    /** Puts the cursor to [position] through the connection itself, for the reason given at [selectAllAndRead]. */
+    fun collapseSelectionTo(position: Int) {
+        currentInputConnection()?.setSelection(position, position)
     }
 
     /**
