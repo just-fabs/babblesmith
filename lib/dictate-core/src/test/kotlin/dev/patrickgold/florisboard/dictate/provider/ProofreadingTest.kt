@@ -184,6 +184,21 @@ class ProofreadingTest : FunSpec({
             Proofreading.apply("Wie geht's der E-Mail vom 2nd mp3 - gut", emptyList()).leftStanding shouldBe
                 listOf("Wie", "geht's", "der", "E-Mail", "vom", "gut")
         }
+
+        test("a word named by an entry that is no correction was not left alone either") {
+            for ((wrong, right) in listOf("Kubernetes" to "Rechnung", "Kubernetes" to "", "Kubernetes" to "x".repeat(81))) {
+                val outcome = Proofreading.apply("Ich mag Kubernetes", listOf(Correction(wrong, right)))
+                outcome.text shouldBe "Ich mag Kubernetes"
+                outcome.leftStanding shouldBe listOf("Ich", "mag")
+            }
+        }
+
+        test("an answer with too many entries teaches nothing") {
+            val text = "eins zwei drei vier fünf sechs sieben acht"
+            val outcome = Proofreading.apply(text, text.split(" ").take(7).map { Correction(it, it + "x") })
+            outcome.text shouldBe text
+            outcome.leftStanding.shouldBeEmpty()
+        }
     }
 
     context("taking corrections back") {
@@ -222,6 +237,12 @@ class ProofreadingTest : FunSpec({
             val review = Proofreading.Review.of("seit wann seid ihr da", listOf(seit))
             review.text shouldBe "seit wann seit ihr da"
             review.without(seit).text shouldBe "seit wann seid ihr da"
+        }
+
+        test("a doubled word comes back with its space") {
+            val review = Proofreading.Review.of("Das ist ist gut", listOf(Correction("ist", "\u200B")))
+            review.text shouldBe "Das ist gut"
+            review.without(review.standing.single()).text shouldBe "Das ist ist gut"
         }
     }
 
