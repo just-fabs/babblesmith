@@ -129,6 +129,52 @@ class ProofreadWiringTest {
     }
 
     @Test
+    fun aTakeBackIsComparedLikeTheWriteBeforeAnythingIsSelected() {
+        val body = body("takeBackCorrection")
+        assertOrder(
+            body, "val landing = when {", "sink.mark()?.field != session.field -> ProofreadLanding.REFUSE",
+            "!ProofreadLanding.stillShows(",
+            "review.text, sink.mark()?.cursor, sink.textBeforeCursor(256), sink.textAfterCursor(128),",
+            ") -> ProofreadLanding.REFUSE", "sink.selectWholeField() == null", "ProofreadLanding.of(",
+            "if (landing == ProofreadLanding.WRITE) {", "writeToSink(sink, next.text)",
+        )
+        assertOrder(
+            body.onOneLine(),
+            "ProofreadLanding.of( review.text, next.text, readFrom = session.field, fieldNow = sink.mark()?.field, " +
+                "selectedNow = sink.wholeSelection(), )",
+        )
+        for (once in listOf("writeToSink(", "sink.selectWholeField()")) {
+            assertEquals(body.indexOf(once), body.lastIndexOf(once), "$once once, behind the check")
+        }
+    }
+
+    @Test
+    fun aTakeBackKnowsTheFieldTheCorrectionsWereWrittenInto() {
+        assertOrder(body("proofread"), "val mark = sink.mark()", "ProofreadSession(review, outputTarget, mark.field)")
+        assertOrder(body("takeBackCorrection"), "ProofreadSession(next, session.target, session.field)")
+    }
+
+    @Test
+    fun aRefusedTakeBackSaysSoAndLeavesNothingSelected() {
+        assertOrder(
+            body("takeBackCorrection"), "selectedFrom = sink.mark()", "sink.selectWholeField()",
+            "landing == ProofreadLanding.REFUSE ->", "R.string.dictate__notice_proofread_changed",
+            "} finally {", "sink.release(it, null)",
+        )
+    }
+
+    /** A recording started in the moment the app takes to select its text keeps the field and its state. */
+    @Test
+    fun aTakeBackGivesWayToWhatTheUserStartedMeanwhile() {
+        assertOrder(
+            body("takeBackCorrection"),
+            "fun superseded() = _state.value !== notice && _state.value !is UiState.Idle",
+            "sink.selectWholeField() == null || superseded()", "writeToSink(",
+            "if (superseded()) return@launch", "_state.value = when {",
+        )
+    }
+
+    @Test
     fun theActionIsGreyedOutInPasswordAndIncognitoFields() {
         val enabled = read("ime/keyboard/KeyboardManager.kt")
             .substringAfter("override fun evaluateEnabled(").substringBefore("override fun evaluateVisible(")

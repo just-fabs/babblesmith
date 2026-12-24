@@ -4783,9 +4783,9 @@ object DictateController {
                     )
                     // Corrections can be taken back where the whole field was proofread: only then is it
                     // known what the field holds afterwards, which is what a take-back checks first.
-                    outcome.applied.isNotEmpty() && wholeField -> {
+                    outcome.applied.isNotEmpty() && wholeField && mark != null -> {
                         val review = Proofreading.Review.of(source, outcome.applied)
-                        proofreadSession = ProofreadSession(review, outputTarget)
+                        proofreadSession = ProofreadSession(review, outputTarget, mark.field)
                         proofreadNotice(appContext, review)
                     }
                     outcome.applied.isNotEmpty() -> UiState.Error(
@@ -4833,10 +4833,16 @@ object DictateController {
     /** How much of a model's answer, or of a list of corrections, the notice's detail carries. */
     private const val PROOFREAD_DETAIL_CHARS = 600
 
-    /** The last proofreading whose corrections can still be taken back, and where its text was written. */
-    private class ProofreadSession(val review: Proofreading.Review, val target: OutputTarget)
+    /**
+     * The last proofreading whose corrections can still be taken back, where its text was written, and the
+     * field it was written into ([FieldMark.field]).
+     */
+    private class ProofreadSession(val review: Proofreading.Review, val target: OutputTarget, val field: Any)
 
     private var proofreadSession: ProofreadSession? = null
+
+    /** Not [rewordJob]: that one belongs to the state [UiState.Rewording] and its stop button. */
+    private var takeBackJob: Job? = null
 
     private fun proofreadNotice(context: Context, review: Proofreading.Review) = UiState.Error(
         message = context.resources.getQuantityString(
@@ -4850,68 +4856,81 @@ object DictateController {
     /**
      * Takes [correction] of the last proofreading back out of the field, or all of them when it is null.
      *
-     * The field is read first and nothing is written unless it still holds exactly what the proofreading
-     * left there: a text the user has gone on writing in is theirs, and putting the old one back over it
-     * would delete what they wrote since. Offered by the proofreading's notice only, and gone with it.
+     * Goes through the same comparison as the write in [proofread]: only over exactly the text the
+     * proofreading left there, in the field it left it in ([ProofreadLanding]). A text the user has gone on
+     * writing in is theirs, so it is not even selected then, or the next key press would replace all of it.
+     * Refused in password and incognito fields. Offered by the proofreading's notice only, and gone with it.
      */
     fun takeBackCorrection(context: Context, correction: Proofreading.Correction?) {
         val session = proofreadSession ?: return
-        if ((_state.value as? UiState.Error)?.review == null || rewordJob != null) return
-        val next = if (correction == null) session.review.withoutAll() else session.review.without(correction)
-        if (next === session.review) return
+        val notice = _state.value
+        if ((notice as? UiState.Error)?.review == null || takeBackJob?.isActive == true) return
+        val review = session.review
+        val next = if (correction == null) review.withoutAll() else review.without(correction)
+        if (next === review) return
         val appContext = context.applicationContext
         outputTarget = session.target
+        if (refuseLockedField(appContext, proofreading = true)) {
+            proofreadSession = null
+            return
+        }
         val sink = sink(appContext)
-        rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        // The app takes a moment to select its text. Whatever the user has started meanwhile, a recording
+        // for one, keeps the field and the state; a notice that only ran out in that moment does not count.
+        fun superseded() = _state.value !== notice && _state.value !is UiState.Idle
+        takeBackJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var selectedFrom: FieldMark? = null // where to take a selection of ours back to
             try {
-                val current = sink.selectWholeField()
-                if (current == null) {
-                    proofreadSession = null
-                    _state.value = UiState.Error(
-                        message = appContext.getString(R.string.dictate__error_prompt_field_unreadable),
-                    )
-                    return@launch
-                }
-                val unchanged = current == session.review.text
-                // Written in either case: the field is selected as a whole now, and a selection left
-                // standing is what the next key press replaces.
-                val text = if (unchanged) next.text else current
-                val committed = writeToSink(sink, text)
-                if (reportOverlayInsertFailure(appContext, committed, text)) {
-                    proofreadSession = null
-                    return@launch
-                }
-                when {
-                    !unchanged -> {
-                        proofreadSession = null
-                        _state.value = UiState.Error(
-                            message = appContext.getString(R.string.dictate__notice_proofread_changed),
-                            neutral = true,
-                        )
-                    }
-                    next.standing.isEmpty() -> {
-                        proofreadSession = null
-                        _state.value = UiState.Error(
-                            message = appContext.getString(R.string.dictate__notice_proofread_undone),
-                            neutral = true,
-                        )
-                    }
+                val landing = when {
+                    sink.mark()?.field != session.field -> ProofreadLanding.REFUSE
+                    !ProofreadLanding.stillShows(
+                        review.text, sink.mark()?.cursor, sink.textBeforeCursor(256), sink.textAfterCursor(128),
+                    ) -> ProofreadLanding.REFUSE
                     else -> {
-                        proofreadSession = ProofreadSession(next, session.target)
-                        _state.value = proofreadNotice(appContext, next)
+                        selectedFrom = sink.mark()
+                        if (sink.selectWholeField() == null || superseded()) {
+                            ProofreadLanding.REFUSE
+                        } else {
+                            ProofreadLanding.of(
+                                review.text, next.text, readFrom = session.field, fieldNow = sink.mark()?.field,
+                                selectedNow = sink.wholeSelection(),
+                            )
+                        }
+                    }
+                }
+                proofreadSession = null
+                if (landing == ProofreadLanding.WRITE) {
+                    val committed = writeToSink(sink, next.text)
+                    if (reportOverlayInsertFailure(appContext, committed, next.text)) return@launch
+                }
+                if (superseded()) return@launch
+                _state.value = when {
+                    landing == ProofreadLanding.REFUSE -> UiState.Error(
+                        message = appContext.getString(R.string.dictate__notice_proofread_changed),
+                        neutral = true,
+                    )
+                    next.standing.isEmpty() -> UiState.Error(
+                        message = appContext.getString(R.string.dictate__notice_proofread_undone),
+                        neutral = true,
+                    )
+                    else -> {
+                        proofreadSession = ProofreadSession(next, session.target, session.field)
+                        proofreadNotice(appContext, next)
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
                 proofreadSession = null
+                if (superseded()) return@launch
                 _state.value = UiState.Error(
                     message = appContext.getString(R.string.dictate__error_rewording_failed),
                     kind = DictateApiException.Kind.UNKNOWN,
                     detail = t.message?.takeIf { it.isNotBlank() },
                 )
             } finally {
-                rewordJob = null
+                // On every way out, as in [proofread].
+                selectedFrom?.let { sink.release(it, null) }
             }
         }
     }

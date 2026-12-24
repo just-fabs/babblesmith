@@ -10,6 +10,8 @@
 
 package dev.patrickgold.florisboard.dictate.field
 
+import dev.patrickgold.florisboard.dictate.provider.Proofreading.Correction
+import dev.patrickgold.florisboard.dictate.provider.Proofreading.Review
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -117,6 +119,47 @@ class ProofreadLandingTest : FunSpec({
 
         test("the keyboard has lost track of the cursor") {
             ProofreadLanding.stillShows(source, cursor = null, before = "", after = "") shouldBe false
+        }
+    }
+
+    context("taking corrections back: the same comparison, over the corrected text") {
+        val weiss = Correction("weis das", "weiß, dass")
+        val seit = Correction("seid", "seit")
+        val review = Review.of("Ich weis das es seid gestern regnet", listOf(weiss, seit))
+
+        for ((what, next) in listOf("all" to review.withoutAll(), "one" to review.without(seit))) {
+            /** As `takeBackCorrection` asks: first without selecting, then with everything selected. */
+            fun takeBack(field: FieldText, serial: Any? = app): ProofreadLanding {
+                val shown = ProofreadLanding.stillShows(
+                    review.text, field.cursor, field.text.take(field.cursor), field.text.drop(field.cursor),
+                )
+                if (!shown) return ProofreadLanding.REFUSE
+                return ProofreadLanding.of(review.text, next.text, app, serial, field.selectAll().selectedText)
+            }
+
+            test("$what: nothing happened since, wherever the cursor stands") {
+                for (cursor in 0..review.text.length) {
+                    takeBack(FieldText(review.text, cursor)) shouldBe ProofreadLanding.WRITE
+                }
+            }
+
+            test("$what: typing went on, or something was deleted") {
+                for (cursor in listOf(review.text.length, 7, 1)) {
+                    val field = FieldText(review.text, cursor)
+                    takeBack(field.insert("U")) shouldBe ProofreadLanding.REFUSE
+                    takeBack(field.replaceBeforeCursor(1, "")) shouldBe ProofreadLanding.REFUSE
+                }
+            }
+
+            test("$what: another field, even one with the same text, or none") {
+                takeBack(FieldText(review.text), serial = app + 1) shouldBe ProofreadLanding.REFUSE
+                takeBack(FieldText(review.text), serial = null) shouldBe ProofreadLanding.REFUSE
+                takeBack(FieldText("https://example.org"), serial = app + 1) shouldBe ProofreadLanding.REFUSE
+            }
+
+            test("$what: the text as it was before the proofreading is not the corrected one") {
+                takeBack(FieldText(review.source)) shouldBe ProofreadLanding.REFUSE
+            }
         }
     }
 })
