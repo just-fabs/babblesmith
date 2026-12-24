@@ -4673,7 +4673,7 @@ object DictateController {
      *
      * Writes only over the text it read, in the field it read it from ([ProofreadLanding]). Nothing is
      * selected while the model answers, or the next key press would replace the whole text: it is selected
-     * again right before the write.
+     * again right before the write, and only if the field still shows what was read.
      * shortcut: a sink without [DictationSink.mark] (the overlay) and [selectionOverride] are always refused
      * there; give them a mark once something calls this with them.
      */
@@ -4738,6 +4738,9 @@ object DictateController {
                 val landing = when {
                     outcome.text == source -> ProofreadLanding.RELEASE
                     !wholeField || mark == null || sink.mark()?.field != mark.field -> ProofreadLanding.REFUSE
+                    !ProofreadLanding.stillShows(
+                        source, sink.mark()?.cursor, sink.textBeforeCursor(256), sink.textAfterCursor(128),
+                    ) -> ProofreadLanding.REFUSE
                     else -> {
                         selectedFrom = sink.mark() // the cursor may have moved since
                         if (sink.selectWholeField() == null) {

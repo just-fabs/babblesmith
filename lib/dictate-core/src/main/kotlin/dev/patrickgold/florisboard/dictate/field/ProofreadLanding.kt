@@ -39,5 +39,24 @@ enum class ProofreadLanding {
             readFrom != null && readFrom == fieldNow && selectedNow == source -> WRITE
             else -> REFUSE
         }
+
+        /**
+         * Whether the field still shows [source], as far as the keyboard can see without selecting anything.
+         * Asked before the whole text is selected for the write: an app takes a moment to do that, and a key
+         * pressed in that moment replaces everything. Once typing went on nothing will be written anyway.
+         *
+         * [before] and [after] are only a stretch around the cursor, so they are compared at the place where
+         * [cursor] says they stand. That also tells a character deleted at the very start, or a field emptied.
+         * With a selection the two do not join up and the answer is no.
+         *
+         * @param cursor where the cursor stands in the whole text, null when the keyboard has lost track of it.
+         * @param before the text in front of the cursor, null when the field cannot say; then [of] decides alone.
+         * @param after the same behind the cursor.
+         */
+        fun stillShows(source: String, cursor: Int?, before: String?, after: String?): Boolean {
+            if (before == null || after == null) return true
+            if (cursor == null || !source.startsWith(before + after, cursor - before.length)) return false
+            return after.isNotEmpty() || cursor == source.length
+        }
     }
 }

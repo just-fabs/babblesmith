@@ -99,7 +99,10 @@ class ProofreadWiringTest {
         val body = body("proofread")
         assertOrder(
             body.substringAfter("requestRewordRaw("), "outcome.text == source -> ProofreadLanding.RELEASE",
-            "sink.mark()?.field != mark.field -> ProofreadLanding.REFUSE", "sink.selectWholeField() == null",
+            "sink.mark()?.field != mark.field -> ProofreadLanding.REFUSE",
+            "!ProofreadLanding.stillShows(",
+            "source, sink.mark()?.cursor, sink.textBeforeCursor(256), sink.textAfterCursor(128),",
+            ") -> ProofreadLanding.REFUSE", "sink.selectWholeField() == null",
             "ProofreadLanding.of(", "ProofreadLanding.WRITE ->", "writeToSink(",
         )
         assertEquals(body.indexOf("writeToSink("), body.lastIndexOf("writeToSink("), "one write, behind the check")
