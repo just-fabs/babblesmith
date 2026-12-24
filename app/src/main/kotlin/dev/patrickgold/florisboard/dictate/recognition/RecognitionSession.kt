@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,6 +43,8 @@ class RecognitionSession(
     private val host: Host,
     /** The caller's field is a password or incognito field: keep the dictation out of the history (#383). */
     private val sensitiveField: Boolean = false,
+    /** The caller's field is a password field: the spoken command word is locked there. */
+    private val passwordField: Boolean = false,
 ) {
     /** Receives lifecycle + result callbacks; the service maps these to its `RecognitionService.Callback`,
      *  the activity updates its UI and returns an activity result. Only [onResults]/[onError] are required. */
@@ -63,7 +66,7 @@ class RecognitionSession(
 
     fun start() {
         RecognitionBridge.register(this)
-        DictateController.startRecognition(appContext, sensitiveField)
+        DictateController.startRecognition(appContext, sensitiveField, passwordField)
         watchdog = scope.launch {
             val startedMs = System.currentTimeMillis()
             var speechStarted = false

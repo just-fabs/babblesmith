@@ -64,6 +64,8 @@ import dev.patrickgold.florisboard.dictate.data.stats.DictateStats
 import dev.patrickgold.florisboard.dictate.field.SEAM_CASE_CONTEXT
 import dev.patrickgold.florisboard.dictate.field.SeamCase
 import dev.patrickgold.florisboard.dictate.field.TranscriptHandover
+import dev.patrickgold.florisboard.dictate.field.ProofreadLanding
+import dev.patrickgold.florisboard.dictate.field.RewordingLock
 import dev.patrickgold.florisboard.dictate.field.applySeamCase
 import dev.patrickgold.florisboard.dictate.field.continuesSentence
 import dev.patrickgold.florisboard.dictate.field.dropSeamFullStop
@@ -101,6 +103,7 @@ import dev.patrickgold.florisboard.dictate.provider.rewordingKeyFor
 import dev.patrickgold.florisboard.dictate.provider.singleCallApplies
 import dev.patrickgold.florisboard.dictate.recognition.RecognitionSink
 import dev.patrickgold.florisboard.dictate.snippet.SnippetTriggers
+import dev.patrickgold.florisboard.ime.keyboard.PrivateSession
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.nlpManager
@@ -1309,9 +1312,10 @@ object DictateController {
      * plain batch (no realtime/segmented) — see [openRealtimeSession] / [isSegmentedMode].
      *
      * [sensitiveField] keeps the dictation out of the history (#383). Only the voice IME can say so, because
-     * it is the one entry point that sees the caller's field.
+     * it is the one entry point that sees the caller's field. [passwordField] locks the spoken command word
+     * there ([refuseLockedField]).
      */
-    fun startRecognition(context: Context, sensitiveField: Boolean = false) {
+    fun startRecognition(context: Context, sensitiveField: Boolean = false, passwordField: Boolean = false) {
         // Busy with another dictation → ignore; the service will time out and report an error.
         if (_state.value is UiState.Recording ||
             _state.value is UiState.Transcribing ||
@@ -1319,6 +1323,7 @@ object DictateController {
         ) return
         outputTarget = OutputTarget.RECOGNITION_SERVICE
         recognitionFieldSensitive = sensitiveField
+        recognitionFieldPassword = passwordField
         startRecording(context)
     }
 
@@ -1328,6 +1333,10 @@ object DictateController {
      */
     @Volatile
     private var recognitionFieldSensitive = false
+
+    /** The same for a password field alone: an incognito one does not lock a live prompt. */
+    @Volatile
+    private var recognitionFieldPassword = false
 
     /** Stops the recognition recording and transcribes it; the result flows to the recognition callback. */
     fun stopRecognition(context: Context) {
@@ -2466,6 +2475,16 @@ object DictateController {
         // transcription needed a key (e-mail, 2026-10-19). Turning the chip away before the recording was
         // the alternative; it saves the user nothing they wanted, while the transcript is exactly that.
         val wantsLive = live || spokenCommand != null
+        // Not in a password field, like a tapped prompt: nothing is sent and nothing written. Asked here, of
+        // the field the answer would go to, because every recording ends here, whichever way it became a live
+        // prompt. An instruction typed out into a field that shows dots would only spoil the password.
+        if (wantsLive && refuseLockedField(appContext, proofreading = false)) {
+            _pendingPrompts.value = emptyList()
+            withdrawPreview(appContext)
+            realtimeTranscript.setLength(0)
+            discardRetainedAudio()
+            return
+        }
         val blocker = if (wantsLive) currentRewordingBlocker() else null
         val isLive = wantsLive && blocker == null
         if (blocker != null) {
@@ -4375,6 +4394,31 @@ object DictateController {
     }
 
     /**
+     * Whether the field a prompt, a live prompt or the proofreading is for must not reach the model
+     * ([RewordingLock]). Says so in a notice when it is.
+     */
+    private fun refuseLockedField(context: Context, proofreading: Boolean): Boolean {
+        val passwordField = when (outputTarget) {
+            OutputTarget.IME -> runCatching {
+                context.keyboardManager().value.activeState.keyVariation == KeyVariation.PASSWORD
+            }.getOrDefault(false)
+            OutputTarget.OVERLAY -> runCatching { DictateAccessibilityService.focusedFieldIsPassword() }.getOrDefault(false)
+            OutputTarget.RECOGNITION_SERVICE -> recognitionFieldPassword
+        }
+        val lock = RewordingLock.of(passwordField, PrivateSession.isActive(context), proofreading) ?: return false
+        _state.value = UiState.Error(
+            message = context.getString(
+                when (lock) {
+                    RewordingLock.PASSWORD -> R.string.dictate__notice_locked_password
+                    RewordingLock.INCOGNITO -> R.string.dictate__notice_proofread_locked_incognito
+                },
+            ),
+            neutral = true,
+        )
+        return true
+    }
+
+    /**
      * Commits a stored history entry's text into the focused field (issue #140), verbatim like
      * [reinsertLastDictation] — no auto-formatting/auto-enter (those already ran). Used by the in-keyboard
      * history panel's per-row insert. No-op while a recording/transcription/rewording is in flight.
@@ -4558,6 +4602,9 @@ object DictateController {
             return
         }
 
+        // After the snippet, which sends nothing and is as welcome in such a field as anything typed there.
+        if (refuseLockedField(appContext, proofreading = false)) return
+
         // A prompt that requires text works on the whole field, selection or not (see promptInputSource).
         // The field is selected (so the user sees what gets reworded) and read in the job below, once the
         // request may go. The read waits for the app (issue #473), and selecting before the checks below
@@ -4633,6 +4680,12 @@ object DictateController {
      * Works on the whole field like a prompt that requires text (see [applyPrompt]), goes through the same
      * provider, key and model, and is refused in the same states. The notice afterwards says how many
      * corrections were made; tapping it lists them.
+     *
+     * Writes only over the text it read, in the field it read it from ([ProofreadLanding]). Nothing is
+     * selected while the model answers, or the next key press would replace the whole text: it is selected
+     * again right before the write, and only if the field still shows what was read.
+     * shortcut: a sink without [DictationSink.mark] (the overlay) and [selectionOverride] are always refused
+     * there; give them a mark once something calls this with them.
      */
     fun proofread(context: Context, selectionOverride: String? = null, target: OutputTarget? = null) {
         if (_state.value !is UiState.Idle && _state.value !is UiState.Error &&
@@ -4644,6 +4697,7 @@ object DictateController {
         warmUpRewordingServer()
         if (target != null) outputTarget = target else claimKeyboardOutput()
         val appContext = context.applicationContext
+        if (refuseLockedField(appContext, proofreading = true)) return
         val sink = sink(appContext)
 
         val inputSource = promptInputSource(selectionOverride, requiresSelection = true) { sink.fullText() }
@@ -4667,6 +4721,8 @@ object DictateController {
         proofreadSession = null
         _state.value = UiState.Rewording(appContext.getString(R.string.dictate__status_proofreading))
         rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val mark = sink.mark()
+            var selectedFrom = mark.takeIf { wholeField } // where to take a selection of ours back to
             try {
                 val source: String = if (wholeField) {
                     sink.selectWholeField() ?: run {
@@ -4678,14 +4734,47 @@ object DictateController {
                 } else {
                     input.orEmpty()
                 }
+                // Reading waits for the app. If the keys went to another field meanwhile, this may be that
+                // field's text, and nobody asked for it to be sent.
+                if (sink.mark()?.field != mark?.field) {
+                    _state.value = proofreadFieldChanged(appContext)
+                    return@launch
+                }
+                selectedFrom?.let { sink.release(it, source) }
+                selectedFrom = null
                 val languageName = DictateLanguages.englishNameFor(prefs.dictate.activeInputLanguage.get())
                 val reply = requestRewordRaw(Proofreading.buildRequest(source, languageName))
                 val corrections = Proofreading.parse(reply)
                 val outcome = Proofreading.apply(source, corrections.orEmpty())
-                // Written back even when nothing changed: the field is selected as a whole, and a
-                // selection left standing is what the next key press replaces.
-                val committed = writeToSink(sink, outcome.text)
-                if (reportOverlayInsertFailure(appContext, committed, outcome.text)) return@launch
+                val landing = when {
+                    outcome.text == source -> ProofreadLanding.RELEASE
+                    !wholeField || mark == null || sink.mark()?.field != mark.field -> ProofreadLanding.REFUSE
+                    !ProofreadLanding.stillShows(
+                        source, sink.mark()?.cursor, sink.textBeforeCursor(256), sink.textAfterCursor(128),
+                    ) -> ProofreadLanding.REFUSE
+                    else -> {
+                        selectedFrom = sink.mark() // the cursor may have moved since
+                        if (sink.selectWholeField() == null) {
+                            ProofreadLanding.REFUSE
+                        } else {
+                            ProofreadLanding.of(
+                                source, outcome.text, readFrom = mark.field, fieldNow = sink.mark()?.field,
+                                selectedNow = sink.wholeSelection(),
+                            )
+                        }
+                    }
+                }
+                when (landing) {
+                    ProofreadLanding.WRITE -> {
+                        val committed = writeToSink(sink, outcome.text)
+                        if (reportOverlayInsertFailure(appContext, committed, outcome.text)) return@launch
+                    }
+                    ProofreadLanding.RELEASE -> Unit // nothing is selected any more
+                    ProofreadLanding.REFUSE -> {
+                        _state.value = proofreadFieldChanged(appContext)
+                        return@launch
+                    }
+                }
                 if (corrections != null) learnFromProofreading(appContext, outcome.leftStanding)
                 _state.value = when {
                     corrections == null -> UiState.Error(
@@ -4718,7 +4807,7 @@ object DictateController {
                     )
                 }
             } catch (e: CancellationException) {
-                throw e // stop button pressed: cancelRewording already reset the state, leave the field as-is
+                throw e // stop button pressed: cancelRewording already reset the state
             } catch (e: DictateApiException) {
                 _state.value = apiError(e, appContext, canResend = false, stage = Stage.REWORDING)
             } catch (t: Throwable) {
@@ -4728,10 +4817,18 @@ object DictateController {
                     detail = t.message?.takeIf { it.isNotBlank() },
                 )
             } finally {
+                // On every way out: a selection left standing is what the next key press replaces. After a
+                // write there is none, and this does nothing.
+                selectedFrom?.let { sink.release(it, null) }
                 rewordJob = null
             }
         }
     }
+
+    private fun proofreadFieldChanged(context: Context) = UiState.Error(
+        message = context.getString(R.string.dictate__notice_proofread_field_changed),
+        neutral = true,
+    )
 
     /** How much of a model's answer, or of a list of corrections, the notice's detail carries. */
     private const val PROOFREAD_DETAIL_CHARS = 600
@@ -4832,7 +4929,8 @@ object DictateController {
 
     /**
      * Starts (or stops) a *live prompt* recording: the spoken transcript is sent to the rewording
-     * model as an instruction instead of being inserted verbatim. Toggles like the mic button.
+     * model as an instruction instead of being inserted verbatim. Toggles like the mic button. Refused in
+     * password fields; a dictation already running is asked in [finalizeAndCommit].
      */
     fun startLivePrompt(context: Context, target: OutputTarget = OutputTarget.IME) {
         when (_state.value) {
@@ -4845,6 +4943,7 @@ object DictateController {
                 // Latch where the reworded result goes — the keyboard editor, or the accessibility-injected
                 // field for the floating button's freeform voice command (issue #230). Same as onMicClick.
                 outputTarget = target
+                if (refuseLockedField(context.applicationContext, proofreading = false)) return
                 livePromptArmed = true
                 startRecording(context)
             }

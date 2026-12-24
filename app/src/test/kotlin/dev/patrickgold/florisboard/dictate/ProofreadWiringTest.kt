@@ -1,0 +1,142 @@
+/*
+ * Copyright (C) 2026 just-fabs (Babblesmith)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ */
+
+package dev.patrickgold.florisboard.dictate
+
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/**
+ * `DictateController` and `KeyboardManager` need an Android context and cannot run on the JVM. Their decisions
+ * are pure functions with tests of their own (`ProofreadLanding`, `RewordingLock`, `Proofreading`); this reads
+ * the source to see that they are asked, with what, and before the step they guard.
+ */
+class ProofreadWiringTest {
+
+    private val source = read("dictate/DictateController.kt")
+
+    private fun read(path: String): String = listOf("src", "app/src")
+        .map { File("$it/main/kotlin/dev/patrickgold/florisboard/$path") }.first { it.isFile }.readText()
+
+    /** The body of the member function [name], up to the brace that closes it. */
+    private fun body(name: String): String {
+        val start = Regex("^    (private )?(suspend )?fun $name\\(", RegexOption.MULTILINE).find(source)?.range?.first
+        assertNotNull(start, "$name not found")
+        return source.substring(start, source.indexOf("\n    }\n", start))
+    }
+
+    private fun assertOrder(body: String, vararg steps: String) {
+        var from = 0
+        for (step in steps) {
+            val at = body.indexOf(step, from)
+            assertTrue(at >= 0, "missing, or not in this order: $step")
+            from = at + step.length
+        }
+    }
+
+    private fun String.onOneLine() = replace(Regex("\\s+"), " ")
+
+    @Test
+    fun aLockedFieldIsRefusedBeforeItIsRead() {
+        assertOrder(body("proofread"), "refuseLockedField(appContext, proofreading = true)", "sink.fullText()", "sink.selectWholeField()")
+        assertOrder(body("applyPrompt"), "refuseLockedField(appContext, proofreading = false)", "sink.fullText()", "requestReword(")
+    }
+
+    @Test
+    fun aSnippetSendsNothingAndIsNotLocked() {
+        assertOrder(body("applyPrompt"), "prompt.snippetBody()", "writeToSink(sink, snippet)", "return", "refuseLockedField(")
+    }
+
+    @Test
+    fun aLivePromptIsRefusedBeforeItRecords() {
+        assertOrder(
+            body("startLivePrompt"), "else ->", "outputTarget = target",
+            "if (refuseLockedField(context.applicationContext, proofreading = false)) return",
+            "livePromptArmed = true", "startRecording(context)",
+        )
+    }
+
+    /** Every recording ends here: the chip tapped while dictating, the spoken command word, a resend. */
+    @Test
+    fun aSpokenInstructionIsRefusedBeforeTheSelectionIsRead() {
+        assertOrder(
+            body("finalizeAndCommit"), "val wantsLive = live || spokenCommand != null",
+            "if (wantsLive && refuseLockedField(appContext, proofreading = false)) {", "return",
+            ".selectedText()", "requestReword(",
+        )
+    }
+
+    @Test
+    fun theVoiceInputTellsAPasswordFieldFromAnIncognitoOne() {
+        assertOrder(body("refuseLockedField"), "OutputTarget.RECOGNITION_SERVICE -> recognitionFieldPassword")
+        assertOrder(
+            read("dictate/recognition/DictateVoiceInputMethodService.kt").onOneLine(),
+            "sensitiveField = keepsOutOfHistory(info), passwordField = isPasswordField(info)",
+        )
+        assertOrder(
+            read("dictate/recognition/RecognitionSession.kt"),
+            "DictateController.startRecognition(appContext, sensitiveField, passwordField)",
+        )
+        assertOrder(body("startRecognition"), "recognitionFieldPassword = passwordField", "startRecording(context)")
+    }
+
+    /** What stays selected while the model answers is replaced by the next key press. */
+    @Test
+    fun nothingStaysSelectedWhileTheModelAnswers() {
+        assertOrder(
+            body("proofread"), "val mark = sink.mark()", "sink.selectWholeField()",
+            "if (sink.mark()?.field != mark?.field)", "sink.release(", "requestRewordRaw(",
+        )
+    }
+
+    @Test
+    fun theFieldIsSelectedAgainAndComparedBeforeItIsWritten() {
+        val body = body("proofread")
+        assertOrder(
+            body.substringAfter("requestRewordRaw("), "outcome.text == source -> ProofreadLanding.RELEASE",
+            "sink.mark()?.field != mark.field -> ProofreadLanding.REFUSE",
+            "!ProofreadLanding.stillShows(",
+            "source, sink.mark()?.cursor, sink.textBeforeCursor(256), sink.textAfterCursor(128),",
+            ") -> ProofreadLanding.REFUSE", "sink.selectWholeField() == null",
+            "ProofreadLanding.of(", "ProofreadLanding.WRITE ->", "writeToSink(",
+        )
+        assertEquals(body.indexOf("writeToSink("), body.lastIndexOf("writeToSink("), "one write, behind the check")
+    }
+
+    /** With the field or the text as they were read, the comparison would always agree. */
+    @Test
+    fun whatIsComparedIsReadJustThen() {
+        assertOrder(
+            body("proofread").onOneLine(),
+            "ProofreadLanding.of( source, outcome.text, readFrom = mark.field, fieldNow = sink.mark()?.field, " +
+                "selectedNow = sink.wholeSelection(), )",
+        )
+    }
+
+    @Test
+    fun theSelectionIsTakenBackOnEveryWayOut() {
+        assertOrder(body("proofread"), "catch (e: CancellationException)", "} finally {", "sink.release(it, null)")
+    }
+
+    @Test
+    fun theActionIsGreyedOutInPasswordAndIncognitoFields() {
+        val enabled = read("ime/keyboard/KeyboardManager.kt")
+            .substringAfter("override fun evaluateEnabled(").substringBefore("override fun evaluateVisible(")
+        assertOrder(
+            enabled.substringAfter("KeyCode.DICTATE_PROOFREAD -> {").substringBefore("KeyCode.").onOneLine(),
+            "DictateController.isRewordingEnabled() && RewordingLock.of( " +
+                "passwordField = state.keyVariation == KeyVariation.PASSWORD, " +
+                "incognito = state.isIncognitoMode, proofreading = true, ) == null",
+        )
+    }
+}
