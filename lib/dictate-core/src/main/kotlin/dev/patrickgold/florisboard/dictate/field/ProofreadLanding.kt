@@ -15,7 +15,7 @@ enum class ProofreadLanding {
     /** Put the corrected text in the place of the one that was read. */
     WRITE,
 
-    /** Nothing to correct: leave the text alone and only take the selection back. */
+    /** Nothing to correct: leave the text alone. */
     RELEASE,
 
     /** The field is another one by now, or no longer holds what was read: write nothing. */

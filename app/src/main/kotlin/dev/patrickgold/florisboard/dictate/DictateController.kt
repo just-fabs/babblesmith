@@ -4653,7 +4653,9 @@ object DictateController {
      * provider, key and model, and is refused in the same states. The notice afterwards says how many
      * corrections were made; tapping it lists them.
      *
-     * Writes only over the text it read, in the field it read it from ([ProofreadLanding]).
+     * Writes only over the text it read, in the field it read it from ([ProofreadLanding]). Nothing is
+     * selected while the model answers, or the next key press would replace the whole text: it is selected
+     * again right before the write.
      * shortcut: a sink without [DictationSink.mark] (the overlay) and [selectionOverride] are always refused
      * there; give them a mark once something calls this with them.
      */
@@ -4691,7 +4693,7 @@ object DictateController {
         _state.value = UiState.Rewording(appContext.getString(R.string.dictate__status_proofreading))
         rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val mark = sink.mark()
-            var selected: String? = null // the text of the field once it is read and selected
+            var selectedFrom = mark.takeIf { wholeField } // where to take a selection of ours back to
             try {
                 val source: String = if (wholeField) {
                     sink.selectWholeField() ?: run {
@@ -4703,27 +4705,39 @@ object DictateController {
                 } else {
                     input.orEmpty()
                 }
-                selected = source
                 // Reading waits for the app. If the keys went to another field meanwhile, this may be that
                 // field's text, and nobody asked for it to be sent.
                 if (sink.mark()?.field != mark?.field) {
                     _state.value = proofreadFieldChanged(appContext)
                     return@launch
                 }
+                selectedFrom?.let { sink.release(it, source) }
+                selectedFrom = null
                 val languageName = DictateLanguages.englishNameFor(prefs.dictate.activeInputLanguage.get())
                 val reply = requestRewordRaw(Proofreading.buildRequest(source, languageName))
                 val corrections = Proofreading.parse(reply)
                 val outcome = Proofreading.apply(source, corrections.orEmpty())
-                val landing = ProofreadLanding.of(
-                    source, outcome.text, readFrom = mark?.field, fieldNow = sink.mark()?.field,
-                    selectedNow = sink.wholeSelection(),
-                )
+                val landing = when {
+                    outcome.text == source -> ProofreadLanding.RELEASE
+                    !wholeField || mark == null || sink.mark()?.field != mark.field -> ProofreadLanding.REFUSE
+                    else -> {
+                        selectedFrom = sink.mark() // the cursor may have moved since
+                        if (sink.selectWholeField() == null) {
+                            ProofreadLanding.REFUSE
+                        } else {
+                            ProofreadLanding.of(
+                                source, outcome.text, readFrom = mark.field, fieldNow = sink.mark()?.field,
+                                selectedNow = sink.wholeSelection(),
+                            )
+                        }
+                    }
+                }
                 when (landing) {
                     ProofreadLanding.WRITE -> {
                         val committed = writeToSink(sink, outcome.text)
                         if (reportOverlayInsertFailure(appContext, committed, outcome.text)) return@launch
                     }
-                    ProofreadLanding.RELEASE -> Unit // see finally
+                    ProofreadLanding.RELEASE -> Unit // nothing is selected any more
                     ProofreadLanding.REFUSE -> {
                         _state.value = proofreadFieldChanged(appContext)
                         return@launch
@@ -4765,7 +4779,7 @@ object DictateController {
             } finally {
                 // On every way out: a selection left standing is what the next key press replaces. After a
                 // write there is none, and this does nothing.
-                mark?.let { sink.release(it, selected) }
+                selectedFrom?.let { sink.release(it, null) }
                 rewordJob = null
             }
         }

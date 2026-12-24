@@ -43,6 +43,12 @@ class ProofreadLandingTest : FunSpec({
         landing(app, "$source.") shouldBe ProofreadLanding.REFUSE
     }
 
+    test("a key pressed while the model answers takes nothing away: nothing is selected then") {
+        val typed = FieldText(source).insert("U")
+        typed.text shouldBe source + "U"
+        landing(app, typed.selectAll().selectedText) shouldBe ProofreadLanding.REFUSE
+    }
+
     test("the keyboard's own field was closed: its text does not go into the app") {
         ProofreadLanding.of(source, corrected, readFrom = "TRANSLATE", fieldNow = app, selectedNow = null) shouldBe
             ProofreadLanding.REFUSE
