@@ -687,7 +687,8 @@ class NlpManager(context: Context) {
         if (words.isEmpty() || !prefs.wordLearningIsOn) return
         val subtype = subtypeManager.activeSubtype
         val isPrivate = keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted() ||
-            editorInstance.activeInfo.inputAttributes.variation in PASSWORD_VARIATIONS
+            editorInstance.activeInfo.inputAttributes.variation in PASSWORD_VARIATIONS ||
+            editorInstance.activeInfo.inputAttributes.flagTextNoSuggestions
         if (isPrivate) return
         scope.launch {
             try {

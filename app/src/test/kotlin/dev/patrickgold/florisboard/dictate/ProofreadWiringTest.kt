@@ -203,7 +203,8 @@ class ProofreadWiringTest {
         assertOrder(
             learn.onOneLine(), "!prefs.wordLearningIsOn) return",
             "keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted() || " +
-                "editorInstance.activeInfo.inputAttributes.variation in PASSWORD_VARIATIONS if (isPrivate) return",
+                "editorInstance.activeInfo.inputAttributes.variation in PASSWORD_VARIATIONS || " +
+                "editorInstance.activeInfo.inputAttributes.flagTextNoSuggestions if (isPrivate) return",
             "scope.launch", "learnTypedWord(",
         )
         assertEquals(
