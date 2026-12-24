@@ -42,6 +42,7 @@ import dev.patrickgold.florisboard.ime.nlp.han.HanShapeBasedLanguageProvider
 import dev.patrickgold.florisboard.ime.nlp.latin.RejectedCorrectionGate
 import dev.patrickgold.florisboard.ime.nlp.latin.RejectedCorrectionTracker
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
+import dev.patrickgold.florisboard.ime.nlp.latin.PersonalTouch
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
 import dev.patrickgold.florisboard.ime.nlp.math.Calculator
 import dev.patrickgold.florisboard.ime.nlp.math.MathSuggestionCandidate
@@ -838,6 +839,20 @@ class NlpManager(context: Context) {
     /** Tells the active provider its cached copy of the personal dictionary is stale. */
     private suspend fun notePersonalVocabularyChanged(subtype: Subtype) {
         (getSuggestionProvider(subtype) as? LearningProvider)?.onPersonalVocabularyChanged()
+    }
+
+    /**
+     * Hands the taps of a word that was left as it stood to the personal touch model, if it was typed
+     * ([LatinLanguageProvider.learnTapPositions]). Nothing of the word is kept, but an incognito session
+     * teaches the keyboard nothing, so it is skipped there all the same.
+     */
+    fun learnTapPositions(word: String, tapPoints: FloatArray?, wasTyped: Boolean) {
+        if (tapPoints == null) return
+        if (!PersonalTouch.mayLearn(wasTyped, isIncognito = keyboardManager.activeState.isIncognitoMode)) return
+        val subtype = subtypeManager.activeSubtype
+        scope.launch {
+            (getSuggestionProvider(subtype) as? LatinLanguageProvider)?.learnTapPositions(subtype, word, tapPoints)
+        }
     }
 
     /** Records that [word] followed [previousWord], for the personal half of next-word prediction. */

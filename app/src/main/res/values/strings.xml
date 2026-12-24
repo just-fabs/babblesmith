@@ -734,6 +734,8 @@
     <string name="enum__auto_correct_strength__balanced__description" comment="Description of the balanced auto-correct strength">Fixes everyday typos, including hitting the key next to the right one. Recommended.</string>
     <string name="enum__auto_correct_strength__aggressive" comment="Option of the auto-correct strength setting">Aggressive</string>
     <string name="enum__auto_correct_strength__aggressive__description" comment="Description of the aggressive auto-correct strength">Also fixes words that are further off — and now and then replaces one you meant.</string>
+    <string name="pref__correction__personal_touch_model__label" comment="Preference title. The keyboard learns where this user's finger lands for each key, relative to the middle of the key, and auto-correct takes that into account.">Learn how I hit the keys</string>
+    <string name="pref__correction__personal_touch_model__summary" comment="Preference summary. Says what is stored (positions, not text), that it stays on the device and that switching off deletes it.">Auto-correct allows for where your finger usually lands on each key. Only positions are stored, on this device; switching off deletes them</string>
     <string name="pref__suggestion__multilingual_typing__label" comment="Preference title">Multilingual typing</string>
     <string name="pref__suggestion__multilingual_typing__summary" comment="Preference summary">Accept words from all your keyboard languages</string>
     <string name="pref__suggestion__next_word_prediction__label" comment="Preference title">Next-word suggestions</string>

@@ -105,6 +105,14 @@ fun TypingScreen() = FlorisScreen {
                 },
             )
             SwitchPreference(
+                prefs.correction.personalTouchModel,
+                modifier = Modifier.settingsSearchAnchor("pref__correction__personal_touch_model__label"),
+                title = stringRes(R.string.pref__correction__personal_touch_model__label),
+                summary = stringRes(R.string.pref__correction__personal_touch_model__summary),
+                // No enabledIf: switching it off is also how what was learned is deleted, and that has to
+                // be possible with autocorrect off.
+            )
+            SwitchPreference(
                 prefs.suggestion.multilingualTyping,
                 modifier = Modifier.settingsSearchAnchor("pref__suggestion__multilingual_typing__label"),
                 title = stringRes(R.string.pref__suggestion__multilingual_typing__label),

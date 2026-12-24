@@ -369,6 +369,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     // Used to enumerate the user's configured keyboard languages for multilingual typing (issue #190).
     // Fully lazy so nothing is touched during construction (cf. issue #193).
     private val subtypeManager by lazy { appContext.subtypeManager().value }
+    private val personalTouch by lazy { appContext.personalTouch.value }
 
     private val ioScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -1094,7 +1095,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         contextScore: (cand: String) -> Double,
     ): CorrectionReaders.TouchReading? {
         val points = TouchTrace.pointsFor(word) ?: return null
-        val layout = KeyProximityInfo.snapshot() ?: return null
+        val layout = tapLayout() ?: return null
         val prefixIndex = prefixIndexFor(subtype) ?: return null
         val reading = CorrectionReaders.byTouch(
             points = points,
@@ -1116,6 +1117,27 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     }
 
     /**
+     * The keys a tap is read against: as drawn, or — with [AppPrefs.Correction.personalTouchModel] — as this
+     * user's taps have shown them to be ([PersonalTouch]). Null while no keyboard has been laid out.
+     */
+    private fun tapLayout(): KeyProximityInfo.Layout? =
+        KeyProximityInfo.snapshot()?.let { personalTouch.layoutFor(it) }
+
+    /**
+     * Counts where the fingers landed for [word], for [PersonalTouch] — if it is a word of the bundled or
+     * downloaded dictionary, typed as it stands. That is what makes the taps evidence: each of them landed
+     * on the key that was meant. A word the user taught the keyboard does not count; it may be a slip that
+     * was typed twice.
+     */
+    suspend fun learnTapPositions(subtype: Subtype, word: String, points: FloatArray) {
+        if (word.length < 2) return
+        val drawn = KeyProximityInfo.snapshot() ?: return
+        val index = lowerIndexFor(subtype)
+        val isKnownWord = index.freq.containsKey(index.fold(word))
+        withContext(Dispatchers.IO) { personalTouch.learn(drawn, word, points, isKnownWord) }
+    }
+
+    /**
      * Longer words a half-typed word with a slip in it probably belongs to (issue #381): from the taps where
      * there are any, and from the typed string always — see [CorrectionReaders.completions].
      */
@@ -1129,7 +1151,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         val prefixIndex = prefixIndexFor(subtype) ?: return emptyList()
         val folded = index.fold(word)
         val points = TouchTrace.pointsFor(word)
-        val layout = KeyProximityInfo.snapshot()
+        val layout = tapLayout()
         val byTouch = if (points != null && layout != null) {
             CorrectionReaders.completionsByTouch(points, word, folded, prefixIndex, layout, maxCount, contextScore)
         } else {
@@ -2203,7 +2225,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         index: LowerIndex,
         points: FloatArray,
     ): Pair<String, Float>? {
-        val layout = KeyProximityInfo.snapshot() ?: return null
+        val layout = tapLayout() ?: return null
         val prefixIndex = prefixIndexFor(subtype) ?: return null
         val beam = TouchBeamDecoder.decode(points, word, prefixIndex, layout, CorrectionReaders.BEAM_CANDIDATES)
         var best: TouchBeamDecoder.Candidate? = null

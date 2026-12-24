@@ -856,11 +856,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         }
         val wasTyped = TouchTrace.wasFullyTyped(word)
         val textBefore = content.textBeforeSelection.removeSuffix(word)
+        val tapPoints = TouchTrace.pointsFor(word)
         nlpManager.learnFinishedWord(
             word = word,
             origin = if (wasTyped) WordOrigin.TYPED else WordOrigin.OTHER,
-            tapPoints = TouchTrace.pointsFor(word),
+            tapPoints = tapPoints,
         )
+        nlpManager.learnTapPositions(word, tapPoints, wasTyped)
         if (wasTyped) {
             lastTypedWord
                 ?.takeIf { textBefore.trimEnd().endsWith(it, ignoreCase = true) }

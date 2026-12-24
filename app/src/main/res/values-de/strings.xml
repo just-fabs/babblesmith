@@ -1887,6 +1887,8 @@
     <string name="enum__auto_correct_strength__balanced__description">Korrigiert alltägliche Tippfehler, auch den Griff zur Nachbartaste. Empfohlen.</string>
     <string name="enum__auto_correct_strength__aggressive">Aggressiv</string>
     <string name="enum__auto_correct_strength__aggressive__description">Korrigiert auch weiter entfernte Wörter — und ersetzt hin und wieder eines, das du so wolltest.</string>
+    <string name="pref__correction__personal_touch_model__label">Lernen, wie ich die Tasten treffe</string>
+    <string name="pref__correction__personal_touch_model__summary">Die Autokorrektur berücksichtigt, wo dein Finger auf jeder Taste gewöhnlich landet. Gespeichert werden nur Positionen, auf diesem Gerät; Ausschalten löscht sie</string>
     <string name="pref__suggestion__multilingual_typing__label">Mehrsprachiges Tippen</string>
     <string name="pref__suggestion__multilingual_typing__summary">Wörter aus allen deinen Tastatursprachen akzeptieren</string>
     <string name="pref__suggestion__next_word_prediction__label">Wortvorschläge</string>
