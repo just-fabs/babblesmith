@@ -71,12 +71,11 @@ import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.WordOrigin
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.latin.DictFold
-import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptRework
+import dev.patrickgold.florisboard.ime.nlp.latin.RejectedCorrectionRework
 import dev.patrickgold.florisboard.ime.nlp.latin.EndOfWordPlan
 import dev.patrickgold.florisboard.ime.nlp.latin.TouchTrace
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
 import dev.patrickgold.florisboard.ime.nlp.math.MathSuggestionCandidate
-import dev.patrickgold.florisboard.ime.smartbar.DictionaryPromptDisplay
 import dev.patrickgold.florisboard.ime.popup.PopupMappingComponent
 import dev.patrickgold.florisboard.ime.text.composing.Composer
 import dev.patrickgold.florisboard.ime.text.gestures.SwipeAction
@@ -681,7 +680,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         val pick = decideAcceptFirstSuggestion(
             AcceptInput(
                 candidates = published.candidates,
-                typedWord = DictionaryPromptRework.trailingWord(before),
+                typedWord = RejectedCorrectionRework.trailingWord(before),
                 selectionActive = field?.second?.selection != null ||
                     (field == null && editorInstance.activeContent.selection.isSelectionMode),
                 gliding = editorInstance.massSelection.isActive,
@@ -690,8 +689,6 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                     smartbarEnabled = prefs.smartbar.enabled.get(),
                     layout = prefs.smartbar.layout.get(),
                     sharedActionsExpanded = prefs.smartbar.sharedActionsExpanded.get(),
-                    dictionaryQuestionOpen = nlpManager.dictionaryPrompt.value != null,
-                    dictionaryConfirmationOpen = nlpManager.dictionaryConfirmation.value != null,
                     dictating = DictateController.state.value !is DictateController.UiState.Idle,
                     inlineAutofillShown = AndroidVersion.ATLEAST_API30_R &&
                         NlpInlineAutofill.suggestions.value.isNotEmpty(),
@@ -784,7 +781,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             null
         }
         lastWordCorrection = pendingAutoCorrection
-        // Remembered for the "add to dictionary?" question (E8): typing [replaced] again is a rejection.
+        // Remembered (E8): typing [replaced] again is a rejection, and the word is then left as typed.
         pendingAutoCorrection?.let { nlpManager.noteSilentCorrection(it.replaced, it.inserted) }
     }
 
@@ -820,9 +817,9 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // was taken back is written past it), so the composing text may be a mix of old and new. The word
         // is then read from the app itself; nothing below writes the stale text back into the field,
         // because a reworked word is never corrected.
-        // E8, trigger B and E8b (the first word after deleting into the word of a question): what is left as
-        // typed, and what the question follows, is decided in DictionaryPromptFlow.
-        val end = nlpManager.dictionaryPromptFlow.onWordEnd(composing) { textBeforeCursorFresh() }
+        // E8, trigger B and E8b (the first word after deleting into a restored or kept word): what is left
+        // as typed is decided in RejectedCorrectionFlow.
+        val end = nlpManager.rejectedCorrectionFlow.onWordEnd(composing) { textBeforeCursorFresh() }
         val typed = end.typed
         val keepAsTyped = end.keepAsTyped
         val candidate = if (keepAsTyped) null else nlpManager.getAutoCommitCandidate(typed)
@@ -832,11 +829,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             lastTypedWord = null
         } else {
             lastWordCorrection = null
-            // Also for a word that is kept and asked about: it is one more ordinary sighting, not the
+            // Also for a word that is kept as typed: it is one more ordinary sighting, not the
             // trusted path that the take-back of a correction (undoAutoCorrection) uses.
             if (plan.learnNormally) offerFinishedWordForLearning()
-            if (plan.askQuestion) {
-                nlpManager.dictionaryPromptFlow.afterKeptWord(end)
+            if (plan.rememberKept) {
+                nlpManager.rejectedCorrectionFlow.afterKeptWord(end)
             }
         }
         TouchTrace.reset() // word boundary (issue #242)
@@ -890,7 +887,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         lastWordCorrection = null
         // A suggestion the user tapped ends the editing of the word (R7-S1); the automatic correction
         // is part of typing, not a decision.
-        if (byUser) nlpManager.endReworkingDictionaryPromptWord()
+        if (byUser) nlpManager.endReworkingWord()
         scope.launch {
             candidate.sourceProvider?.notifySuggestionAccepted(subtypeManager.activeSubtype, candidate)
         }
@@ -950,7 +947,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         lastWordCorrection = null
         // A glide produces a whole word at once, so there are no per-character taps to reason about (#242).
         TouchTrace.reset()
-        nlpManager.expireDictionaryPrompt() // a glided word finishes a word; the standing question lapses
+        nlpManager.endReworkingWord() // a glided word finishes a word; nothing is being edited any more (E8b)
         val text = fixCase(word)
         // A glide never passes through onInputKeyDown, so the emoji/GIF search interception there never
         // sees it — swiping a word while searching used to drop it into the app's text field instead of
@@ -1235,7 +1232,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 weight = WordLearningGate.REJECTION_WEIGHT,
                 trustedByUser = true,
             )
-            // E8, trigger A: offer to keep the restored spelling in the personal dictionary.
+            // E8, trigger A: remember the restored word, so editing it takes the count above back.
             // Not for a pure case change (standalone "i" → "I"): that is no spelling worth keeping.
             if (!correction.replaced.equals(correction.inserted, ignoreCase = true)) {
                 nlpManager.onCorrectionUndone(restored, learn)
@@ -1293,11 +1290,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // And straight after an auto-correction it puts the typed word back (issue #295), which is the
         // fastest way out of a correction you did not want. A second one then deletes normally.
         if (undoAutoCorrection()) return
-        // E8b: deleting into the word of a question (or of a correction just taken back) withdraws the
-        // question; the word that comes out of the editing is the one to ask about. Not for a selection:
-        // that deletes the selection. The text is read from the app (R7-M3) and only when there is
-        // something to watch, because that is a round trip to the app.
-        nlpManager.dictionaryPromptFlow.onBackspace(
+        // E8b: deleting into a word that was just restored or kept as typed takes back the count written
+        // for it; the word that comes out of the editing is left as typed. Not for a selection: that
+        // deletes the selection. The text is read from the app (R7-M3) and only when there is something
+        // to watch, because that is a round trip to the app.
+        nlpManager.rejectedCorrectionFlow.onBackspace(
             selectionMode = editorInstance.activeContent.selection.isSelectionMode,
             ownFieldActive = activeInternalField() != null,
             textBeforeCursor = { textBeforeCursorFresh() },
@@ -1352,7 +1349,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // #283). A shortcut somebody invented is not a word they typed.
         if (pendingSnippetTrigger() == null) offerFinishedWordForLearning()
         TouchTrace.reset() // word boundary (issue #242)
-        nlpManager.expireDictionaryPrompt() // Enter ends the line the question was about
+        nlpManager.endReworkingWord() // Enter ends the editing of a restored or kept word (E8b)
         val info = editorInstance.activeInfo
         val isShiftPressed = inputEventDispatcher.isPressed(KeyCode.SHIFT)
         if (editorInstance.tryPerformEnterCommitRaw()) {
@@ -1389,7 +1386,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     private fun handleEnterKeyPress() {
         if (pendingSnippetTrigger() == null) offerFinishedWordForLearning()
         TouchTrace.reset() // word boundary (issue #242)
-        nlpManager.expireDictionaryPrompt()
+        nlpManager.endReworkingWord()
         editorInstance.performEnterKeyPress()
     }
 
@@ -1956,7 +1953,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // A cursor jump the keyboard did not cause (a tap, a drag in the app) ends the editing of a word
         // (R7-S1). Own edits are told by time: every key the keyboard handles opens a short window.
         if ((oldStart != newStart || oldEnd != newEnd) && SystemClock.uptimeMillis() > ownKeyEditUntil) {
-            nlpManager.endReworkingDictionaryPromptWord()
+            nlpManager.endReworkingWord()
         }
         if (translateQuery.value != null) {
             translateBar.onSelectionChanged(oldStart, oldEnd, newStart, newEnd)
@@ -2114,8 +2111,6 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     override fun onInputKeyDown(data: KeyData) {
         val windowController = FlorisImeService.windowControllerOrNull()
         windowController?.editor?.disableIfNoGestureInProgress()
-        // E8: the "Added to dictionary" line ends with the next key pressed, not only after its timer.
-        if (DictionaryPromptDisplay.keyEndsConfirmation(data.code)) nlpManager.clearDictionaryConfirmation()
         when (data.code) {
             KeyCode.ARROW_DOWN,
             KeyCode.ARROW_LEFT,

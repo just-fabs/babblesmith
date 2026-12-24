@@ -282,11 +282,6 @@
     <string name="snygg__rule_element__smartbar_candidate_clip">Smartbar Kandidatenclip</string>
     <string name="snygg__rule_element__smartbar_candidate_clip_dismiss">Verwerfen-Schaltfläche des Smartbar-Zwischenablage-Vorschlags</string>
     <string name="snygg__rule_element__smartbar_candidate_spacer">Smartbar Kandidaten-Abstandshalter</string>
-    <string name="snygg__rule_element__smartbar_ask_add_word">Smartbar Wörterbuch-Abfrage: Wort</string>
-    <string name="snygg__rule_element__smartbar_ask_add_question">Smartbar Wörterbuch-Abfrage: Frage</string>
-    <string name="snygg__rule_element__smartbar_ask_add_yes">Smartbar Wörterbuch-Abfrage: Schaltfläche „Hinzufügen“</string>
-    <string name="snygg__rule_element__smartbar_ask_add_no">Smartbar Wörterbuch-Abfrage: Schaltfläche „Nein“</string>
-    <string name="snygg__rule_element__smartbar_ask_add_check">Smartbar Wörterbuch-Abfrage: Häkchen</string>
     <string name="snygg__rule_selector__pressed">Gedrückt</string>
     <string name="snygg__rule_selector__focus">Fokussiert</string>
     <string name="snygg__rule_selector__hover">Schweben</string>
@@ -482,9 +477,6 @@
     <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">Hinzufügen, ansehen und bearbeiten von Einträgen für das interne Benutzerwörterbuch</string>
     <string name="pref__dictionary__learn_typed_words__label" comment="Preference title for automatic word learning">Wörter beim Tippen lernen</string>
     <string name="pref__dictionary__learn_typed_words__summary" comment="Preference summary for automatic word learning">Merkt sich Namen und Fachbegriffe, die kein Wörterbuch kennt. Bleibt auf dem Gerät.</string>
-    <string name="pref__dictionary__ask_after_undo__label" comment="Preference title: ask to add the word after an autocorrection was undone">Nach zurückgenommener Korrektur fragen</string>
-    <string name="pref__dictionary__ask_after_undo__summary" comment="Preference summary for the add-to-dictionary question">Nimmst du eine Autokorrektur zurück, fragt die Leiste, ob das Wort ins Wörterbuch soll.</string>
-    <string name="pref__dictionary__ask_after_undo__summary_disabled" comment="Preference summary while the internal user dictionary is off">Braucht das interne Benutzerwörterbuch.</string>
     <string name="pref__dictionary__manage_learned_words__label" comment="Preference title">Gelernte Wörter</string>
     <string name="pref__dictionary__manage_learned_words__summary" comment="Preference summary">Ansehen, was die Tastatur aufgeschnappt hat, und löschen, was sie vergessen soll</string>
 
@@ -1903,15 +1895,6 @@
     <string name="pref__suggestion__ignore_app_suggestion_block__summary">Trotzdem anzeigen, außer in Passwortfeldern</string>
     <string name="suggestion__added_to_dictionary">\"{word}\" zum Wörterbuch hinzugefügt</string>
     <string name="suggestion__already_in_dictionary">\"{word}\" ist bereits im Wörterbuch</string>
-    <string name="suggestion__ask_add__word">„{word}“</string>
-    <string name="suggestion__ask_add__question">Ins Wörterbuch?</string>
-    <string name="suggestion__ask_add__add">Hinzufügen</string>
-    <string name="suggestion__ask_add__no">Nein</string>
-    <string name="suggestion__ask_add__added">Im Wörterbuch: {word}</string>
-    <string name="suggestion__ask_add__a11y_prompt">„{word}“ ins Wörterbuch aufnehmen?</string>
-    <string name="suggestion__ask_add__a11y_add">„{word}“ hinzufügen</string>
-    <string name="suggestion__ask_add__a11y_no">Nicht hinzufügen</string>
-    <string name="suggestion__ask_add__a11y_added">„{word}“ steht jetzt im Wörterbuch</string>
     <string name="dictate__legacy_record">Aufnehmen</string>
     <string name="dictate__legacy_stop">Stopp</string>
     <string name="dictate__legacy_switch_keyboard">Tastatur wechseln</string>

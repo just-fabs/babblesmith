@@ -39,8 +39,8 @@ import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionProvider
 import dev.patrickgold.florisboard.ime.media.emoji.EmojiSuggestionType
 import dev.patrickgold.florisboard.ime.media.emoji.emojiQuerySource
 import dev.patrickgold.florisboard.ime.nlp.han.HanShapeBasedLanguageProvider
-import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptGate
-import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptTracker
+import dev.patrickgold.florisboard.ime.nlp.latin.RejectedCorrectionGate
+import dev.patrickgold.florisboard.ime.nlp.latin.RejectedCorrectionTracker
 import dev.patrickgold.florisboard.ime.nlp.latin.LatinLanguageProvider
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
 import dev.patrickgold.florisboard.ime.nlp.math.Calculator
@@ -50,8 +50,8 @@ import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.lib.util.NetworkUtils
 import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.florisboard.lib.devtools.flogError
-import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptFlow
-import dev.patrickgold.florisboard.ime.nlp.latin.DictionaryPromptRework
+import dev.patrickgold.florisboard.ime.nlp.latin.RejectedCorrectionFlow
+import dev.patrickgold.florisboard.ime.nlp.latin.RejectedCorrectionRework
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -125,7 +125,7 @@ internal fun <T> chooseStripCandidates(
     else -> emptyList()
 }
 
-/** Field variations that carry a secret; the dictionary question never runs in them (E8). */
+/** Field variations that carry a secret; no typed word is remembered in them (E8). */
 private val PASSWORD_VARIATIONS = setOf(
     InputAttributes.Variation.PASSWORD,
     InputAttributes.Variation.VISIBLE_PASSWORD,
@@ -554,24 +554,15 @@ class NlpManager(context: Context) {
         }.getOrDefault(AddToDictionaryResult.UNAVAILABLE)
     }
 
-    // ── "Add to dictionary?" after a rejected silent correction (E8) ─────────────────────────────
+    // ── After a rejected silent correction (E8) ──────────────────────────────────────────────────
 
-    /** The standing question: put [word] into the personal dictionary of [subtype]'s language? */
-    data class DictionaryPrompt(val word: String, val subtype: Subtype)
-
-    private val dictionaryPromptTracker = DictionaryPromptTracker()
-    private val _dictionaryPrompt = MutableStateFlow<DictionaryPrompt?>(null)
-
-    /** Null when nothing is being asked. The strip shows a question while this is non-null. */
-    val dictionaryPrompt = _dictionaryPrompt.asStateFlow()
+    private val rejectedCorrectionTracker = RejectedCorrectionTracker()
 
     /**
-     * What may happen right now: remembering corrections and leaving a retyped word alone needs only
-     * "not incognito, a field that wants suggestions, a personal dictionary"; the question itself also
-     * needs the switch (see [DictionaryPromptGate]).
+     * What may happen right now: remembering corrections and leaving a retyped word alone needs
+     * "not incognito, a field that wants suggestions, a personal dictionary" (see [RejectedCorrectionGate]).
      */
-    private fun dictionaryPromptGate(): DictionaryPromptGate = DictionaryPromptGate.of(
-        askSwitchOn = prefs.suggestion.askDictionaryAfterRejectedCorrection.get(),
+    private fun rejectedCorrectionGate(): RejectedCorrectionGate = RejectedCorrectionGate.of(
         incognito = keyboardManager.activeState.isIncognitoMode,
         suggestionsWanted = wordSuggestionsWanted(),
         userDictionaryAvailable = DictionaryManager.default().florisUserDictionaryDao() != null,
@@ -581,26 +572,19 @@ class NlpManager(context: Context) {
 
     /** A silent auto-correction was applied; remembered so typing the replaced word again is noticed. */
     fun noteSilentCorrection(replaced: String, inserted: String) {
-        if (!dictionaryPromptGate().keepAsTyped || !WordLearningGate.isLearnableForm(replaced)) return
-        dictionaryPromptTracker.onSilentCorrection(replaced, inserted)
+        if (!rejectedCorrectionGate().keepAsTyped || !WordLearningGate.isLearnableForm(replaced)) return
+        rejectedCorrectionTracker.onSilentCorrection(replaced, inserted)
     }
 
     /**
      * The E8b steps in the order the keyboard takes them (R8-S1): trigger A and B, backspace into the word,
-     * end of a word. [KeyboardManager] only calls this; see [DictionaryPromptFlow].
+     * end of a word. [KeyboardManager] only calls this; see [RejectedCorrectionFlow].
      */
-    val dictionaryPromptFlow = DictionaryPromptFlow(
-        tracker = dictionaryPromptTracker,
-        gate = ::dictionaryPromptGate,
-        effects = object : DictionaryPromptFlow.Effects {
-            override fun openQuestion(word: String, checkAllDictionaries: Boolean) =
-                openDictionaryPrompt(word, checkAllDictionaries)
-
-            override fun hideQuestion() {
-                _dictionaryPrompt.value = null
-            }
-
-            override fun withdrawCount(reworking: DictionaryPromptTracker.Reworking) =
+    val rejectedCorrectionFlow = RejectedCorrectionFlow(
+        tracker = rejectedCorrectionTracker,
+        gate = ::rejectedCorrectionGate,
+        effects = object : RejectedCorrectionFlow.Effects {
+            override fun withdrawCount(reworking: RejectedCorrectionTracker.Reworking) =
                 withdrawRestoredCount(reworking)
         },
     )
@@ -611,107 +595,20 @@ class NlpManager(context: Context) {
      */
     fun onCorrectionUndone(replaced: String, learn: Deferred<LearnTrace?>? = null) {
         val token = learn?.let { RestoredCount(replaced.trim(), it) }
-        dictionaryPromptFlow.onCorrectionUndone(replaced, token)
+        rejectedCorrectionFlow.onCorrectionUndone(replaced, token)
     }
 
     /** What trigger A counted for [word], handed to the tracker and back with the editing of the word. */
     class RestoredCount(val word: String, val job: Deferred<LearnTrace?>)
 
-    /** Whatever else ends the editing of that word: a tapped suggestion, a dictation, a cursor jump. */
-    fun endReworkingDictionaryPromptWord() = dictionaryPromptTracker.endReworking()
-
-    /** A word was finished some way that is not typing (glide, Enter): a standing question lapses. */
-    fun expireDictionaryPrompt() {
-        synchronized(dictionaryPromptTracker) {
-            dictionaryPromptTracker.close()
-            _dictionaryPrompt.value = null
-        }
-    }
-
-    /** New field, new typing language or keyboard closed: drop the question and the remembered corrections. */
-    fun resetDictionaryPrompt() {
-        synchronized(dictionaryPromptTracker) {
-            dictionaryPromptTracker.reset()
-            _dictionaryPrompt.value = null
-            _dictionaryConfirmation.value = null
-        }
-    }
-
-    private fun openDictionaryPrompt(word: String, checkAllDictionaries: Boolean = false) {
-        if (!WordLearningGate.isLearnableForm(word)) {
-            dictionaryPromptTracker.closeQuestion()
-            _dictionaryPrompt.value = null
-            return
-        }
-        val subtype = subtypeManager.activeSubtype
-        val generation = dictionaryPromptTracker.resetGeneration
-        scope.launch {
-            val dao = DictionaryManager.default().florisUserDictionaryDao()
-            val known = dao == null || runCatching {
-                dao.queryExactFuzzyLocale(word, subtype.primaryLocale).isNotEmpty()
-            }.getOrDefault(true) || (checkAllDictionaries && runCatching {
-                spell(subtype, word, emptyList(), emptyList(), 0).isValidWord
-            }.getOrDefault(false))
-            // The question may have been answered, expired or reset while the lookup ran.
-            // Check and set under the tracker's lock, so a reset (new field, new language) cannot slip in
-            // between and leave a question from the old field on screen.
-            synchronized(dictionaryPromptTracker) {
-                if (!dictionaryPromptTracker.isCurrent(word, generation)) return@launch
-                if (known) {
-                    // A newer question replaces the one on screen, so it must not linger when the
-                    // newer word turns out to be known already. Only the question goes: the word may
-                    // still be taken back (R7-S2).
-                    dictionaryPromptTracker.closeQuestion()
-                    _dictionaryPrompt.value = null
-                    return@launch
-                }
-                _dictionaryPrompt.value = DictionaryPrompt(word, subtype)
-            }
-        }
-    }
-
     /**
-     * "Add": puts the word into the personal dictionary, as a long press on a suggestion does, marks a
-     * learned row for it as promoted, and closes the question.
+     * Whatever else ends the editing of that word: a tapped suggestion, a dictation, a cursor jump, or a
+     * word finished some way that is not typing (glide, Enter).
      */
-    fun acceptDictionaryPrompt(): AddToDictionaryResult {
-        val prompt = _dictionaryPrompt.value ?: return AddToDictionaryResult.UNAVAILABLE
-        dictionaryPromptTracker.close()
-        _dictionaryPrompt.value = null
-        val result = addWordToUserDictionary(prompt.subtype, prompt.word)
-        _dictionaryConfirmation.value = when (result) {
-            AddToDictionaryResult.ADDED -> DictionaryConfirmation(prompt.word, alreadyKnown = false)
-            AddToDictionaryResult.ALREADY_PRESENT -> DictionaryConfirmation(prompt.word, alreadyKnown = true)
-            AddToDictionaryResult.UNAVAILABLE -> null
-        }
-        if (result != AddToDictionaryResult.UNAVAILABLE) {
-            scope.launch {
-                (getSuggestionProvider(prompt.subtype) as? LearningProvider)
-                    ?.markLearnedWordPromoted(prompt.subtype, prompt.word)
-            }
-        }
-        return result
-    }
+    fun endReworkingWord() = rejectedCorrectionTracker.endReworking()
 
-    /** The line shown for a moment after "Add". [alreadyKnown] when the word was in the dictionary already. */
-    data class DictionaryConfirmation(val word: String, val alreadyKnown: Boolean)
-
-    private val _dictionaryConfirmation = MutableStateFlow<DictionaryConfirmation?>(null)
-
-    /** Held here, not in the strip, so a field change or a key press can end it at once. */
-    val dictionaryConfirmation = _dictionaryConfirmation.asStateFlow()
-
-    /** Ends the confirmation (timer ran out, next key, new field, keyboard closed). */
-    fun clearDictionaryConfirmation() {
-        _dictionaryConfirmation.value = null
-    }
-
-    /** "No": closes the question; the word is not asked about again until the keyboard process restarts. */
-    fun declineDictionaryPrompt() {
-        val word = _dictionaryPrompt.value?.word ?: dictionaryPromptTracker.openWord ?: return
-        dictionaryPromptTracker.decline(word)
-        _dictionaryPrompt.value = null
-    }
+    /** New field, new typing language or keyboard closed: drop the remembered corrections. */
+    fun resetRejectedCorrections() = rejectedCorrectionTracker.reset()
 
     /**
      * Offers a finished word to the active provider for learning, and carries out the promotion when it
@@ -828,9 +725,9 @@ class NlpManager(context: Context) {
      * would otherwise race. Does nothing when [learn] wrote nothing (incognito, password field, learning
      * off, word refused by the gate) or is for another word, and writes nothing in a private session.
      */
-    fun withdrawRestoredCount(reworking: DictionaryPromptTracker.Reworking) {
+    fun withdrawRestoredCount(reworking: RejectedCorrectionTracker.Reworking) {
         val restored = reworking.token as? RestoredCount
-        if (!DictionaryPromptRework.withdrawsCount(reworking, restored?.word)) return
+        if (!RejectedCorrectionRework.withdrawsCount(reworking, restored?.word)) return
         val learn = restored?.job ?: return
         val word = reworking.word
         if (keyboardManager.activeState.isIncognitoMode || !wordSuggestionsWanted()) return
@@ -1288,7 +1185,7 @@ class NlpManager(context: Context) {
             assembleCandidates()
         }
         subtypeManager.activeSubtypeFlow.collectLatestIn(scope) { subtype ->
-            resetDictionaryPrompt() // E8: remembered corrections and a question belong to one language
+            resetRejectedCorrections() // E8: remembered corrections belong to one language
             preload(subtype)
         }
     }

@@ -16,18 +16,18 @@ import kotlin.test.assertEquals
 class EndOfWordPlanTest {
     @Test
     fun correctionPlanCorrectsAndDoesNotLearn() {
-        assertEquals(EndOfWordPlan(correct = true, learnNormally = false, askQuestion = false), EndOfWordPlan.of(false, true))
+        assertEquals(EndOfWordPlan(correct = true, learnNormally = false, rememberKept = false), EndOfWordPlan.of(false, true))
     }
 
     @Test
-    fun plainWordLearnsNormallyWithoutQuestion() {
-        assertEquals(EndOfWordPlan(correct = false, learnNormally = true, askQuestion = false), EndOfWordPlan.of(false, false))
+    fun plainWordLearnsNormallyAndIsNotRemembered() {
+        assertEquals(EndOfWordPlan(correct = false, learnNormally = true, rememberKept = false), EndOfWordPlan.of(false, false))
     }
 
     @Test
     fun correctionPlusRetypingTakesTheNormalLearningPathNotTheTrustedOne() {
-        // Kept word: never corrected (even if the corrector still has a replacement), ordinary learning, question.
+        // Kept word: never corrected (even if the corrector still has a replacement), ordinary learning, remembered.
         val plan = EndOfWordPlan.of(keepAsTyped = true, hasCorrection = true)
-        assertEquals(EndOfWordPlan(correct = false, learnNormally = true, askQuestion = true), plan)
+        assertEquals(EndOfWordPlan(correct = false, learnNormally = true, rememberKept = true), plan)
     }
 }
