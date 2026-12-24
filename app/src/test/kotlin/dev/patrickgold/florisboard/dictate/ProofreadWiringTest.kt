@@ -148,6 +148,25 @@ class ProofreadWiringTest {
         }
     }
 
+    /** A tap on a line of the list takes back that correction, the button all of them; never the other way round. */
+    @Test
+    fun oneCorrectionIsTakenBackAloneAndAllOnlyByTheButton() {
+        assertOrder(
+            body("takeBackCorrection"),
+            "val next = if (correction == null) review.withoutAll() else review.without(correction)",
+            "writeToSink(sink, next.text)",
+        )
+        val ui = read("dictate/ui/DictateSmartbarUi.kt")
+        assertOrder(
+            ui.onOneLine(),
+            "ProofreadReviewPopup( corrections = review, onTakeBack = { DictateController.takeBackCorrection(context, it) },",
+            "DictateController.ErrorAction.UNDO_PROOFREAD -> {",
+            "onClick = { DictateController.takeBackCorrection(context, null) },",
+            "private fun ProofreadReviewPopup(", "for (correction in corrections) {", ".clickable { onTakeBack(correction) }",
+        )
+        assertEquals(2, ui.split("takeBackCorrection(").size - 1, "one call for a line, one for the button")
+    }
+
     @Test
     fun aTakeBackKnowsTheFieldTheCorrectionsWereWrittenInto() {
         assertOrder(body("proofread"), "val mark = sink.mark()", "ProofreadSession(review, outputTarget, mark.field)")
