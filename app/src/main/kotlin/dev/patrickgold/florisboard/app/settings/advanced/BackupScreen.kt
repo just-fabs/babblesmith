@@ -219,9 +219,10 @@ private class CredentialWriter(
     private val accounts: ProviderAccounts,
     private val proxyPassword: String,
     private val klipyApiKey: String,
+    private val giphyApiKey: String,
 ) : DataStoreWriter {
     override suspend fun write(content: String) =
-        delegate.write(BackupRedaction.withSecrets(content, accounts, proxyPassword, klipyApiKey))
+        delegate.write(BackupRedaction.withSecrets(content, accounts, proxyPassword, klipyApiKey, giphyApiKey))
 }
 
 @Composable
@@ -285,6 +286,7 @@ fun BackupScreen() = FlorisScreen {
                     prefsModel.dictate.providerAccounts.get(),
                     prefsModel.dictate.proxyPassword.get(),
                     prefsModel.gif.klipyApiKey.get(),
+                    prefsModel.gif.giphyApiKey.get(),
                 )
             } else {
                 RedactingWriter(fileBasedStorage)

@@ -34,15 +34,17 @@ class BackupCredentialsTest {
         "s;${BackupRedaction.ACCOUNTS_KEY};${BackupRedaction.encodeValue(keyring)}\n" +
             "s;dictate__proxy_password;${BackupRedaction.encodeValue("")}\n" +
             "s;gif__klipy_api_key;${BackupRedaction.encodeValue("")}\n" +
+            "s;gif__giphy_api_key;${BackupRedaction.encodeValue("")}\n" +
             "b;dictate__other;true\n"
     }
 
     @Test
     fun `with credentials chosen, the keys are in the export`() {
-        val out = BackupRedaction.withSecrets(document, local, "pw-GEHEIM", "klipy-GEHEIM")
+        val out = BackupRedaction.withSecrets(document, local, "pw-GEHEIM", "klipy-GEHEIM", "giphy-GEHEIM")
         assertEquals("sk-GEHEIM", BackupRedaction.accountsFrom(out)!!["openai"]!!.apiKey)
         assertTrue(out.contains(BackupRedaction.encodeValue("pw-GEHEIM")))
         assertTrue(out.contains(BackupRedaction.encodeValue("klipy-GEHEIM")))
+        assertTrue(out.contains(BackupRedaction.encodeValue("giphy-GEHEIM")))
         assertTrue(out.contains("b;dictate__other;true"))
     }
 

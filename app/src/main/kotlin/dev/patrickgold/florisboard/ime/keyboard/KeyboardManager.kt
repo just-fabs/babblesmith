@@ -172,7 +172,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      */
     val emojiSearchQuery = MutableStateFlow<String?>(null)
 
-    // GIF search (KLIPY). [gifSearchQuery] is non-null while the user is TYPING a query (keyboard shown,
+    // GIF search. [gifSearchQuery] is non-null while the user is TYPING a query (keyboard shown,
     // keystrokes folded into it instead of the editor; a search bar shows above the keyboard). Pressing
     // Enter submits: [gifSearchQuery] clears and [gifSearchSubmit] holds the committed query, which makes
     // the full-panel GifPanel show a large results grid. [gifSearchSubmit] null = the panel's home view.
@@ -741,6 +741,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             SwipeAction.SWITCH_TO_CLIPBOARD_CONTEXT -> TextKeyData.IME_UI_MODE_CLIPBOARD
             SwipeAction.SWITCH_TO_EDITING_CONTEXT -> TextKeyData.IME_UI_MODE_EDITING
             SwipeAction.SWITCH_TO_MEDIA_CONTEXT -> TextKeyData.IME_UI_MODE_MEDIA
+            SwipeAction.SWITCH_TO_GIF_CONTEXT -> TextKeyData.IME_UI_MODE_GIF
             SwipeAction.SWITCH_TO_PREV_SUBTYPE -> TextKeyData.IME_PREV_SUBTYPE
             SwipeAction.SWITCH_TO_NEXT_SUBTYPE -> TextKeyData.IME_NEXT_SUBTYPE
             SwipeAction.SWITCH_TO_PREV_KEYBOARD -> TextKeyData.SYSTEM_PREV_INPUT_METHOD
@@ -2206,7 +2207,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                 closeInternalFields()
                 activeState.imeUiMode = ImeUiMode.CLIPBOARD
             }
-            // Opens the KLIPY GIF search panel (its own ImeUiMode, like the media/history panels); resets
+            // Opens the GIF search panel (its own ImeUiMode, like the media/history panels); resets
             // any previous search so it opens on the home view (recent GIFs + trending).
             KeyCode.IME_UI_MODE_GIF -> {
                 closeInternalFields()

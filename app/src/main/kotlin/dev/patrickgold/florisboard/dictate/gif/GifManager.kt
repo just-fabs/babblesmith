@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,13 +34,20 @@ import okhttp3.Request
 object GifManager {
     private val prefs by FlorisPreferenceStore
 
-    /** The active provider. Reads the API key / customer id lazily on each call, so it stays valid
-     *  even after the user changes their key in settings. */
-    val provider: GifProvider = KlipyGifProvider(
-        apiKeyProvider = { prefs.gif.klipyApiKey.get() },
-        customerIdProvider = { prefs.gif.customerId.get() },
-        contentFilterProvider = { prefs.gif.contentFilter.get() },
-    )
+    /** One provider per service. They read key and settings on each call, so changes apply at once. */
+    private val providers: Map<GifSource, GifProvider> = listOf(
+        KlipyGifProvider(
+            apiKeyProvider = { prefs.gif.klipyApiKey.get() },
+            customerIdProvider = { prefs.gif.customerId.get() },
+            contentFilterProvider = { prefs.gif.contentFilter.get() },
+        ),
+        GiphyGifProvider(
+            apiKeyProvider = { prefs.gif.giphyApiKey.get() },
+            contentFilterProvider = { prefs.gif.contentFilter.get() },
+        ),
+    ).associateBy { it.source }
+
+    fun provider(source: GifSource): GifProvider = providers.getValue(source)
 
     private val downloadClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -65,8 +73,8 @@ object GifManager {
             val dir = File(context.cacheDir, "gif-media").apply { mkdirs() }
             val safeName = item.id.filter { it.isLetterOrDigit() || it == '-' || it == '_' }
                 .take(64).ifBlank { "gif" }
-            val file = File(dir, "$safeName.gif")
-            if (file.exists() && file.length() > 0L) return@withContext file
+            val file = File(dir, "${item.source.name.lowercase()}-$safeName.gif")
+            if (item.source.keepsRecents && file.exists() && file.length() > 0L) return@withContext file
             val request = Request.Builder().url(item.fullGifUrl).build()
             downloadClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@withContext null
@@ -92,8 +100,10 @@ object GifManager {
             editorInstance.commitMedia(file, MIME_GIF, item.title?.ifBlank { "GIF" } ?: "GIF")
         }
         if (result != EditorInstance.MediaCommitResult.FAILED) {
-            GifHistoryHelper.addInsertedGif(prefs, PrivateSession.isActive(context), item)
-            provider.registerShare(item.id)
+            if (item.source.keepsRecents) {
+                GifHistoryHelper.addInsertedGif(prefs, PrivateSession.isActive(context), item)
+            }
+            provider(item.source).registerShare(item.id)
         }
         return result
     }

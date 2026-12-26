@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,6 +31,8 @@ data class GifItem(
     /** Intrinsic size of the preview, used to lay the grid out with the correct aspect ratio. */
     val width: Int,
     val height: Int,
+    /** Where it came from. Defaults to the only service there was when older histories were written. */
+    val source: GifSource = GifSource.KLIPY,
 )
 
 /** One page of GIF results plus whether another page can be requested. */
@@ -60,11 +63,16 @@ fun appendUnseenGifs(current: List<GifItem>, incoming: List<GifItem>): List<GifI
     return current + incoming.filter { seen.add(it.id) }
 }
 
+/** The service has had too many requests on this key and wants to be left alone for a while. */
+class GifRateLimitException(message: String) : IllegalStateException(message)
+
 /**
  * Abstraction over an online GIF search backend. Implementations must be safe to call from a
  * coroutine (they perform network I/O internally on [kotlinx.coroutines.Dispatchers.IO]).
  */
 interface GifProvider {
+    val source: GifSource
+
     /** Whether the provider has everything it needs to run (e.g. a non-blank API key). */
     val isConfigured: Boolean
 

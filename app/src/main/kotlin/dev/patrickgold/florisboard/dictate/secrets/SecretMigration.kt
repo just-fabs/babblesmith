@@ -32,6 +32,7 @@ object SecretMigration {
             }
             prefs.dictate.proxyPassword.getOrNull()?.let { prefs.dictate.proxyPassword.set(it) }
             prefs.gif.klipyApiKey.getOrNull()?.let { prefs.gif.klipyApiKey.set(it) }
+            prefs.gif.giphyApiKey.getOrNull()?.let { prefs.gif.giphyApiKey.set(it) }
             if (prefs.dictate.providerAccountsMigrated.get()) {
                 if (prefs.dictate.apiKey.get().isNotEmpty()) prefs.dictate.apiKey.set("")
                 if (prefs.dictate.rewordingApiKey.get().isNotEmpty()) prefs.dictate.rewordingApiKey.set("")

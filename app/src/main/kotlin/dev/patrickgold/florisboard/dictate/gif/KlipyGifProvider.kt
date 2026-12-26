@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,6 +47,8 @@ class KlipyGifProvider(
     private val contentFilterProvider: () -> GifContentFilter = { GifContentFilter.HIGH },
 ) : GifProvider {
 
+    override val source = GifSource.KLIPY
+
     override val isConfigured: Boolean
         get() = apiKeyProvider().isNotBlank()
 
@@ -82,6 +85,7 @@ class KlipyGifProvider(
             }
             val request = Request.Builder().url(urlBuilder.build()).build()
             client.newCall(request).execute().use { response ->
+                if (response.code == 429) throw GifRateLimitException("HTTP 429 from KLIPY $endpoint")
                 check(response.isSuccessful) { "HTTP ${response.code} from KLIPY $endpoint" }
                 val body = response.body?.string().orEmpty()
                 check(body.isNotBlank()) { "Empty response body from KLIPY $endpoint" }
