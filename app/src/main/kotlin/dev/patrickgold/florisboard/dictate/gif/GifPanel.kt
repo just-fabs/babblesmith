@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 DevEmperor (Dictate)
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,6 +37,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -61,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.DrawableImage
@@ -80,6 +83,7 @@ import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState as collectPrefAsState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.florisboard.lib.android.showShortToast
 import org.florisboard.lib.compose.stringRes
@@ -97,8 +101,9 @@ import org.florisboard.lib.snygg.ui.rememberSnyggThemeQuery
  *  - **Results** (after the user typed a query and pressed Enter in [GifSearchPanel]): a large-thumbnail
  *    grid of search results, with a back arrow to the home view.
  * GIFs are shown large (unlike emojis they'd be unreadable small). Tapping a GIF inserts it; long-pressing
- * a recently used GIF removes it from history. Requires a free KLIPY API key (Settings → Emojis & GIFs);
- * without one an onboarding empty-state is shown. Attribution per KLIPY's terms.
+ * a recently used GIF removes it from history. Requires a free KLIPY or GIPHY API key (Settings → Emojis &
+ * GIFs); without one an onboarding empty-state is shown. With a key for each, a row of tabs switches between
+ * the services. Attribution per their terms.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -109,21 +114,23 @@ fun GifPanel(
     val keyboardManager by context.keyboardManager()
     val prefs by FlorisPreferenceStore
     val accent by prefs.theme.accentColor.collectPrefAsState()
-    val apiKey by prefs.gif.klipyApiKey.collectPrefAsState()
+    val configuredSources = rememberConfiguredGifSources()
+    val source = rememberActiveGifSource()
     val searchEnabled by prefs.gif.enabled.collectPrefAsState()
     val history by prefs.gif.history.collectPrefAsState()
+    val recentGifs = history.recentGifs.filter { it.source == source }
     val submittedQuery by keyboardManager.gifSearchSubmit.collectAsState()
     val scope = rememberCoroutineScope()
     val inputFeedbackController = LocalInputFeedbackController.current
-    // "Enable GIF search" off means no request to KLIPY at all, key or not: every request below waits on
+    // "Enable GIF search" off means no request at all, key or not: every request below waits on
     // this, so the switch is what it says rather than a label in the settings.
-    val hasKey = searchEnabled && apiKey.isNotBlank()
+    val hasKey = searchEnabled && source != null
 
     var gifs by remember { mutableStateOf<List<GifItem>>(emptyList()) }
     var page by remember { mutableStateOf(1) }
     var hasNext by remember { mutableStateOf(false) }
     var initialLoading by remember { mutableStateOf(true) }
-    var loadError by remember { mutableStateOf(false) }
+    var loadError by remember { mutableStateOf<Int?>(null) }
     var loadingMore by remember { mutableStateOf(false) }
     // The long-pressed GIF, if any. Its own state rather than an id, because the sheet shows it.
     var menuItem by remember { mutableStateOf<GifItem?>(null) }
@@ -131,40 +138,48 @@ fun GifPanel(
     // The recents row scrolls independently of the grid, and its GIFs animate independently too.
     val recentsState = rememberLazyListState()
 
-    suspend fun loadPage(p: Int): GifPage =
-        if (submittedQuery.isNullOrBlank()) GifManager.provider.trending(p)
-        else GifManager.provider.search(submittedQuery!!, p)
+    suspend fun loadPage(from: GifSource, query: String?, p: Int): GifPage =
+        if (query.isNullOrBlank()) GifManager.provider(from).trending(p)
+        else GifManager.provider(from).search(query, p)
 
-    // First page (and reset) whenever the key or the submitted query changes.
-    LaunchedEffect(hasKey, submittedQuery) {
-        if (!hasKey) return@LaunchedEffect
-        initialLoading = true; loadError = false; gifs = emptyList(); page = 1; hasNext = false
+    // First page (and reset) whenever the key, the service or the submitted query changes.
+    LaunchedEffect(hasKey, source, submittedQuery) {
+        if (!hasKey || source == null) return@LaunchedEffect
+        initialLoading = true; loadError = null; gifs = emptyList(); page = 1; hasNext = false; loadingMore = false
         GifManager.ensureCustomerId()
         // Remember the term so it shows up as a recent-search chip next time.
         submittedQuery?.takeIf { it.isNotBlank() }?.let {
             GifHistoryHelper.addSearch(prefs, PrivateSession.isActive(context), it)
         }
         try {
-            val first = loadPage(1)
+            val first = loadPage(source, submittedQuery, 1)
             gifs = appendUnseenGifs(emptyList(), first.items)
             hasNext = first.hasNext
+        } catch (e: CancellationException) {
+            // Another service or query took over; its load owns the state now.
+            throw e
+        } catch (e: GifRateLimitException) {
+            loadError = R.string.gif__error_rate_limit
         } catch (e: Exception) {
-            loadError = true
+            loadError = R.string.gif__error
         }
         initialLoading = false
     }
 
     // Infinite scroll: fetch the next page as the user nears the end of the grid.
-    LaunchedEffect(gridState, submittedQuery, hasKey) {
+    LaunchedEffect(gridState, submittedQuery, hasKey, source) {
+        if (source == null) return@LaunchedEffect
         snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
             .collect { lastVisible ->
                 if (hasKey && hasNext && !loadingMore && gifs.isNotEmpty() && lastVisible >= gifs.size - 6) {
                     loadingMore = true
                     try {
-                        val next = loadPage(page + 1)
+                        val next = loadPage(source, submittedQuery, page + 1)
                         gifs = appendUnseenGifs(gifs, next.items)
                         page += 1
                         hasNext = next.hasNext
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         hasNext = false
                     }
@@ -255,7 +270,7 @@ fun GifPanel(
                     val headerStyle = rememberSnyggThemeQuery(FlorisImeUi.ClipboardHeader.elementName)
                     Text(
                         text = submittedQuery?.takeIf { it.isNotBlank() }
-                            ?: stringRes(R.string.gif__search_placeholder),
+                            ?: stringRes((source ?: GifSource.KLIPY).searchPlaceholder),
                         color = headerStyle.foreground(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -271,6 +286,14 @@ fun GifPanel(
                     contentDescription = null,
                     modifier = Modifier.size(FlorisImeSizing.mediaHeaderIconSize),
                 )
+            }
+        }
+
+        // One service at a time: neither allows its GIFs next to another's in the same grid.
+        if (searchEnabled && configuredSources.size > 1) {
+            GifSourceTabs(configuredSources, active = source, accent = accent) { picked ->
+                inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
+                scope.launch { prefs.gif.source.set(picked) }
             }
         }
 
@@ -291,13 +314,16 @@ fun GifPanel(
                         FlorisImeService.launchSettings("settings/media")
                     }
                     initialLoading -> GifCentered { CircularProgressIndicator(color = accent) }
-                    loadError -> GifCentered {
-                        SnyggText(FlorisImeUi.MediaEmojiSubheader.elementName, text = stringRes(R.string.gif__error))
+                    loadError != null -> GifCentered {
+                        SnyggText(
+                            FlorisImeUi.MediaEmojiSubheader.elementName,
+                            text = stringRes(loadError ?: R.string.gif__error),
+                        )
                     }
                     else -> {
                         Column(modifier = Modifier.fillMaxSize()) {
                             // Home view: a row of recently used GIFs above trending. (Hidden while showing results.)
-                            if (!inResults && history.recentGifs.isNotEmpty()) {
+                            if (!inResults && recentGifs.isNotEmpty()) {
                                 LazyRow(
                                     state = recentsState,
                                     modifier = Modifier
@@ -306,7 +332,7 @@ fun GifPanel(
                                     contentPadding = PaddingValues(6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    items(history.recentGifs, key = { "recent-${it.id}" }) { item ->
+                                    items(recentGifs, key = { "recent-${it.id}" }) { item ->
                                         GifThumb(
                                             item = item,
                                             fixedHeight = true,
@@ -356,10 +382,10 @@ fun GifPanel(
                         }
                     }
                 }
-                if (hasKey) {
+                if (hasKey && source != null) {
                     SnyggText(
                         elementName = FlorisImeUi.SmartbarCandidateWordSecondaryText.elementName,
-                        text = stringRes(R.string.gif__powered_by),
+                        text = stringRes(source.attribution),
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(6.dp),
@@ -390,6 +416,55 @@ fun GifPanel(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The services with a key, in the order of their tabs. */
+@Composable
+private fun rememberConfiguredGifSources(): List<GifSource> {
+    val prefs by FlorisPreferenceStore
+    val klipyKey by prefs.gif.klipyApiKey.collectPrefAsState()
+    val giphyKey by prefs.gif.giphyApiKey.collectPrefAsState()
+    return GifSource.entries.filter { source ->
+        when (source) {
+            GifSource.KLIPY -> klipyKey
+            GifSource.GIPHY -> giphyKey
+        }.isNotBlank()
+    }
+}
+
+/** The service the panel asks right now, or null while none has a key. */
+@Composable
+internal fun rememberActiveGifSource(): GifSource? {
+    val prefs by FlorisPreferenceStore
+    val selected by prefs.gif.source.collectPrefAsState()
+    return activeGifSource(selected, rememberConfiguredGifSources())
+}
+
+@Composable
+private fun GifSourceTabs(
+    sources: List<GifSource>,
+    active: GifSource?,
+    accent: Color,
+    onPick: (GifSource) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (source in sources) {
+            SnyggText(
+                elementName = FlorisImeUi.SmartbarCandidateWordText.elementName,
+                text = source.displayName,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (source == active) accent.copy(alpha = 0.35f) else Color(0x22808080))
+                    .selectable(selected = source == active, role = Role.Tab) { onPick(source) }
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+            )
         }
     }
 }

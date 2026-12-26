@@ -49,7 +49,7 @@ object BackupRedaction {
     /**
      * Preferences whose entire value is a credential, so the whole line goes.
      *
-     * The proxy pair and the bring-your-own KLIPY key are as much a credential as an API key; the two
+     * The proxy pair and the bring-your-own KLIPY and GIPHY keys are as much a credential as an API key; the two
      * `dictate__*api_key` entries are the deprecated flat prefs kept as a migration source, which are still
      * set on any install that came up from the legacy app. None of them has a non-secret half worth
      * keeping, and an absent line is a no-op on a Merge restore.
@@ -58,6 +58,7 @@ object BackupRedaction {
         "dictate__proxy_username",
         "dictate__proxy_password",
         "gif__klipy_api_key",
+        "gif__giphy_api_key",
         "dictate__api_key",
         "dictate__rewording_api_key",
         // Not a credential, but it belongs to the credential that is leaving. The KLIPY customer id is a
@@ -96,21 +97,29 @@ object BackupRedaction {
      * [document] with the secrets put back in for an export the user explicitly asked to contain them.
      *
      * Since the keys live in the sealed store (E4) the preference document has them empty; this fills the
-     * keyring from [local] and the two single-value secrets from [proxyPassword] and [klipyApiKey], so the
+     * keyring from [local] and the single-value secrets from [proxyPassword], [klipyApiKey] and [giphyApiKey], so the
      * archive is as complete as it was before the keys were sealed. Blank secrets leave their line as is.
      */
-    fun withSecrets(document: String, local: ProviderAccounts, proxyPassword: String, klipyApiKey: String): String =
+    fun withSecrets(
+        document: String,
+        local: ProviderAccounts,
+        proxyPassword: String,
+        klipyApiKey: String,
+        giphyApiKey: String,
+    ): String =
         rewrite(document) { line, type, key, value ->
             when {
                 key == ACCOUNTS_KEY -> mapAccounts(type, key, value) { it.withSecretsFrom(local) }
                 key == PROXY_PASSWORD_KEY && proxyPassword.isNotBlank() -> "$type$DELIMITER$key$DELIMITER${encodeValue(proxyPassword)}"
                 key == KLIPY_KEY && klipyApiKey.isNotBlank() -> "$type$DELIMITER$key$DELIMITER${encodeValue(klipyApiKey)}"
+                key == GIPHY_KEY && giphyApiKey.isNotBlank() -> "$type$DELIMITER$key$DELIMITER${encodeValue(giphyApiKey)}"
                 else -> line
             }
         }
 
     private const val PROXY_PASSWORD_KEY = "dictate__proxy_password"
     private const val KLIPY_KEY = "gif__klipy_api_key"
+    private const val GIPHY_KEY = "gif__giphy_api_key"
 
     /**
      * The keyring carried by [document], or null when it has no keyring line or an unreadable one.

@@ -81,7 +81,7 @@ dictate straight into apps while another keyboard is open.
 - **Find & replace rules** — automatically fix recurring words, names or phrases in every transcript.
 - **Single-call multimodal mode** — let one audio-capable AI model transcribe *and* format in a single request, for lower latency and cost.
 - **Custom prompts & snippets** — build your own reword actions; reusable text snippets (a prompt written in `[square brackets]`) are inserted instantly without an API call. Give a snippet a typing shortcut and it expands as you type: `r5` plus a space becomes the whole block, and one backspace puts the shortcut back.
-- **GIF search** — search and insert GIFs right from the keyboard, powered by [KLIPY](https://klipy.com). Add your own free KLIPY API key (bring-your-own-key, like the AI providers); search terms are only sent while the GIF panel is open.
+- **GIF search** — search and insert GIFs right from the keyboard, powered by [KLIPY](https://klipy.com) or [GIPHY](https://giphy.com). Add your own free API key for either or both (bring-your-own-key, like the AI providers). Holding the space bar opens it; search terms are only sent while the GIF panel is open.
 - **Your own stickers** — point the keyboard at a folder of your own images and insert them straight into a chat. Subfolders become tabs, long-press pins a favourite or deletes the file, and nothing leaves the device. Share a sticker to Babblesmith from WhatsApp, Telegram or anywhere else and it lands in the folder.
 - **Scan text** — photograph an IBAN, a serial number or an address on an envelope and tap the part of it you want in the field. Recognition runs on the device, no camera permission is asked for, and the photo is deleted as soon as it has been read.
 - **Offline translation** — tap Translate in the Smartbar, type in your language and the translation appears in the text field as you go; press Enter and it is sent. Runs entirely on the phone with Mozilla's Firefox Translations models: 49 languages including Hindi, Japanese and Arabic, downloaded one at a time (30–75 MB each), and nothing you type leaves the device.
@@ -232,4 +232,5 @@ Babblesmith is released under the terms of the
 - Offline translation uses Mozilla's [Firefox Translations](https://github.com/mozilla/translations)
   models and its Bergamot engine (MPL-2.0), built on [Marian NMT](https://marian-nmt.github.io) (MIT).
 - GIF search is powered by [KLIPY](https://klipy.com); GIFs are served by KLIPY under their terms.
+- Powered by [GIPHY](https://giphy.com) when a GIPHY key is set; those GIFs are served by GIPHY under their terms.
 

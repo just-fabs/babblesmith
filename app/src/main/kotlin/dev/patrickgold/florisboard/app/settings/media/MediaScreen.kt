@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2024-2025 The FlorisBoard Contributors
+ * Modified by just-fabs (Babblesmith), 2026
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -88,6 +89,7 @@ import dev.patrickgold.florisboard.app.settings.search.settingsSearchAnchor
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.enumDisplayEntriesOf
 import dev.patrickgold.florisboard.dictate.gif.GifContentFilter
+import dev.patrickgold.florisboard.dictate.gif.GifSource
 import dev.patrickgold.florisboard.dictate.sticker.StickerCategory
 import dev.patrickgold.florisboard.dictate.sticker.StickerHistoryHelper
 import dev.patrickgold.florisboard.dictate.sticker.StickerImports
@@ -134,7 +136,7 @@ fun MediaScreen() = FlorisScreen {
     val prefs by FlorisPreferenceStore
 
     var shouldDelete by remember { mutableStateOf<ShouldDelete?>(null) }
-    var gifSetupOpen by remember { mutableStateOf(false) }
+    var gifSetupFor by remember { mutableStateOf<GifSource?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -277,7 +279,7 @@ fun MediaScreen() = FlorisScreen {
 
         // ----------------------------------------------------------------- GIFs
         PreferenceGroup(title = stringRes(R.string.prefs__media__gif__title)) {
-            // One row: the on/off switch and the setup walkthrough both live inside the dialog.
+            // One row per service: the on/off switch and the setup walkthrough both live inside the dialog.
             val gifKey by prefs.gif.klipyApiKey.collectAsState()
             val gifEnabled by prefs.gif.enabled.collectAsState()
             Preference(
@@ -289,7 +291,19 @@ fun MediaScreen() = FlorisScreen {
                     gifKey.isBlank() -> stringRes(R.string.prefs__media__gif_setup__summary_unset)
                     else -> stringRes(R.string.prefs__media__gif_setup__summary_set)
                 },
-                onClick = { gifSetupOpen = true },
+                onClick = { gifSetupFor = GifSource.KLIPY },
+            )
+            val giphyKey by prefs.gif.giphyApiKey.collectAsState()
+            Preference(
+                icon = Icons.Outlined.Gif,
+                modifier = Modifier.settingsSearchAnchor("prefs__media__giphy_setup__title"),
+                title = stringRes(R.string.prefs__media__giphy_setup__title),
+                summary = when {
+                    !gifEnabled -> stringRes(R.string.state__disabled)
+                    giphyKey.isBlank() -> stringRes(R.string.prefs__media__giphy_setup__summary_unset)
+                    else -> stringRes(R.string.prefs__media__giphy_setup__summary_set)
+                },
+                onClick = { gifSetupFor = GifSource.GIPHY },
             )
             // The safe-search level existed since the GIFs did, defaulted to strict, and was neither sent
             // nor shown (#383). A row of its own: it is not part of setting up the key.
@@ -576,24 +590,73 @@ fun MediaScreen() = FlorisScreen {
         },
     )
 
-    if (gifSetupOpen) {
+    gifSetupFor?.let { source ->
+        val setup = GifSetup.of(source)
+        val keyPref = when (source) {
+            GifSource.KLIPY -> prefs.gif.klipyApiKey
+            GifSource.GIPHY -> prefs.gif.giphyApiKey
+        }
         GifSetupDialog(
-            initialKey = prefs.gif.klipyApiKey.get(),
+            setup = setup,
+            initialKey = keyPref.get(),
             onSave = { key ->
-                scope.launch { prefs.gif.klipyApiKey.set(key.trim()) }
-                gifSetupOpen = false
+                scope.launch { keyPref.set(key.trim()) }
+                gifSetupFor = null
             },
-            onDismiss = { gifSetupOpen = false },
+            onDismiss = { gifSetupFor = null },
         )
     }
 }
 
+/** What the setup walkthrough says for one service. */
+private class GifSetup(
+    val title: Int,
+    val intro: Int,
+    val steps: List<Int>,
+    val open: Int,
+    val url: String,
+    val keyLabel: Int,
+    val privacyNote: Int,
+) {
+    companion object {
+        fun of(source: GifSource) = when (source) {
+            GifSource.KLIPY -> GifSetup(
+                title = R.string.prefs__media__gif_setup__title,
+                intro = R.string.prefs__media__gif_setup__intro,
+                steps = listOf(
+                    R.string.prefs__media__gif_setup__step1,
+                    R.string.prefs__media__gif_setup__step2,
+                    R.string.prefs__media__gif_setup__step3,
+                ),
+                open = R.string.prefs__media__gif_setup__open_klipy,
+                url = "https://partner.klipy.com/api-keys",
+                keyLabel = R.string.prefs__media__gif_setup__key_label,
+                privacyNote = R.string.prefs__media__gif_setup__privacy_note,
+            )
+            GifSource.GIPHY -> GifSetup(
+                title = R.string.prefs__media__giphy_setup__title,
+                intro = R.string.prefs__media__giphy_setup__intro,
+                steps = listOf(
+                    R.string.prefs__media__giphy_setup__step1,
+                    R.string.prefs__media__giphy_setup__step2,
+                    R.string.prefs__media__gif_setup__step3,
+                ),
+                open = R.string.prefs__media__giphy_setup__open,
+                url = "https://developers.giphy.com/dashboard/",
+                keyLabel = R.string.prefs__media__giphy_setup__key_label,
+                privacyNote = R.string.prefs__media__giphy_setup__privacy_note,
+            )
+        }
+    }
+}
+
 /**
- * A short, non-technical walkthrough for setting up GIF search: explains that KLIPY is a free
- * service the user brings their own key for, links to the sign-up page, and lets them paste the key.
+ * A short, non-technical walkthrough for setting up GIF search with one service: explains that it is free and
+ * that the user brings their own key, links to the sign-up page, and lets them paste the key.
  */
 @Composable
 private fun GifSetupDialog(
+    setup: GifSetup,
     initialKey: String,
     onSave: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -606,7 +669,7 @@ private fun GifSetupDialog(
     var reveal by remember { mutableStateOf(false) }
     JetPrefAlertDialog(
         scrollModifier = florisDialogScroll(),
-        title = stringRes(R.string.prefs__media__gif_setup__title),
+        title = stringRes(setup.title),
         confirmLabel = stringRes(R.string.action__save),
         dismissLabel = stringRes(R.string.action__cancel),
         onConfirm = { onSave(key) },
@@ -619,15 +682,13 @@ private fun GifSetupDialog(
                 checked = enabled,
                 onCheckedChange = { scope.launch { prefs.gif.enabled.set(it) } },
             )
-            Text(stringRes(R.string.prefs__media__gif_setup__intro))
-            GifSetupStep(1, stringRes(R.string.prefs__media__gif_setup__step1))
-            GifSetupStep(2, stringRes(R.string.prefs__media__gif_setup__step2))
-            GifSetupStep(3, stringRes(R.string.prefs__media__gif_setup__step3))
+            Text(stringRes(setup.intro))
+            setup.steps.forEachIndexed { index, step -> GifSetupStep(index + 1, stringRes(step)) }
             OutlinedButton(
                 onClick = {
                     runCatching {
                         context.startActivity(
-                            Intent(Intent.ACTION_VIEW, "https://partner.klipy.com/api-keys".toUri())
+                            Intent(Intent.ACTION_VIEW, setup.url.toUri())
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
                     }
@@ -639,14 +700,14 @@ private fun GifSetupDialog(
                     contentDescription = null,
                     modifier = Modifier.padding(end = 8.dp),
                 )
-                Text(stringRes(R.string.prefs__media__gif_setup__open_klipy))
+                Text(stringRes(setup.open))
             }
             OutlinedTextField(
                 value = key,
                 onValueChange = { key = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text(stringRes(R.string.prefs__media__gif_setup__key_label)) },
+                label = { Text(stringRes(setup.keyLabel)) },
                 visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 trailingIcon = {
@@ -659,7 +720,7 @@ private fun GifSetupDialog(
                 },
             )
             Text(
-                text = stringRes(R.string.prefs__media__gif_setup__privacy_note),
+                text = stringRes(setup.privacyNote),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

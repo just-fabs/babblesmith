@@ -39,6 +39,7 @@ import dev.patrickgold.florisboard.dictate.DictateReasoningEffort
 import dev.patrickgold.florisboard.dictate.data.mappings.DictateMappings
 import dev.patrickgold.florisboard.dictate.gif.GifContentFilter
 import dev.patrickgold.florisboard.dictate.gif.GifHistory
+import dev.patrickgold.florisboard.dictate.gif.GifSource
 import dev.patrickgold.florisboard.dictate.overlay.BubbleAnchors
 import dev.patrickgold.florisboard.dictate.overlay.BubbleApps
 import dev.patrickgold.florisboard.dictate.provider.DictateProxyType
@@ -1226,6 +1227,17 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = "",
             serializer = SecretStringSerializer(Secrets.KLIPY_API_KEY),
         )
+        // Bring-your-own GIPHY API key, sealed like the one above.
+        val giphyApiKey = custom(
+            key = "gif__giphy_api_key",
+            default = "",
+            serializer = SecretStringSerializer(Secrets.GIPHY_API_KEY),
+        )
+        // The service picked in the panel. Only counts while it has a key, see activeGifSource().
+        val source = enum(
+            key = "gif__source",
+            default = GifSource.KLIPY,
+        )
         val contentFilter = enum(
             key = "gif__content_filter",
             default = GifContentFilter.HIGH,
@@ -1346,8 +1358,10 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = SwipeAction.MOVE_CURSOR_RIGHT,
         )
         val spaceBarLongPress = enum(
+            // The GIF panel. The keyboard picker, the default before, stays one choice away here and on the
+            // long press of the language key.
             key = "gestures__space_bar_long_press",
-            default = SwipeAction.SHOW_INPUT_METHOD_PICKER,
+            default = SwipeAction.SWITCH_TO_GIF_CONTEXT,
         )
         val deleteKeySwipeLeft = enum(
             key = "gestures__delete_key_swipe_left",

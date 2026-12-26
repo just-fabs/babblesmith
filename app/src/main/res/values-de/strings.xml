@@ -1036,6 +1036,7 @@
     <string name="enum__swipe_action__move_cursor_start_of_page" comment="Enum value label">Bewege den Cursor zum Anfang der Seite</string>
     <string name="enum__swipe_action__move_cursor_end_of_page" comment="Enum value label">Bewege den Cursor zum Ende der Seite</string>
     <string name="enum__swipe_action__switch_to_clipboard_context" comment="Enum value label">Zwischenablage-Verlauf öffnen</string>
+    <string name="enum__swipe_action__switch_to_gif_context">GIF-Suche öffnen</string>
     <string name="enum__swipe_action__switch_to_editing_context">Textbearbeitung öffnen</string>
     <string name="enum__swipe_action__shift" comment="Enum value label">Umschalt</string>
     <string name="enum__swipe_action__redo" comment="Enum value label">Wiederherstellen</string>
@@ -2217,7 +2218,7 @@
     <string name="prefs__media__gif__title">GIFs</string>
     <string name="prefs__media__gif_enabled">GIF-Suche aktivieren</string>
     <string name="prefs__media__gif_enabled__summary">GIFs suchen und einfügen, ermöglicht durch KLIPY</string>
-    <string name="prefs__media__gif_setup__title">GIF-Suche einrichten</string>
+    <string name="prefs__media__gif_setup__title">GIF-Suche: KLIPY</string>
     <string name="prefs__media__gif_setup__summary_set">KLIPY-API-Schlüssel gespeichert</string>
     <string name="prefs__media__gif_setup__summary_unset">Tippen, um deinen kostenlosen KLIPY-API-Schlüssel hinzuzufügen</string>
     <string name="prefs__media__gif_setup__intro">GIFs werden von KLIPY bereitgestellt, einem kostenlosen Dienst. Du brauchst nur deinen eigenen kostenlosen Schlüssel — das dauert nur eine Minute:</string>
@@ -2232,11 +2233,23 @@
     <string name="prefs__media__gif_content_filter__low">Leicht</string>
     <string name="prefs__media__gif_content_filter__off">Aus</string>
     <string name="prefs__media__gif_setup__privacy_note">Deine Suchbegriffe werden nur an KLIPY gesendet, solange das GIF-Panel geöffnet ist — niemals während des Diktierens.</string>
+    <string name="prefs__media__giphy_setup__title">GIF-Suche: GIPHY</string>
+    <string name="prefs__media__giphy_setup__summary_set">GIPHY-API-Schlüssel gespeichert</string>
+    <string name="prefs__media__giphy_setup__summary_unset">Tippe, um deinen kostenlosen GIPHY-API-Schlüssel hinzuzufügen</string>
+    <string name="prefs__media__giphy_setup__intro">GIPHY ist eine zweite Quelle für GIFs. Du brauchst einen eigenen kostenlosen Schlüssel, der 100 Anfragen pro Stunde erlaubt. Sind beide Schlüssel gespeichert, wechselst du im GIF-Panel zwischen den Diensten.</string>
+    <string name="prefs__media__giphy_setup__step1">Öffne das GIPHY-Dashboard und erstelle ein kostenloses Konto oder melde dich an.</string>
+    <string name="prefs__media__giphy_setup__step2">Tippe auf „Create an API Key“, wähle „API“ (nicht „SDK“) und gib einen beliebigen Namen und eine Beschreibung ein.</string>
+    <string name="prefs__media__giphy_setup__open">GIPHY-Dashboard öffnen</string>
+    <string name="prefs__media__giphy_setup__key_label">GIPHY-API-Schlüssel</string>
+    <string name="prefs__media__giphy_setup__privacy_note">Deine Suchbegriffe werden nur an GIPHY gesendet, solange im GIF-Panel der Reiter GIPHY geöffnet ist — niemals während des Diktierens.</string>
     <string name="gif__search_placeholder">KLIPY durchsuchen</string>
     <string name="gif__powered_by">Ermöglicht durch KLIPY</string>
+    <string name="gif__search_placeholder_giphy">GIPHY durchsuchen</string>
+    <string name="gif__powered_by_giphy">Powered by GIPHY</string>
     <string name="gif__no_results">Keine GIFs gefunden</string>
     <string name="gif__error">GIFs konnten nicht geladen werden. Prüfe deine Verbindung und den API-Schlüssel.</string>
-    <string name="gif__setup_needed">Füge in den Einstellungen einen kostenlosen KLIPY-API-Schlüssel hinzu, um GIFs zu suchen</string>
+    <string name="gif__error_rate_limit">Zu viele Anfragen mit diesem Schlüssel. Versuche es später noch einmal oder wechsle den Dienst.</string>
+    <string name="gif__setup_needed">Füge in den Einstellungen einen kostenlosen API-Schlüssel von KLIPY oder GIPHY hinzu, um GIFs zu suchen</string>
     <string name="gif__setup_needed_action">GIF-Suche einrichten</string>
     <string name="gif__search_off">Die GIF-Suche ist ausgeschaltet</string>
     <string name="quick_action__forward_delete__tooltip">Das Zeichen hinter dem Cursor löschen</string>

@@ -121,4 +121,5 @@ object Secrets {
     const val ACCOUNT_PREFIX = "account:"
     const val PROXY_PASSWORD = "proxy_password"
     const val KLIPY_API_KEY = "klipy_api_key"
+    const val GIPHY_API_KEY = "giphy_api_key"
 }
